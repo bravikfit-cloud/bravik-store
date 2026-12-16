@@ -1,0 +1,50 @@
+# Bravik — Gothic Athletic Wear (static site)
+
+A GitHub Pages copy of the bravik.fit Shopify store. It has the same theme, all 66 products,
+prices, color/sleeve/size options, color-to-photo switching, collections, policies, the
+currency converter and delivery estimates.
+
+## Structure
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | Home page (campaign banner, categories, featured pieces, campaign, mindset, reviews) |
+| `collection.html?handle=…` | Collections: `all`, `shirts`, `pants`, `shorts`, `sets`, `thorn-series`, `tribal-series`, `gothic-lettering`, `no-gi-mma-kit` |
+| `product.html?handle=…` | Product pages with variant picker, gallery, size guide |
+| `contact.html`, `policy.html?p=…` | Contact page and store policies |
+| `assets/js/config.js` | **Store settings: email, Instagram, announcement bar, Whop checkout** |
+| `assets/js/catalog.js` | Product data (generated, don't edit by hand) |
+| `assets/js/policies.js` | Policy texts |
+| `assets/css/bravik.css` | Theme |
+| `assets/img/` | Product and brand images (WebP) |
+| `tools/build_catalog.py` | Edit products/prices here, then run it to regenerate `catalog.js` |
+| `tools/fetch_images.py` | Downloads any new product images listed by the catalog |
+| `404.html` | Redirects old Shopify links (`/products/x`, `/collections/x`) to the new pages |
+
+## Preview locally
+
+```powershell
+python -m http.server 8080
+```
+Then open http://localhost:8080
+
+## Checkout (Whop)
+
+Until Whop is connected, **Check out** and **Buy it now** open a pre-filled order email to
+bravik.fit@gmail.com. To connect Whop, open `assets/js/config.js`, set `whop.enabled: true`
+and add either one `checkoutUrl` or per-product links in `whop.products`.
+
+## Currency
+
+Prices are stored in USD. Visitors see their local currency automatically, based on their
+time zone or browser region and live rates from open.er-api.com. They can also pick any
+currency from the selector in the header. Checkout is always charged in USD.
+
+## Changing prices or products
+
+Edit `tools/build_catalog.py` (prices are at the top), then run:
+
+```powershell
+python tools/build_catalog.py
+python tools/fetch_images.py
+```

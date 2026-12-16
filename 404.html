@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Bravik</title>
+<script>
+// Keeps old Shopify-style links working: /products/x -> product.html?handle=x, /collections/x -> collection.html?handle=x
+(function(){var p=location.pathname,b=p.replace(/\/(products|collections|pages|policies)\/.*$/,'/').replace(/[^/]*$/,'');
+var m;if(m=p.match(/\/products\/([^/?#]+)/))location.replace(b+'product.html?handle='+m[1]);
+else if(m=p.match(/\/collections\/([^/?#]+)/))location.replace(b+'collection.html?handle='+m[1]);
+else if(m=p.match(/\/policies\/([^/?#]+)/))location.replace(b+'policy.html?p='+m[1]);
+else if(/\/pages\/contact/.test(p))location.replace(b+'contact.html');
+else location.replace(b+'index.html');})();
+</script></head><body style="background:#0b0b0c"></body></html>

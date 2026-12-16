@@ -1,0 +1,675 @@
+/* =====================================================================
+   BRAVIK storefront — static site logic (no build step, GitHub Pages ready)
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  const CFG = window.BRAVIK_CONFIG;
+  const CAT = window.BRAVIK_CATALOG;
+  const PRODUCTS = CAT.products;
+  const BY_HANDLE = Object.fromEntries(PRODUCTS.map((p) => [p.handle, p]));
+  const COLLECTIONS = Object.fromEntries(CAT.collections.map((c) => [c.handle, c]));
+  const TYPE_LABEL = { Shirts: "Compression Shirts", Pants: "Oversized Pants", Shorts: "Shorts", Sets: "Sets" };
+  const TYPE_ORDER = ["Shirts", "Pants", "Shorts", "Sets"];
+
+  // "All" collection: shirts, pants, shorts, then sets.
+  COLLECTIONS.all = {
+    handle: "all",
+    title: "All pieces",
+    description: "<p>Every Bravik design in one place — gothic compression shirts, oversized pants, gym shorts and matching sets. Find your design, explore the colors, and make it your own.</p>",
+    products: TYPE_ORDER.flatMap((t) =>
+      t === "Sets" ? COLLECTIONS.sets.products : COLLECTIONS[t === "Shirts" ? "shirts" : t === "Pants" ? "pants" : "shorts"].products
+    ),
+  };
+
+  /* ------------------------------------------------ helpers */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const params = new URLSearchParams(location.search);
+  const img = (name) => "assets/img/products/" + name.replace(/\.(png|jpe?g)$/i, "") + ".webp";
+  const url = {
+    product: (h) => "product.html?handle=" + encodeURIComponent(h),
+    collection: (h) => "collection.html?handle=" + encodeURIComponent(h),
+  };
+  // Shopify-style links inside descriptions -> static site links
+  const localizeLinks = (html) =>
+    html
+      .replace(/href="\/products\/([^"?]+)[^"]*"/g, (_, h) => `href="${url.product(h)}"`)
+      .replace(/href="\/collections\/([^"?]+)[^"]*"/g, (_, h) => `href="${url.collection(h)}"`);
+  const discount = (p) => Math.round((1 - p.price / p.compare) * 100);
+
+  /* ------------------------------------------------ money & currency */
+  const usd = (n) => "$" + Number(n).toFixed(2);
+  const money = (n) => `<span data-usd="${Number(n).toFixed(2)}">${usd(n)}</span>`;
+
+  const FX = { currency: null, rate: 1, fmt: null };
+  const COUNTRY_CURRENCY = { PK: "PKR", US: "USD", GB: "GBP", CA: "CAD", AU: "AUD", NZ: "NZD", IN: "INR", BD: "BDT", LK: "LKR", NP: "NPR", AE: "AED", SA: "SAR", QA: "QAR", KW: "KWD", BH: "BHD", OM: "OMR", JO: "JOD", EG: "EGP", TR: "TRY", IL: "ILS", CH: "CHF", NO: "NOK", SE: "SEK", DK: "DKK", IS: "ISK", PL: "PLN", CZ: "CZK", HU: "HUF", RO: "RON", BG: "BGN", RS: "RSD", BA: "BAM", MK: "MKD", AL: "ALL", UA: "UAH", MD: "MDL", GE: "GEL", AM: "AMD", AZ: "AZN", KZ: "KZT", UZ: "UZS", JP: "JPY", CN: "CNY", HK: "HKD", MO: "MOP", TW: "TWD", KR: "KRW", SG: "SGD", MY: "MYR", TH: "THB", ID: "IDR", PH: "PHP", VN: "VND", KH: "KHR", MM: "MMK", MN: "MNT", ZA: "ZAR", NG: "NGN", KE: "KES", GH: "GHS", MA: "MAD", TN: "TND", DZ: "DZD", TZ: "TZS", UG: "UGX", ET: "ETB", MX: "MXN", BR: "BRL", AR: "ARS", CL: "CLP", CO: "COP", PE: "PEN", UY: "UYU", PY: "PYG", BO: "BOB", DO: "DOP", JM: "JMD", TT: "TTD", CR: "CRC", GT: "GTQ", HN: "HNL", NI: "NIO", IQ: "IQD", LB: "LBP", AF: "AFN", MV: "MVR", BN: "BND", FJ: "FJD" };
+  "AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK AD MC SM VA ME XK".split(" ").forEach((c) => (COUNTRY_CURRENCY[c] = "EUR"));
+  const TZ_COUNTRY = { "Asia/Karachi": "PK", "Europe/London": "GB", "Europe/Dublin": "IE", "Europe/Paris": "FR", "Europe/Berlin": "DE", "Europe/Madrid": "ES", "Europe/Rome": "IT", "Europe/Amsterdam": "NL", "Europe/Brussels": "BE", "Europe/Vienna": "AT", "Europe/Zurich": "CH", "Europe/Stockholm": "SE", "Europe/Oslo": "NO", "Europe/Copenhagen": "DK", "Europe/Warsaw": "PL", "Europe/Lisbon": "PT", "Europe/Istanbul": "TR", "Asia/Dubai": "AE", "Asia/Riyadh": "SA", "Asia/Qatar": "QA", "Asia/Kuwait": "KW", "Asia/Bahrain": "BH", "Asia/Muscat": "OM", "Asia/Kolkata": "IN", "Asia/Calcutta": "IN", "Asia/Dhaka": "BD", "Asia/Colombo": "LK", "Asia/Kathmandu": "NP", "Asia/Singapore": "SG", "Asia/Kuala_Lumpur": "MY", "Asia/Tokyo": "JP", "Asia/Seoul": "KR", "Asia/Shanghai": "CN", "Asia/Hong_Kong": "HK", "Asia/Manila": "PH", "Asia/Jakarta": "ID", "Asia/Bangkok": "TH", "Africa/Johannesburg": "ZA", "Africa/Lagos": "NG", "Africa/Nairobi": "KE", "Africa/Cairo": "EG", "America/Toronto": "CA", "America/Vancouver": "CA", "America/Edmonton": "CA", "America/Winnipeg": "CA", "America/Halifax": "CA", "America/Mexico_City": "MX", "America/Sao_Paulo": "BR", "America/Argentina/Buenos_Aires": "AR", "Pacific/Auckland": "NZ" };
+
+  function detectCountry() {
+    const forced = params.get("bravik_country");
+    if (forced) return forced.toUpperCase();
+    let tz = "";
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+    if (TZ_COUNTRY[tz]) return TZ_COUNTRY[tz];
+    if (/^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Indiana|Boise)/.test(tz)) return "US";
+    if (/^Australia\//.test(tz)) return "AU";
+    const lang = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+    const m = lang.match(/-([A-Z]{2})$/i);
+    return m ? m[1].toUpperCase() : "";
+  }
+
+  function loadRates() {
+    const KEY = "bravik_fx_v1", MAX = 432e5;
+    let cached = null;
+    try { cached = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+    if (cached && cached.rates && Date.now() - cached.at < MAX) return Promise.resolve(cached.rates);
+    return fetch("https://open.er-api.com/v6/latest/USD")
+      .then((r) => r.json())
+      .then((j) => {
+        if (!j || j.result !== "success") throw new Error("rates");
+        try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), rates: j.rates })); } catch (e) {}
+        return j.rates;
+      })
+      .catch(() => (cached && cached.rates) || null);
+  }
+
+  function applyFx(root = document) {
+    if (!FX.fmt) return;
+    $$("[data-usd]", root).forEach((el) => {
+      const v = parseFloat(el.dataset.usd);
+      const text = FX.fmt(v);
+      if (el.textContent !== text) { el.textContent = text; el.title = usd(v) + " USD at checkout"; }
+    });
+    const note = $(".bravik-fx-note");
+    const msg = `Prices shown in ${FX.currency} are estimates. You’ll be charged in USD at checkout.`;
+    if (note && note.textContent !== msg) { note.hidden = false; note.textContent = msg; }
+  }
+
+  let fxObserver = null;
+  function initFx() {
+    let chosen = null;
+    try { chosen = localStorage.getItem("bravik-currency"); } catch (e) {}
+    const currency = chosen || COUNTRY_CURRENCY[detectCountry()] || CFG.baseCurrency;
+    const picker = $("[data-currency-picker]");
+    if (picker) {
+      const list = [...new Set(["USD", ...Object.values(COUNTRY_CURRENCY)])].sort();
+      picker.innerHTML = list.map((c) => `<option value="${c}"${c === currency ? " selected" : ""}>${c}</option>`).join("");
+      picker.onchange = () => { try { localStorage.setItem("bravik-currency", picker.value); } catch (e) {} location.reload(); };
+    }
+    if (currency === CFG.baseCurrency) return;
+    loadRates().then((rates) => {
+      if (!rates || !rates[currency]) return;
+      const rate = rates[currency];
+      const digits = rate >= 50 ? 0 : 2;
+      const opts = { style: "currency", currency, minimumFractionDigits: digits, maximumFractionDigits: digits };
+      let f;
+      try { f = new Intl.NumberFormat("en", Object.assign({ currencyDisplay: "narrowSymbol" }, opts)); if (/\$/.test(f.format(1))) f = null; } catch (e) {}
+      f = f || new Intl.NumberFormat("en", opts);
+      Object.assign(FX, { currency, rate, fmt: (v) => f.format(v * rate) });
+      applyFx();
+      if (!fxObserver) { fxObserver = new MutationObserver(() => applyFx()); fxObserver.observe(document.body, { childList: true, subtree: true }); }
+    });
+  }
+
+  /* ------------------------------------------------ delivery estimate (bravik-delivery.js) */
+  function deliveryHTML() {
+    const TIMES = { PK: [19, 22, false], US: [7, 10, true], GB: [5, 7, true], CA: [7, 9, true], AU: [6, 9, true], FR: [7, 9, true], DE: [7, 10, true] };
+    const code = detectCountry();
+    const t = TIMES[code] || [8, 14, true];
+    const add = (days, biz) => { const d = new Date(); let n = 0; while (n < days) { d.setDate(d.getDate() + 1); const w = d.getDay(); if (!(biz && (w === 0 || w === 6))) n++; } return d; };
+    const fmt = { weekday: "short", month: "short", day: "numeric" };
+    let name = code || "you";
+    try { if (code) name = new Intl.DisplayNames(["en"], { type: "region" }).of(code); } catch (e) {}
+    return `<p class="bravik-delivery"><strong>Estimated delivery to ${esc(name)}:</strong> ${add(t[0], t[2]).toLocaleDateString("en-US", fmt)} – ${add(t[1], t[2]).toLocaleDateString("en-US", fmt)} <span style="opacity:.7">(${t[0]}–${t[1]} ${t[2] ? "business days" : "days"})</span></p>`;
+  }
+
+  /* ------------------------------------------------ colours */
+  const COLOR_HEX = { White: "#efeeea", Black: "#121214", Grey: "#8e8e8e", "Forest Green": "#28533f", Navy: "#273148", "Slate Blue": "#718793", Burgundy: "#822b40", Red: "#c0283d", Silver: "#c9c9cf", Teal: "#1aa59a", Blue: "#2f5fd0", Orange: "#e2701d", Purple: "#7b3fb8", Pink: "#e889b5", Cream: "#e9dfc6", "Dark Navy": "#1b2238", Velvet: "#7a1730" };
+  function swatchStyle(color) {
+    const [base, print] = color.split(" / ");
+    const b = COLOR_HEX[base] || "#777";
+    if (!print) return `--swatch:${b}`;
+    const p = COLOR_HEX[print.replace(/ Print$/, "")] || "#999";
+    return `--swatch:linear-gradient(135deg,${b} 0 55%,${p} 55% 100%)`;
+  }
+
+  /* ------------------------------------------------ product helpers */
+  const firstOf = (p) => Object.fromEntries(p.options.map(([n, v]) => [n, v[0]]));
+  function variantImage(p, sel, changed) {
+    if (p.type === "Sets") {
+      const key = changed && changed !== "Size" ? changed : null;
+      return key ? p.vi[key + ":" + sel[key]] : null;
+    }
+    if (p.type === "Shirts") return p.vi[sel.Color + "|" + sel.Sleeve];
+    return p.vi[sel.Color];
+  }
+  const CARD_DEFAULT_COLOR = { "bravik-shirt-01-thorn-crest": "Black / Red Print" };
+  function cardSwatches(p) {
+    if (p.type === "Sets") return [];
+    const colors = p.options[0][1];
+    if (p.type === "Shirts") {
+      const pre = p.handle.match(/^bravik-shirt-\d+/)[0] + "-";
+      const sleeve = p.options[1][1][0];
+      const fb = new Set(p.images.filter((i) => i.endsWith("-front-back.png")));
+      const slug = (c) => c.toLowerCase().replace(" / ", "-").replace(/ /g, "-");
+      const def = CARD_DEFAULT_COLOR[p.handle] || colors.find((c) => !fb.has(pre + slug(c) + "-front-back.png") && /^Black/.test(c)) || colors[0];
+      return colors.map((c) => ({ color: c, image: c === def ? p.images[0] : fb.has(pre + slug(c) + "-front-back.png") ? pre + slug(c) + "-front-back.png" : p.vi[c + "|" + sleeve], def: c === def }));
+    }
+    return colors.map((c) => ({ color: c, image: p.vi[c], def: p.vi[c] === p.images[0] }));
+  }
+
+  function cardHTML(p, i) {
+    const sw = cardSwatches(p);
+    const def = sw.find((s) => s.def) || sw[0];
+    const label = p.type === "Sets" ? "Shirt + " + p.kind : def ? def.color : "";
+    const number = String(i + 1).padStart(2, "0");
+    return `<article class="br-lux-card" data-br-reveal data-card>
+      <a href="${url.product(p.handle)}" aria-label="Explore ${esc(p.title)}">
+        <div class="br-lux-card__media">
+          <span class="br-lux-card__number" aria-hidden="true">${number}</span>
+          <img class="br-lux-card__image" src="${img(p.images[0])}" alt="${esc(p.title)}${def ? " — " + esc(def.color) : ""}" loading="lazy" width="600" height="600">
+          <span class="br-lux-card__view">Explore this piece<span aria-hidden="true">↗</span></span>
+        </div>
+      </a>
+      <div class="br-lux-card__info">
+        <div><p class="br-lux-card__category">${TYPE_LABEL[p.type]}</p><h3><a href="${url.product(p.handle)}">${esc(p.title)}</a></h3></div>
+        <p class="br-lux-card__price">${money(p.price)}<s>${money(p.compare)}</s></p>
+      </div>
+      <div class="br-lux-card__colors">
+        <div class="br-lux-swatches" aria-label="Color previews for ${esc(p.title)}">
+          ${sw.map((s) => `<button type="button" class="br-lux-swatch" data-swatch data-color="${esc(s.color)}" data-image="${img(s.image)}" aria-label="Preview ${esc(s.color)}" aria-pressed="${s === def}"><span style="${swatchStyle(s.color)}"></span></button>`).join("")}
+        </div>
+        <span class="br-lux-card__color" data-card-color aria-live="polite">${esc(label)}</span>
+      </div>
+    </article>`;
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-swatch]");
+    if (!b) return;
+    const card = b.closest("[data-card]");
+    const im = $(".br-lux-card__image", card);
+    im.src = b.dataset.image;
+    $$("[data-swatch]", card).forEach((s) => s.setAttribute("aria-pressed", String(s === b)));
+    $("[data-card-color]", card).textContent = b.dataset.color;
+  });
+
+  /* ------------------------------------------------ cart */
+  const CART_KEY = "bravik-cart-v1";
+  const cart = {
+    items: (() => { try { return JSON.parse(localStorage.getItem(CART_KEY) || "[]").filter((i) => BY_HANDLE[i.handle]); } catch (e) { return []; } })(),
+    save() { try { localStorage.setItem(CART_KEY, JSON.stringify(this.items)); } catch (e) {} renderCart(); },
+    add(handle, options, qty) {
+      const key = handle + "|" + Object.values(options).join("|");
+      const ex = this.items.find((i) => i.key === key);
+      if (ex) ex.qty += qty; else this.items.push({ key, handle, options, qty });
+      this.save();
+    },
+    setQty(key, qty) { const it = this.items.find((i) => i.key === key); if (!it) return; it.qty = Math.max(0, Math.min(99, qty)); if (!it.qty) this.items = this.items.filter((i) => i !== it); this.save(); },
+    count() { return this.items.reduce((a, i) => a + i.qty, 0); },
+    total() { return this.items.reduce((a, i) => a + BY_HANDLE[i.handle].price * i.qty, 0); },
+  };
+
+  function lineImage(item) {
+    const p = BY_HANDLE[item.handle];
+    if (p.type === "Sets") return p.images[0];
+    return variantImage(p, item.options) || p.images[0];
+  }
+
+  function renderCart() {
+    const n = cart.count();
+    $$("[data-cart-count]").forEach((el) => { el.textContent = n; el.hidden = !n; });
+    const body = $("#cart-body"), foot = $("#cart-foot");
+    if (!body) return;
+    if (!cart.items.length) {
+      body.innerHTML = `<div class="drawer__empty"><p>Your cart is empty.</p><a class="btn btn--ghost" href="collection.html?handle=all">Continue shopping</a></div>`;
+      foot.hidden = true;
+      return;
+    }
+    foot.hidden = false;
+    body.innerHTML = cart.items.map((it) => {
+      const p = BY_HANDLE[it.handle];
+      return `<div class="line">
+        <a href="${url.product(p.handle)}"><img src="${img(lineImage(it))}" alt="" loading="lazy"></a>
+        <div>
+          <a class="line__title" href="${url.product(p.handle)}">${esc(p.title)}</a>
+          <p class="line__meta">${Object.entries(it.options).map(([k, v]) => esc(k) + ": " + esc(v)).join(" · ")}</p>
+          <div class="line__row">
+            <div class="qty"><button type="button" data-line-qty="-1" data-key="${esc(it.key)}" aria-label="Decrease quantity">−</button><input type="number" value="${it.qty}" min="0" max="99" data-line-input data-key="${esc(it.key)}" aria-label="Quantity"><button type="button" data-line-qty="1" data-key="${esc(it.key)}" aria-label="Increase quantity">+</button></div>
+            <span>${money(p.price * it.qty)}</span>
+          </div>
+          <button type="button" class="line__remove" data-line-remove data-key="${esc(it.key)}">Remove</button>
+        </div>
+      </div>`;
+    }).join("");
+    $("#cart-total").innerHTML = money(cart.total());
+    applyFx(body); applyFx(foot);
+  }
+
+  function orderSummary(items) {
+    return items.map((it, i) => {
+      const p = BY_HANDLE[it.handle];
+      return `${i + 1}. ${p.title}\n   ${Object.entries(it.options).map(([k, v]) => k + ": " + v).join(", ")}\n   Qty: ${it.qty} × ${usd(p.price)} = ${usd(p.price * it.qty)}`;
+    }).join("\n\n");
+  }
+
+  function checkout(items) {
+    if (!items.length) return;
+    const total = items.reduce((a, i) => a + BY_HANDLE[i.handle].price * i.qty, 0);
+    const w = CFG.whop || {};
+    if (w.enabled) {
+      const link = (items.length === 1 && w.products[items[0].handle]) || w.checkoutUrl;
+      if (link) {
+        const u = new URL(link);
+        u.searchParams.set("metadata[order]", items.map((it) => `${it.qty}x ${BY_HANDLE[it.handle].title} (${Object.values(it.options).join(" / ")})`).join("; "));
+        u.searchParams.set("metadata[total_usd]", total.toFixed(2));
+        location.href = u.toString();
+        return;
+      }
+    }
+    const body = `Hi Bravik,\n\nI would like to place this order:\n\n${orderSummary(items)}\n\nOrder total: ${usd(total)} USD\n\nName:\nShipping address:\nCountry:\nPhone:\n\nThank you!`;
+    location.href = `mailto:${CFG.email}?subject=${encodeURIComponent("New order — " + items.length + " item(s)")}&body=${encodeURIComponent(body)}`;
+  }
+
+  /* ------------------------------------------------ toast */
+  let toastTimer;
+  function toast(msg) {
+    let t = $(".toast");
+    if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add("is-shown");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("is-shown"), 2600);
+  }
+
+  /* ------------------------------------------------ layout (announcement, header, footer, drawers) */
+  const ICON = {
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+    menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    insta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
+  };
+
+  function renderLayout(page) {
+    const nav = [["index.html", "Home", "home"], ["collection.html?handle=all", "Catalog", "collection"], ["contact.html", "Contact", "contact"]];
+    const ann = CFG.announcements;
+    document.body.insertAdjacentHTML("afterbegin", `
+      <a class="skip-link" href="#main">Skip to content</a>
+      <aside class="announce" aria-label="Announcements">
+        <button type="button" data-ann="-1" aria-label="Previous announcement">‹</button>
+        <div class="announce__slides">${ann.map((a, i) => a.href ? `<a class="announce__slide${i ? "" : " is-active"}" href="${a.href}">${esc(a.text)}</a>` : `<span class="announce__slide${i ? "" : " is-active"}">${esc(a.text)}</span>`).join("")}</div>
+        <button type="button" data-ann="1" aria-label="Next announcement">›</button>
+      </aside>
+      <header class="site-header">
+        <div class="site-header__row">
+          <button type="button" class="icon-btn menu-toggle" data-menu aria-label="Menu" aria-expanded="false">${ICON.menu}</button>
+          <nav class="site-nav" id="site-nav" aria-label="Primary">${nav.map(([h, t, k]) => `<a href="${h}"${k === page ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
+          <a class="site-logo" href="index.html"><img src="assets/img/brand/bravik-logo.png" alt="Bravik" width="120" height="46"></a>
+          <div class="site-actions">
+            <label class="currency-picker"><span class="visually-hidden">Currency</span><select data-currency-picker aria-label="Currency"></select></label>
+            <button type="button" class="icon-btn" data-open-search aria-label="Search">${ICON.search}</button>
+            <button type="button" class="icon-btn" data-open-cart aria-label="Cart">${ICON.cart}<span class="cart-count" data-cart-count hidden>0</span></button>
+          </div>
+        </div>
+      </header>`);
+
+    document.body.insertAdjacentHTML("beforeend", `
+      <footer class="site-footer">
+        <section class="newsletter" id="bravik-newsletter">
+          <div><p class="br-lux-kicker">The inner circle</p><h2>Join the inner circle.</h2><p>New drops, restocks and members-only offers. No spam — just the ritual.</p></div>
+          <form data-newsletter><label class="visually-hidden" for="nl-email">Email</label><input id="nl-email" type="email" name="email" placeholder="Email address" required><button type="submit">Subscribe</button></form>
+        </section>
+        <div class="footer-main">
+          <a href="index.html"><img src="assets/img/brand/bravik-logo.png" alt="Bravik" width="115" height="44" loading="lazy"></a>
+          <nav class="footer-links" aria-label="Footer">
+            <a href="collection.html?handle=shirts">Compression Shirts</a><a href="collection.html?handle=pants">Oversized Pants</a><a href="collection.html?handle=shorts">Shorts</a><a href="collection.html?handle=sets">Sets</a><a href="contact.html">Contact</a>
+          </nav>
+          <a class="icon-btn" href="${CFG.instagram}" target="_blank" rel="noopener" aria-label="Instagram">${ICON.insta}</a>
+        </div>
+        <div class="footer-bottom">
+          <span>© ${new Date().getFullYear()} Bravik</span>
+          <nav class="footer-links" aria-label="Terms and Policies">
+            <a href="policy.html?p=privacy-policy">Privacy policy</a><a href="policy.html?p=terms-of-service">Terms of service</a><a href="policy.html?p=shipping-policy">Shipping policy</a><a href="policy.html?p=refund-policy">Refund policy</a><a href="policy.html?p=contact-information">Contact information</a>
+          </nav>
+        </div>
+      </footer>
+      <div class="drawer-overlay" data-close-all></div>
+      <aside class="drawer" id="cart-drawer" aria-label="Cart" aria-hidden="true">
+        <div class="drawer__head"><h2>Cart</h2><button type="button" class="icon-btn" data-close-all aria-label="Close cart">${ICON.close}</button></div>
+        <div class="drawer__body" id="cart-body"></div>
+        <div class="drawer__foot" id="cart-foot" hidden>
+          <div class="drawer__total"><span>Subtotal</span><strong id="cart-total"></strong></div>
+          <p class="drawer__note">Taxes and shipping calculated at checkout. You’ll be charged in USD.</p>
+          <button type="button" class="btn btn--block" data-checkout>Check out</button>
+        </div>
+      </aside>
+      <div class="search-panel" id="search-panel" aria-hidden="true">
+        <form role="search" data-search-form><label class="visually-hidden" for="q">Search</label><input id="q" name="q" type="search" placeholder="Search Bravik…" autocomplete="off"><button type="button" class="icon-btn" data-close-all aria-label="Close search">${ICON.close}</button></form>
+        <div class="search-results" id="search-results"></div>
+      </div>
+      <button type="button" class="br-motion" data-br-motion data-pause="Pause motion" data-play="Play motion">Pause motion</button>`);
+
+    // announcement rotation
+    let a = 0; const slides = $$(".announce__slide");
+    const show = (d) => { slides[a].classList.remove("is-active"); a = (a + d + slides.length) % slides.length; slides[a].classList.add("is-active"); };
+    $$("[data-ann]").forEach((b) => b.addEventListener("click", () => show(+b.dataset.ann)));
+    setInterval(() => !document.documentElement.classList.contains("br-motion-off") && show(1), 5000);
+
+    // mobile menu
+    $("[data-menu]").addEventListener("click", (e) => { const open = $("#site-nav").classList.toggle("is-open"); e.currentTarget.setAttribute("aria-expanded", open); });
+
+    // drawers
+    const closeAll = () => { document.body.classList.remove("drawer-open", "search-open"); $("#cart-drawer").setAttribute("aria-hidden", "true"); $("#search-panel").setAttribute("aria-hidden", "true"); };
+    window.BRAVIK_openCart = () => { closeAll(); document.body.classList.add("drawer-open"); $("#cart-drawer").setAttribute("aria-hidden", "false"); };
+    $$("[data-open-cart]").forEach((b) => b.addEventListener("click", window.BRAVIK_openCart));
+    $("[data-open-search]").addEventListener("click", () => { closeAll(); document.body.classList.add("search-open"); $("#search-panel").setAttribute("aria-hidden", "false"); setTimeout(() => $("#q").focus(), 50); runSearch(""); });
+    $$("[data-close-all]").forEach((b) => b.addEventListener("click", closeAll));
+    document.addEventListener("keydown", (e) => e.key === "Escape" && closeAll());
+
+    // cart actions
+    document.addEventListener("click", (e) => {
+      const q = e.target.closest("[data-line-qty]");
+      if (q) { const it = cart.items.find((i) => i.key === q.dataset.key); cart.setQty(q.dataset.key, it.qty + +q.dataset.lineQty); }
+      const r = e.target.closest("[data-line-remove]");
+      if (r) cart.setQty(r.dataset.key, 0);
+      if (e.target.closest("[data-checkout]")) checkout(cart.items);
+    });
+    document.addEventListener("change", (e) => { if (e.target.matches("[data-line-input]")) cart.setQty(e.target.dataset.key, parseInt(e.target.value, 10) || 0); });
+
+    // search
+    $("#q").addEventListener("input", (e) => runSearch(e.target.value));
+    $("[data-search-form]").addEventListener("submit", (e) => { e.preventDefault(); location.href = "collection.html?handle=all&q=" + encodeURIComponent($("#q").value); });
+
+    // newsletter (no backend on a static site → opens an email)
+    $("[data-newsletter]").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const em = e.target.email.value;
+      location.href = `mailto:${CFG.email}?subject=${encodeURIComponent("Join the inner circle")}&body=${encodeURIComponent("Please add me to the Bravik inner circle: " + em)}`;
+    });
+
+    // motion toggle (bravik.js)
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let paused = reduced.matches; try { paused = paused || localStorage.getItem("bravik-motion") === "off"; } catch (e) {}
+    const mb = $("[data-br-motion]");
+    const apply = () => { const off = paused || reduced.matches; document.documentElement.classList.toggle("br-motion-off", off); mb.setAttribute("aria-pressed", String(off)); mb.textContent = off ? mb.dataset.play : mb.dataset.pause; };
+    mb.addEventListener("click", () => { paused = !paused; try { localStorage.setItem("bravik-motion", paused ? "off" : "on"); } catch (e) {} apply(); });
+    apply();
+
+    renderCart();
+  }
+
+  function searchProducts(q) {
+    const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!terms.length) return [];
+    return PRODUCTS.filter((p) => {
+      const hay = (p.title + " " + TYPE_LABEL[p.type] + " " + p.options.map((o) => o[1].join(" ")).join(" ")).toLowerCase();
+      return terms.every((t) => hay.includes(t));
+    });
+  }
+  function runSearch(q) {
+    const box = $("#search-results");
+    const res = q.trim() ? searchProducts(q) : COLLECTIONS.all.products.slice(0, 8).map((h) => BY_HANDLE[h]);
+    box.innerHTML = res.length
+      ? res.slice(0, 24).map((p) => `<a href="${url.product(p.handle)}"><img src="${img(p.images[0])}" alt="" loading="lazy"><span>${esc(p.title)}<br>${money(p.price)}</span></a>`).join("")
+      : `<p style="color:#a99f9c;font-size:13px">No results for “${esc(q)}”.</p>`;
+    applyFx(box);
+  }
+
+  /* ------------------------------------------------ reveal on scroll */
+  function initReveal() {
+    if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("br-revealed"); io.unobserve(e.target); } }), { threshold: 0.08 });
+    $$("[data-br-reveal]").forEach((el) => { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add("br-reveal-ready"); io.observe(el); } });
+  }
+
+  /* ------------------------------------------------ reviews (Judge.me "Customers are saying") */
+  const REVIEWS = [
+    { name: "Christian", product: "bravik-shirt-11-thorn-wings", text: "The item completely met my expectations! It fits well, is high-quality, trendy, and also works well as streetwear. This muscle shirt makes you more eye-catching because it highlights your physique. I'm happy with this purchase and highly recommend it to others with a similar style!" },
+    { name: "Declan Lee", product: "bravik-shirt-08-divinity", text: "Good fit, comfortable and happy with quality, definitely recommend if you are into any grappling." },
+  ];
+  const reviewsHTML = () => `<section class="br-reviews" aria-labelledby="reviews-title">
+      <div class="br-reviews__head"><div><p class="br-lux-kicker">Customers are saying</p><h2 id="reviews-title">Worn in the work.</h2></div><p class="br-reviews__score"><b>★★★★★</b> 5.00 (${REVIEWS.length})</p></div>
+      <div class="br-reviews__grid">${REVIEWS.map((r) => `<figure class="br-reviews__card"><div class="br-reviews__stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>${esc(r.text)}</blockquote><figcaption><strong>${esc(r.name)}</strong><a href="${url.product(r.product)}">${esc(BY_HANDLE[r.product].title)}</a></figcaption></figure>`).join("")}</div>
+    </section>`;
+
+  /* ================================================ PAGES */
+  function pageHome() {
+    const featured = [
+      "bravik-shirt-01-thorn-crest", "bravik-shirt-02-inferno-sigil", "bravik-shirt-03-twin-fang", "bravik-shirt-04-emerald-wings",
+      "bravik-pants-01-diagonal-thorn", "bravik-pants-02-twin-tribal", "bravik-pants-03-split-thorn", "bravik-pants-04-crimson-thorn",
+      "bravik-shorts-01-tribal-wings", "bravik-shorts-02-ruthless", "bravik-shorts-04-tribal-spine", "bravik-shorts-07-folk-lord",
+      "set-thorn-crest-shirt-diagonal-thorn-pants", "set-inferno-sigil-shirt-split-thorn-pants", "set-twin-fang-shirt-twin-tribal-pants", "set-emerald-wings-shirt-gothic-thorn-pants",
+    ].map((h) => BY_HANDLE[h]);
+    $("#main").innerHTML = `<div class="br-lux">
+      <section class="br-campaign" aria-labelledby="hero-title">
+        <div class="br-campaign__visual">
+          <img src="assets/img/brand/bravik-athlete-campaign.webp" alt="Bravik — built for performance. Athlete wearing a black gothic graphic shirt in a gym." class="br-campaign__image" fetchpriority="high">
+          <div class="br-campaign__beam" aria-hidden="true"></div>
+          <span class="br-campaign__issue" aria-hidden="true">BR / 001</span>
+        </div>
+        <div class="br-campaign__dock">
+          <div><p class="br-lux-kicker"><span class="br-campaign__pulse" aria-hidden="true"></span>Bravik / Gothic athletic wear</p><h1 id="hero-title">Wear your mindset.</h1></div>
+          <p class="br-campaign__intro">For the work. For the ritual. Gothic compression shirts, oversized pants and shorts for a uniform that is unmistakably yours.</p>
+        </div>
+      </section>
+      <div class="br-lux-marquee" aria-label="Gothic spirit. Athletic intent."><div class="br-lux-marquee__track" aria-hidden="true">${"<span>Gothic spirit. Athletic intent. <b>✦</b></span>".repeat(8)}</div></div>
+      <nav class="br-campaign-paths" aria-label="Shop by category">
+        <a href="${url.collection("shirts")}"><span class="br-campaign-paths__number">01</span><span><strong>Compression Shirts</strong><small>Short &amp; long sleeve. Your choice.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
+        <a href="${url.collection("pants")}"><span class="br-campaign-paths__number">02</span><span><strong>Oversized Pants</strong><small>Gothic graphics. Your uniform.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
+        <a href="${url.collection("shorts")}"><span class="br-campaign-paths__number">03</span><span><strong>Shorts</strong><small>Gothic graphics. Built to move.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
+        <a href="${url.collection("sets")}"><span class="br-campaign-paths__number">04</span><span><strong>Sets</strong><small>Short &amp; long sleeve. Shirt + bottoms.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
+      </nav>
+      <section class="br-lux-wrap" aria-labelledby="catalog-title">
+        <div class="br-lux-heading" data-br-reveal>
+          <div><p class="br-lux-kicker">01 / Selected pieces</p><h2 id="catalog-title">Choose your expression.</h2></div>
+          <div class="br-lux-heading__aside"><p>From statement compression shirts to graphic oversized pants and shorts. Find your design, explore the colors, and make it your own.</p><a class="br-lux-link" href="${url.collection("all")}">Shop all pieces <span aria-hidden="true">↗</span></a></div>
+        </div>
+        <div class="br-lux-products">${featured.map(cardHTML).join("")}</div>
+        <div class="br-lux-catalog__end"><span>Every graphic. Every color. Find your expression.</span><a class="br-lux-button br-lux-button--outline" href="${url.collection("all")}">Explore the complete collection <span aria-hidden="true">↗</span></a></div>
+      </section>
+      <section class="br-campaign-story" aria-labelledby="story-title">
+        <div class="br-campaign-story__top br-lux-wrap" data-br-reveal>
+          <div><p class="br-lux-kicker">02 / The campaign</p><h2 id="story-title">Enter a darker world.</h2></div>
+          <a class="br-lux-link" href="${url.collection("shirts")}">Explore compression shirts<span aria-hidden="true">↗</span></a>
+        </div>
+        <a class="br-campaign-story__media" href="${url.collection("shirts")}" aria-label="Explore compression shirts"><img src="assets/img/brand/bravik-red-sanctuary.webp" alt="Bravik black graphic shirt in a crimson gothic training sanctuary. Built for performance." loading="lazy"></a>
+        <div class="br-campaign-story__caption"><span>Gothic spirit. Athletic intent.</span><span>Compression shirts S–2XL · Oversized pants S–3XL · Shorts S–XL</span></div>
+      </section>
+      <section class="br-lux-creed br-lux-wrap" aria-labelledby="creed-title">
+        <figure class="br-campaign-detail">
+          <img src="assets/img/brand/bravik-dark-details.webp" alt="Bravik black gothic shirt detail campaign, with the supplied design and construction callouts." loading="lazy">
+          <figcaption><span>A closer look</span><a class="br-lux-link" href="assets/img/brand/bravik-dark-details.webp" target="_blank" rel="noopener">View full image<span aria-hidden="true">↗</span></a></figcaption>
+        </figure>
+        <div data-br-reveal>
+          <p class="br-lux-kicker">03 / The Bravik mindset</p>
+          <h2 id="creed-title">Discipline has a signature.</h2>
+          <p class="br-lux-creed__text">Bravik lives where the weight room meets the darker side of streetwear. An expression of focus, individuality, and the resolve to show up again. Wear your mindset.</p>
+          <div class="br-lux-principles"><p><span>01</span>Show up.</p><p><span>02</span>Put in the work.</p><p><span>03</span>Own your identity.</p></div>
+        </div>
+      </section>
+      <section class="br-lux-invitation br-lux-wrap" aria-labelledby="invite-title">
+        <span class="br-lux-invitation__star" aria-hidden="true">✦</span>
+        <p class="br-lux-kicker">Your next chapter</p>
+        <h2 id="invite-title">Find your darker side.</h2>
+        <p>Explore the graphics, find your color, and build a uniform that feels like you.</p>
+        <a class="br-lux-button" href="${url.collection("all")}">View all pieces <span aria-hidden="true">↗</span></a>
+        <a class="br-lux-invitation__join" href="#bravik-newsletter">Join the inner circle <span aria-hidden="true">↓</span></a>
+      </section>
+      ${reviewsHTML()}
+    </div>`;
+  }
+
+  function pageCollection() {
+    const handle = params.get("handle") || "all";
+    const q = params.get("q") || "";
+    const col = COLLECTIONS[handle] || COLLECTIONS.all;
+    let list = q ? searchProducts(q) : col.products.map((h) => BY_HANDLE[h]);
+    const title = q ? `Search: “${esc(q)}”` : esc(col.title);
+    document.title = (q ? "Search" : col.title) + " | Bravik";
+    const chips = ["all", "shirts", "pants", "shorts", "sets", "thorn-series", "tribal-series", "gothic-lettering", "no-gi-mma-kit"];
+    $("#main").innerHTML = `
+      <div class="breadcrumbs"><span><a href="index.html">Home</a> &nbsp;/&nbsp; ${q ? "Search" : esc(col.title)}</span><span class="breadcrumbs__tag">Forged in discipline</span></div>
+      <div class="page br-lux">
+        <div class="collection-head">
+          <div><p class="br-lux-kicker">The collection</p><h1 class="page-title">${title}</h1></div>
+          <div class="rte">${q ? `<p>${list.length} result${list.length === 1 ? "" : "s"}.</p>` : localizeLinks(col.description)}</div>
+        </div>
+        <nav class="chips" aria-label="Collections" style="margin-bottom:22px">${chips.map((c) => `<a class="chip" href="${url.collection(c)}"${c === col.handle && !q ? ' aria-current="page"' : ""}>${esc(COLLECTIONS[c].title)}</a>`).join("")}</nav>
+        <div class="collection-tools">
+          <span data-count></span>
+          <label>Sort by <select class="select" data-sort>
+            <option value="featured">Featured</option><option value="price-asc">Price, low to high</option><option value="price-desc">Price, high to low</option><option value="az">Alphabetically, A–Z</option><option value="za">Alphabetically, Z–A</option>
+          </select></label>
+        </div>
+        <div class="br-lux-products" data-grid></div>
+      </div>`;
+    const grid = $("[data-grid]");
+    const draw = () => {
+      const s = $("[data-sort]").value;
+      const l = [...list];
+      if (s === "price-asc") l.sort((a, b) => a.price - b.price);
+      if (s === "price-desc") l.sort((a, b) => b.price - a.price);
+      if (s === "az") l.sort((a, b) => a.title.localeCompare(b.title));
+      if (s === "za") l.sort((a, b) => b.title.localeCompare(a.title));
+      $("[data-count]").textContent = `${l.length} product${l.length === 1 ? "" : "s"}`;
+      grid.innerHTML = l.length ? l.map(cardHTML).join("") : `<div class="empty-state" style="grid-column:1/-1">No products found. <a href="${url.collection("all")}">View all pieces</a></div>`;
+      applyFx(grid);
+    };
+    $("[data-sort]").addEventListener("change", draw);
+    draw();
+  }
+
+  function pageProduct() {
+    const p = BY_HANDLE[params.get("handle")];
+    if (!p) { $("#main").innerHTML = `<div class="page"><h1 class="page-title">Product not found</h1><p class="rte"><a href="${url.collection("all")}">Back to all pieces</a></p></div>`; return; }
+    document.title = p.title + " | Bravik";
+    const meta = $('meta[name="description"]');
+    if (meta) meta.content = p.body.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 155);
+    const sel = firstOf(p);
+    const charts = p.images.filter((i) => i.includes("size-chart"));
+    const crumbType = { Shirts: ["shirts", "Shirts"], Pants: ["pants", "Pants"], Shorts: ["shorts", "Shorts"], Sets: ["sets", "Sets"] }[p.type];
+    const optHTML = p.options.map(([name, values], oi) => {
+      const isColor = /Color$/.test(name);
+      const cls = isColor ? "option__list--stack" : values.length === 2 ? "option__list--two" : "option__list--grid";
+      return `<fieldset class="option"><legend>${esc(name)}<span data-sel="${esc(name)}">${esc(values[0])}</span></legend><div class="option__list ${cls}">
+        ${values.map((v, vi) => `<label class="opt"><input type="radio" name="opt${oi}" value="${esc(v)}" data-option="${esc(name)}"${vi ? "" : " checked"}><span>${isColor ? `<i class="swatch-dot" style="${swatchStyle(v)}"></i>` : ""}${esc(v)}</span></label>`).join("")}
+      </div></fieldset>`;
+    }).join("");
+
+    const related = PRODUCTS.filter((x) => x.type === p.type && x.handle !== p.handle);
+    const start = PRODUCTS.indexOf(p) % Math.max(1, related.length);
+    const rel = related.slice(start).concat(related.slice(0, start)).slice(0, 4);
+
+    $("#main").innerHTML = `
+      <div class="breadcrumbs"><span><a href="${url.collection("all")}">The collection</a> &nbsp;/&nbsp; <a href="${url.collection(crumbType[0])}">${crumbType[1]}</a></span><span class="breadcrumbs__tag">Forged in discipline</span></div>
+      <div class="page">
+        <div class="product">
+          <div class="gallery">
+            <div class="gallery__main">
+              <img src="${img(p.images[0])}" alt="${esc(p.title)}" data-main-img>
+              <button type="button" class="gallery__nav gallery__nav--prev" data-step="-1" aria-label="Previous image">←</button>
+              <button type="button" class="gallery__nav gallery__nav--next" data-step="1" aria-label="Next image">→</button>
+            </div>
+            <div class="gallery__thumbs" role="list">${p.images.map((im, i) => `<button type="button" role="listitem" data-thumb="${i}" aria-label="Show image ${i + 1}" aria-current="${!i}"><img src="${img(im)}" alt="" loading="lazy"></button>`).join("")}</div>
+          </div>
+          <div class="product__panel">
+            <h1 class="product__title">${esc(p.title)}</h1>
+            <div class="price-row"><span class="price">${money(p.price)}</span><s>${money(p.compare)}</s><span class="badge-sale">${discount(p)}% OFF</span></div>
+            ${deliveryHTML()}
+            <p class="bravik-fx-note" hidden></p>
+            <form data-product-form>
+              ${optHTML}
+              <div class="buy-row">
+                <div class="qty"><button type="button" data-qty="-1" aria-label="Decrease quantity">−</button><input type="number" value="1" min="1" max="99" data-qty-input aria-label="Quantity"><button type="button" data-qty="1" aria-label="Increase quantity">+</button></div>
+                <button type="submit" class="btn">Add to cart</button>
+              </div>
+              <button type="button" class="btn btn--block btn--buy" data-buy-now>Buy it now</button>
+            </form>
+            <div class="accordion">
+              <details><summary>Size guide</summary><div class="rte size-charts">${charts.map((c) => `<img src="${img(c)}" alt="Size chart" loading="lazy">`).join("")}<p>Measurements are in centimeters.</p></div></details>
+              <details open><summary>Product details</summary><div class="rte">${localizeLinks(p.body)}</div></details>
+              <details><summary>Shipping &amp; returns</summary><div class="rte"><p>Orders ship internationally with tracking. Delivery estimates are shown above and confirmed at checkout. 14-day returns on unworn items — see our <a href="policy.html?p=shipping-policy">shipping policy</a> and <a href="policy.html?p=refund-policy">refund policy</a>.</p></div></details>
+            </div>
+          </div>
+        </div>
+        <section class="related br-lux"><h2>You may also like</h2><div class="br-lux-products">${rel.map(cardHTML).join("")}</div></section>
+      </div>
+      ${reviewsHTML()}`;
+
+    let idx = 0;
+    const main = $("[data-main-img]");
+    const show = (i) => {
+      idx = (i + p.images.length) % p.images.length;
+      main.src = img(p.images[idx]);
+      $$("[data-thumb]").forEach((t, j) => t.setAttribute("aria-current", String(j === idx)));
+      const t = $$("[data-thumb]")[idx], box = $(".gallery__thumbs");
+      if (t && box) box.scrollTo({ left: t.offsetLeft - box.offsetLeft - box.clientWidth / 2 + t.clientWidth / 2, behavior: "smooth" });
+    };
+    const showImage = (name) => { const i = p.images.indexOf(name); if (i >= 0) show(i); };
+    $$("[data-thumb]").forEach((t) => t.addEventListener("click", () => show(+t.dataset.thumb)));
+    $$("[data-step]").forEach((b) => b.addEventListener("click", () => show(idx + +b.dataset.step)));
+    if (p.type !== "Sets") showImage(variantImage(p, sel));
+
+    const form = $("[data-product-form]");
+    form.addEventListener("change", (e) => {
+      const name = e.target.dataset.option;
+      if (!name) return;
+      sel[name] = e.target.value;
+      $(`[data-sel="${CSS.escape(name)}"]`).textContent = e.target.value;
+      const im = variantImage(p, sel, name);
+      if (im) showImage(im);
+    });
+    const qtyInput = $("[data-qty-input]");
+    $$("[data-qty]").forEach((b) => b.addEventListener("click", () => { qtyInput.value = Math.max(1, Math.min(99, (+qtyInput.value || 1) + +b.dataset.qty)); }));
+    const qty = () => Math.max(1, Math.min(99, parseInt(qtyInput.value, 10) || 1));
+    form.addEventListener("submit", (e) => { e.preventDefault(); cart.add(p.handle, { ...sel }, qty()); toast("Added to cart"); window.BRAVIK_openCart(); });
+    $("[data-buy-now]").addEventListener("click", () => checkout([{ handle: p.handle, options: { ...sel }, qty: qty() }]));
+  }
+
+  function pageContact() {
+    $("#main").innerHTML = `
+      <div class="page">
+        <div class="contact">
+          <div>
+            <p class="br-lux-kicker">Contact Us</p>
+            <h1 class="page-title">BRAVIK customer support</h1>
+            <div class="rte">
+              <p>Email: <a href="mailto:${CFG.email}">${CFG.email}</a><br>Instagram: <a href="${CFG.instagram}" target="_blank" rel="noopener">${CFG.instagramHandle}</a></p>
+              <p>For help with orders, tracking, returns, exchanges, or sizing, email us with your order number where relevant. We aim to respond within 24 business hours.</p>
+              <p>Operating hours: Monday – Saturday, 04:00 – 13:00 GMT.</p>
+              <p><b>Store policies</b><br><a href="policy.html?p=refund-policy">Refund Policy</a><br><a href="policy.html?p=privacy-policy">Privacy Policy</a><br><a href="policy.html?p=terms-of-service">Terms</a></p>
+            </div>
+          </div>
+          <form data-contact-form>
+            <label class="field">Name<input name="name" autocomplete="name" required></label>
+            <label class="field">Email<input name="email" type="email" autocomplete="email" required></label>
+            <label class="field">Order number (optional)<input name="order"></label>
+            <label class="field">Message<textarea name="message" required></textarea></label>
+            <button type="submit" class="btn">Send</button>
+          </form>
+        </div>
+      </div>`;
+    $("[data-contact-form]").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const body = `Name: ${f.name.value}\nEmail: ${f.email.value}\nOrder number: ${f.order.value || "-"}\n\n${f.message.value}`;
+      location.href = `mailto:${CFG.email}?subject=${encodeURIComponent("Customer support — " + f.name.value)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+
+  function pagePolicy() {
+    const key = params.get("p");
+    const pol = window.BRAVIK_POLICIES[key];
+    if (!pol) { location.replace("policy.html?p=refund-policy"); return; }
+    document.title = pol.title + " | Bravik";
+    $("#main").innerHTML = `<div class="page" style="max-width:860px;margin:0 auto"><h1 class="page-title" style="margin-bottom:28px">${esc(pol.title)}</h1><div class="rte">${pol.html}</div></div>`;
+  }
+
+  /* ------------------------------------------------ boot */
+  const page = document.body.dataset.page;
+  renderLayout(page);
+  ({ home: pageHome, collection: pageCollection, product: pageProduct, contact: pageContact, policy: pagePolicy }[page] || (() => {}))();
+  initReveal();
+  initFx();
+})();
