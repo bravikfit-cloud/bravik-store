@@ -29,7 +29,7 @@ SET_PANTS_CHART = "bravik-pants-size-chart_b2d0fc5e-ff74-4e99-a67e-9e7823666b7d.
 SHIRT_FOOT = (
     "<p>A close-fitting compression-shirt silhouette with a crew neckline. Pair it with Bravik pants for a coordinated training look.</p>"
     "{printnote}"
-    "<ul>\n<li>Gothic graphic design</li>\n<li>Short- and long-sleeve options</li>\n<li>Sizes S, M, L, XL and 2XL</li>\n</ul>"
+    "<ul>\n<li>Gothic graphic design</li>\n<li>Short and long-sleeve options</li>\n<li>Sizes S, M, L, XL and 2XL</li>\n</ul>"
     "<p>Refer to the shirt size chart before choosing your size. Measurements are in centimeters.</p>"
     "<p>Explore more <a href=\"/collections/shirts\">gothic compression shirts</a>, or pair this design with "
     "<a href=\"/collections/pants\">oversized gym pants</a> and <a href=\"/collections/shorts\">gym shorts</a>.</p>"
