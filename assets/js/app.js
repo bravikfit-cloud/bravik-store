@@ -751,7 +751,7 @@
         try {
           quote = await api("/api/store/quote", { method: "POST", body: JSON.stringify({ country, items: items.map(({ handle, options, qty }) => ({ handle, options, qty })) }) });
           box.innerHTML = quote.methods.map((m, i) => `<label class="ship-method"><input type="radio" name="shipping_method" value="${esc(m.code)}"${i ? "" : " checked"}>
-              <span><b>${esc(m.name)}</b><small>${esc(m.days)}</small></span><span>${m.price_cents ? cents(m.price_cents) : "Free"}</span></label>`).join("");
+              <span><b>${esc(m.name)}</b><small>${esc(m.days)}</small>${m.extra_cents ? `<small>Includes ${cents(m.extra_cents)} for sets and oversized pants</small>` : ""}</span><span>${m.price_cents ? cents(m.price_cents) : "Free"}</span></label>`).join("");
           applyFx(box);
           updateTotals();
           showErr("");
