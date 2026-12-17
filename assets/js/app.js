@@ -248,29 +248,15 @@
     applyFx(body); applyFx(foot);
   }
 
-  function orderSummary(items) {
-    return items.map((it, i) => {
-      const p = BY_HANDLE[it.handle];
-      return `${i + 1}. ${p.title}\n   ${Object.entries(it.options).map(([k, v]) => k + ": " + v).join(", ")}\n   Qty: ${it.qty} × ${usd(p.price)} = ${usd(p.price * it.qty)}`;
-    }).join("\n\n");
-  }
-
-  function checkout(items) {
+  /* "Check out" (whole cart) and "Buy it now" (one item) both go to checkout.html. */
+  const BUY_NOW_KEY = "bravik-buy-now";
+  function checkout(items, buyNow) {
     if (!items.length) return;
-    const total = items.reduce((a, i) => a + BY_HANDLE[i.handle].price * i.qty, 0);
-    const w = CFG.whop || {};
-    if (w.enabled) {
-      const link = (items.length === 1 && w.products[items[0].handle]) || w.checkoutUrl;
-      if (link) {
-        const u = new URL(link);
-        u.searchParams.set("metadata[order]", items.map((it) => `${it.qty}x ${BY_HANDLE[it.handle].title} (${Object.values(it.options).join(" / ")})`).join("; "));
-        u.searchParams.set("metadata[total_usd]", total.toFixed(2));
-        location.href = u.toString();
-        return;
-      }
-    }
-    const body = `Hi Bravik,\n\nI would like to place this order:\n\n${orderSummary(items)}\n\nOrder total: ${usd(total)} USD\n\nName:\nShipping address:\nCountry:\nPhone:\n\nThank you!`;
-    location.href = `mailto:${CFG.email}?subject=${encodeURIComponent("New order — " + items.length + " item(s)")}&body=${encodeURIComponent(body)}`;
+    try {
+      if (buyNow) sessionStorage.setItem(BUY_NOW_KEY, JSON.stringify(items));
+      else sessionStorage.removeItem(BUY_NOW_KEY);
+    } catch (e) {}
+    location.href = "checkout.html" + (buyNow ? "?buy=now" : "");
   }
 
   /* ------------------------------------------------ toast */
@@ -340,7 +326,7 @@
         <div class="drawer__body" id="cart-body"></div>
         <div class="drawer__foot" id="cart-foot" hidden>
           <div class="drawer__total"><span>Subtotal</span><strong id="cart-total"></strong></div>
-          <p class="drawer__note">Taxes and shipping calculated at checkout. You’ll be charged in USD.</p>
+          <p class="drawer__note">Delivery charges are added at checkout. You’ll be charged in USD.</p>
           <button type="button" class="btn btn--block" data-checkout>Check out</button>
         </div>
       </aside>
@@ -624,7 +610,7 @@
     $$("[data-qty]").forEach((b) => b.addEventListener("click", () => { qtyInput.value = Math.max(1, Math.min(99, (+qtyInput.value || 1) + +b.dataset.qty)); }));
     const qty = () => Math.max(1, Math.min(99, parseInt(qtyInput.value, 10) || 1));
     form.addEventListener("submit", (e) => { e.preventDefault(); cart.add(p.handle, { ...sel }, qty()); toast("Added to cart"); window.BRAVIK_openCart(); });
-    $("[data-buy-now]").addEventListener("click", () => checkout([{ handle: p.handle, options: { ...sel }, qty: qty() }]));
+    $("[data-buy-now]").addEventListener("click", () => checkout([{ handle: p.handle, options: { ...sel }, qty: qty() }], true));
   }
 
   function pageContact() {
@@ -658,6 +644,193 @@
     });
   }
 
+  /* ------------------------------------------------ checkout (details → backend → Whop) */
+  const API = ((CFG.api && CFG.api.baseUrl) || "").replace(/\/$/, "");
+  const LAST_ORDER_KEY = "bravik-last-order";
+  const COUNTRY_CODES = "AF AX AL DZ AD AO AI AG AR AM AW AC AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BA BW BR IO VG BN BG BF BI KH CM CA CV BQ KY CF TD CL CN CX CC CO KM CG CD CK CR HR CW CY CZ CI DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF TF GA GM GE DE GH GI GR GL GD GP GT GG GN GW GY HT HN HK HU IS IN ID IQ IE IM IL IT JM JP JE JO KZ KE KI XK KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MQ MR MU YT MX MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF MK NO OM PK PS PA PG PY PE PH PN PL PT QA RO RU RW RE WS SM SA SN RS SC SL SG SX SK SI SB SO ZA GS KR SS ES LK BL SH KN LC MF PM VC SD SR SJ SE CH ST TW TJ TZ TH TL TG TK TO TT TA TN TM TC TV TR UM UG UA AE GB US UY UZ VU VA VE VN WF EH YE ZM ZW".split(" ");
+  const FIELD_INFO = {
+    email: ["Email", "email", "email"], phone: ["Phone number", "tel", "tel"], name: ["Full name", "text", "name"],
+    country: ["Country", "", "country"], province: ["Province / State", "text", "address-level1"],
+    city: ["City", "text", "address-level2"], address: ["Address", "text", "street-address"],
+    zip: ["Zip / Postal code", "text", "postal-code"], tax_number: ["Tax number (optional)", "text", "off"],
+  };
+  const DEFAULT_REQUIRED = ["name", "email", "phone", "country", "city", "address"];
+  const api = async (path, opts) => {
+    const r = await fetch(API + path, Object.assign({ headers: { "Content-Type": "application/json" } }, opts));
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const d = data.detail;
+      throw new Error(typeof d === "string" ? d : Array.isArray(d) ? d.map((x) => x.msg).join(", ") : "Something went wrong (" + r.status + ")");
+    }
+    return data;
+  };
+  const cents = (c) => money(c / 100);
+
+  function pageCheckout() {
+    document.title = "Checkout | Bravik";
+    let items = cart.items;
+    if (params.get("buy") === "now") {
+      try { items = JSON.parse(sessionStorage.getItem(BUY_NOW_KEY) || "[]").filter((i) => BY_HANDLE[i.handle]); } catch (e) { items = []; }
+    }
+    if (!items.length) {
+      $("#main").innerHTML = `<div class="page"><h1 class="page-title">Checkout</h1><p class="rte">Your cart is empty.</p><a class="btn btn--ghost" href="collection.html?handle=all">Continue shopping</a></div>`;
+      return;
+    }
+    const subtotal = items.reduce((a, i) => a + BY_HANDLE[i.handle].price * i.qty, 0);
+    let names;
+    try { names = new Intl.DisplayNames(["en"], { type: "region" }); } catch (e) {}
+    const countryName = (c) => { try { return (names && names.of(c)) || c; } catch (e) { return c; } };
+    const countries = COUNTRY_CODES.map((c) => [c, countryName(c)]).sort((a, b) => a[1].localeCompare(b[1]));
+    const guess = detectCountry();
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem("bravik-checkout-details") || "{}"); } catch (e) {}
+
+    const field = (key, required) => {
+      const [label, type, auto] = FIELD_INFO[key];
+      const req = required.includes(key);
+      const lab = esc(label.replace(" (optional)", "")) + (req ? ' <span class="req" aria-hidden="true">*</span>' : key === "tax_number" ? "" : ' <span class="opt">(optional)</span>');
+      const val = esc(saved[key] || "");
+      if (key === "country") {
+        const sel = saved.country || guess;
+        return `<label class="field field--country"><span>${lab}</span><select name="country" autocomplete="country" ${req ? "required" : ""}><option value="">Select your country</option>${countries.map(([c, n]) => `<option value="${c}"${c === sel ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>`;
+      }
+      if (key === "tax_number") return `<label class="field"><span>${esc("Tax number")} <span class="opt">(optional)</span></span><input name="tax_number" autocomplete="off" value="${val}"></label>`;
+      return `<label class="field field--${key}"><span>${lab}</span><input name="${key}" type="${type}" autocomplete="${auto}" value="${val}" ${req ? "required" : ""}${key === "address" ? ' placeholder="House / flat number, street, area"' : ""}></label>`;
+    };
+
+    const render = (required) => {
+      $("#main").innerHTML = `
+        <div class="page checkout">
+          <form class="checkout__form" data-checkout-form novalidate>
+            <p class="br-lux-kicker">Checkout</p>
+            <h1 class="page-title">Delivery details</h1>
+            <p class="checkout__lead">We need these details to make and deliver your order. Fields marked <span class="req">*</span> are required.</p>
+            <fieldset><legend>Contact</legend><div class="checkout__grid">${field("email", required)}${field("phone", required)}</div></fieldset>
+            <fieldset><legend>Delivery address</legend>
+              <div class="checkout__grid">${field("name", required)}${field("country", required)}${field("province", required)}${field("city", required)}</div>
+              ${field("address", required)}
+              <div class="checkout__grid">${field("zip", required)}${field("tax_number", required)}</div>
+            </fieldset>
+            <fieldset><legend>Delivery</legend><div class="ship-methods" data-ship-methods><p class="muted">Choose your country to see delivery charges.</p></div></fieldset>
+            <p class="checkout__error" data-checkout-error role="alert" hidden></p>
+            <button type="submit" class="btn btn--block" data-pay>${API ? "Continue to payment" : "Send order"}</button>
+            <p class="checkout__note">${API ? "You’ll pay securely on Whop. Prices are in USD." : "Online payment is not open yet — your order will be emailed to us and we’ll confirm the delivery charge and payment with you."}</p>
+          </form>
+          <aside class="checkout__summary" aria-label="Order summary">
+            <h2>Your order</h2>
+            ${items.map((it) => {
+              const p = BY_HANDLE[it.handle];
+              return `<div class="sum-line"><span class="sum-line__img"><img src="${img(lineImage(it))}" alt="" loading="lazy"><b>${it.qty}</b></span>
+                <div><p class="sum-line__title">${esc(p.title)}</p><p class="sum-line__meta">${Object.entries(it.options).map(([k, v]) => esc(k) + ": " + esc(v)).join(" · ")}</p></div>
+                <span>${money(p.price * it.qty)}</span></div>`;
+            }).join("")}
+            <div class="sum-row"><span>Subtotal</span><span data-sum-subtotal>${money(subtotal)}</span></div>
+            <div class="sum-row"><span>Delivery</span><span data-sum-ship>—</span></div>
+            <div class="sum-row sum-row--total"><span>Total</span><strong data-sum-total>${money(subtotal)}</strong></div>
+          </aside>
+        </div>`;
+      applyFx($("#main"));
+      wire(required);
+    };
+
+    function wire(required) {
+      const form = $("[data-checkout-form]");
+      const err = $("[data-checkout-error]");
+      const showErr = (m) => { err.textContent = m; err.hidden = !m; if (m) err.scrollIntoView({ block: "center", behavior: "smooth" }); };
+      let quote = null;
+
+      async function refreshShipping() {
+        const box = $("[data-ship-methods]");
+        const country = form.country.value;
+        quote = null;
+        $("[data-sum-ship]").textContent = "—";
+        $("[data-sum-total]").innerHTML = money(subtotal);
+        if (!country) { box.innerHTML = `<p class="muted">Choose your country to see delivery charges.</p>`; return; }
+        if (!API) { box.innerHTML = `<p class="muted">Delivery to ${esc(countryName(country))}: charge confirmed by email.</p>`; return; }
+        box.innerHTML = `<p class="muted">Loading delivery options…</p>`;
+        try {
+          quote = await api("/api/store/quote", { method: "POST", body: JSON.stringify({ country, items: items.map(({ handle, options, qty }) => ({ handle, options, qty })) }) });
+          box.innerHTML = quote.methods.map((m, i) => `<label class="ship-method"><input type="radio" name="shipping_method" value="${esc(m.code)}"${i ? "" : " checked"}>
+              <span><b>${esc(m.name)}</b><small>${esc(m.days)}</small></span><span>${m.price_cents ? cents(m.price_cents) : "Free"}</span></label>`).join("");
+          applyFx(box);
+          updateTotals();
+          showErr("");
+        } catch (e) { box.innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
+      }
+      function updateTotals() {
+        if (!quote) return;
+        const code = (form.querySelector("[name=shipping_method]:checked") || {}).value;
+        const m = quote.methods.find((x) => x.code === code) || quote.methods[0];
+        $("[data-sum-subtotal]").innerHTML = cents(quote.subtotal_cents);
+        $("[data-sum-ship]").innerHTML = m.price_cents ? cents(m.price_cents) : "Free";
+        $("[data-sum-total]").innerHTML = cents(m.total_cents);
+        applyFx($(".checkout__summary"));
+      }
+      form.country.addEventListener("change", refreshShipping);
+      form.addEventListener("change", (e) => { if (e.target.name === "shipping_method") updateTotals(); });
+      refreshShipping();
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        showErr("");
+        const data = Object.fromEntries(Object.keys(FIELD_INFO).map((k) => [k, (form[k] && form[k].value || "").trim()]));
+        const missing = required.filter((k) => !data[k]).map((k) => FIELD_INFO[k][0].toLowerCase());
+        if (missing.length) { showErr("Please enter your " + missing.join(", ") + "."); const first = required.find((k) => !data[k]); form[first] && form[first].focus(); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) { showErr("Please enter a valid email address."); form.email.focus(); return; }
+        try { localStorage.setItem("bravik-checkout-details", JSON.stringify(data)); } catch (e2) {}
+        const { email, ...customer } = data;
+
+        if (!API) {   // no backend yet: email the full order with every detail
+          const lines = items.map((it, i) => { const p = BY_HANDLE[it.handle]; return `${i + 1}. ${p.title}\n   ${Object.entries(it.options).map(([k, v]) => k + ": " + v).join(", ")}\n   Qty: ${it.qty} × ${usd(p.price)} = ${usd(p.price * it.qty)}`; }).join("\n\n");
+          const det = Object.entries(FIELD_INFO).map(([k, [label]]) => `${label.replace(" (optional)", "")}: ${k === "country" ? countryName(data[k]) : data[k] || "-"}`).join("\n");
+          const body = `Hi Bravik,\n\nI would like to place this order:\n\n${lines}\n\nSubtotal: ${usd(subtotal)} USD (+ delivery)\n\nMy details:\n${det}\n\nThank you!`;
+          location.href = `mailto:${CFG.email}?subject=${encodeURIComponent("New order — " + data.name)}&body=${encodeURIComponent(body)}`;
+          return;
+        }
+        const btn = $("[data-pay]");
+        btn.disabled = true; btn.textContent = "Placing order…";
+        try {
+          const shipping_method = (form.querySelector("[name=shipping_method]:checked") || {}).value || null;
+          const o = await api("/api/store/orders", { method: "POST", body: JSON.stringify({ email, customer, shipping_method, items: items.map(({ handle, options, qty }) => ({ handle, options, qty })) }) });
+          try { localStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ number: o.number, email })); } catch (e3) {}
+          if (params.get("buy") === "now") sessionStorage.removeItem(BUY_NOW_KEY); else { cart.items = []; cart.save(); }
+          location.href = o.checkout_url || "order.html?order=" + encodeURIComponent(o.number);
+        } catch (ex) {
+          showErr(ex.message);
+          btn.disabled = false; btn.textContent = "Continue to payment";
+        }
+      });
+    }
+
+    render(DEFAULT_REQUIRED);
+    if (API) api("/api/store/checkout-config").then((c) => { if (c.required && c.required.join() !== DEFAULT_REQUIRED.join()) render(c.required); }).catch(() => {});
+  }
+
+  /* Order page — Whop sends the customer here after paying (order.html?order=BRV-1001). */
+  function pageOrder() {
+    document.title = "Your order | Bravik";
+    const number = params.get("order") || "";
+    let last = {};
+    try { last = JSON.parse(localStorage.getItem(LAST_ORDER_KEY) || "{}"); } catch (e) {}
+    const shell = (inner) => { $("#main").innerHTML = `<div class="page order-page"><p class="br-lux-kicker">Order ${esc(number)}</p>${inner}</div>`; applyFx($("#main")); };
+    const help = `<p class="rte">Questions? Email <a href="mailto:${CFG.email}">${CFG.email}</a> with your order number.</p><a class="btn btn--ghost" href="collection.html?handle=all">Continue shopping</a>`;
+    if (!API || !number || last.number !== number) { shell(`<h1 class="page-title">Thank you</h1><p class="rte">We’ve received your order${number ? " <b>" + esc(number) + "</b>" : ""}. A confirmation will follow by email.</p>${help}`); return; }
+    shell(`<h1 class="page-title">Checking your payment…</h1>`);
+    let tries = 0;
+    const check = () => api(`/api/store/orders/${encodeURIComponent(number)}?email=${encodeURIComponent(last.email)}`).then((o) => {
+      if (o.payment_status === "paid") {
+        shell(`<h1 class="page-title">Thank you — payment received</h1><p class="rte">Your order <b>${esc(o.number)}</b> is confirmed. Total paid: ${cents(o.total_cents)} (including delivery ${o.shipping_cents ? cents(o.shipping_cents) : "free"}). We’ll email you tracking once it ships.</p>${help}`);
+      } else if (o.status === "cancelled") {
+        shell(`<h1 class="page-title">Order cancelled</h1><p class="rte">This order was not paid in time and has been cancelled. You can place it again from your cart.</p>${help}`);
+      } else if (++tries < 6) {
+        setTimeout(check, 2500);   // Whop's confirmation can take a few seconds
+      } else {
+        shell(`<h1 class="page-title">Payment not confirmed yet</h1><p class="rte">We haven’t received the payment for <b>${esc(o.number)}</b> yet.${o.checkout_url ? ` If you didn’t finish paying, <a href="${esc(o.checkout_url)}">continue to payment</a>.` : ""} If you did pay, it will show here shortly.</p>${help}`);
+      }
+    }).catch(() => shell(`<h1 class="page-title">Thank you</h1><p class="rte">We’ve received your order <b>${esc(number)}</b>.</p>${help}`));
+    check();
+  }
+
   function pagePolicy() {
     const key = params.get("p");
     const pol = window.BRAVIK_POLICIES[key];
@@ -669,7 +842,7 @@
   /* ------------------------------------------------ boot */
   const page = document.body.dataset.page;
   renderLayout(page);
-  ({ home: pageHome, collection: pageCollection, product: pageProduct, contact: pageContact, policy: pagePolicy }[page] || (() => {}))();
+  ({ home: pageHome, collection: pageCollection, product: pageProduct, contact: pageContact, policy: pagePolicy, checkout: pageCheckout, order: pageOrder }[page] || (() => {}))();
   initReveal();
   initFx();
 })();

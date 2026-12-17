@@ -16,18 +16,17 @@ window.BRAVIK_CONFIG = {
   ],
 
   /* ---------------- CHECKOUT ----------------
-     Until a payment gateway is connected, "Check out" and "Buy it now"
-     open a pre-filled order email to the address above.
+     "Check out" opens checkout.html, where the customer enters their
+     delivery details. The order is then saved by the Bravik backend, which
+     adds the delivery charge and sends the customer to Whop to pay.
 
-     To connect Whop later, set whop.enabled to true and either:
-       • checkoutUrl  — one Whop checkout link used for every order, or
-       • products     — a Whop checkout link per product handle, e.g.
-           "bravik-shirt-01-thorn-crest": "https://whop.com/checkout/plan_XXXX"
-     The cart contents are appended to the link as ?metadata[...] so you
-     can see the chosen colours and sizes in Whop.                      */
-  whop: {
-    enabled: false,
-    checkoutUrl: "",
-    products: {}
+     api.baseUrl = the address of the hosted backend, e.g.
+       "https://api.bravik.fit"  (no trailing slash)
+     While it is empty, the checkout still collects every detail but sends
+     the order to you by email instead (no online payment).
+     On your own computer (localhost) the local backend is used automatically. */
+  api: {
+    baseUrl: ""
   }
 };
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.BRAVIK_CONFIG.api.baseUrl = "http://127.0.0.1:8000";
