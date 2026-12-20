@@ -26,7 +26,7 @@ window.BRAVIK_CONFIG = {
      the order to you by email instead (no online payment).
      On your own computer (localhost) the local backend is used automatically. */
   api: {
-    baseUrl: ""
+    baseUrl: "https://bravik-backend.onrender.com"
   },
 
   /* ---------------- VISIT COUNTER ----------------
