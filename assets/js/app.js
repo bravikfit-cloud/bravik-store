@@ -114,16 +114,23 @@
     });
   }
 
-  /* ------------------------------------------------ delivery estimate (bravik-delivery.js) */
+  /* ------------------------------------------------ delivery estimate
+     Same times as checkout: assets/js/shipping.js is generated from the backend's config.yaml
+     (python -m scripts.export_shipping). Calendar days, counted from today. */
   function deliveryHTML() {
-    const TIMES = { PK: [19, 22, false], US: [7, 10, true], GB: [5, 7, true], CA: [7, 9, true], AU: [6, 9, true], FR: [7, 9, true], DE: [7, 10, true] };
+    const ship = window.BRAVIK_SHIPPING;
+    if (!ship) return "";
     const code = detectCountry();
-    const t = TIMES[code] || [8, 14, true];
-    const add = (days, biz) => { const d = new Date(); let n = 0; while (n < days) { d.setDate(d.getDate() + 1); const w = d.getDay(); if (!(biz && (w === 0 || w === 6))) n++; } return d; };
+    const days = (code && ship.countries[code]) || ship.default;
+    const m = /(\d+)\s*[-–]\s*(\d+)/.exec(days || "");
+    if (!m) return "";
+    const lo = +m[1], hi = +m[2];
+    const add = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
     const fmt = { weekday: "short", month: "short", day: "numeric" };
-    let name = code || "you";
+    let name = "";
     try { if (code) name = new Intl.DisplayNames(["en"], { type: "region" }).of(code); } catch (e) {}
-    return `<p class="bravik-delivery"><strong>Estimated delivery to ${esc(name)}:</strong> ${add(t[0], t[2]).toLocaleDateString("en-US", fmt)} – ${add(t[1], t[2]).toLocaleDateString("en-US", fmt)} <span style="opacity:.7">(${t[0]}–${t[1]} ${t[2] ? "business days" : "days"})</span></p>`;
+    const where = name ? `to ${esc(name)}` : "";
+    return `<p class="bravik-delivery"><strong>Estimated delivery ${where}:</strong> ${add(lo).toLocaleDateString("en-US", fmt)} – ${add(hi).toLocaleDateString("en-US", fmt)} <span style="opacity:.7">(${lo}–${hi} days)</span></p>`;
   }
 
   /* ------------------------------------------------ colours */
