@@ -27,6 +27,14 @@ window.BRAVIK_CONFIG = {
      On your own computer (localhost) the local backend is used automatically. */
   api: {
     baseUrl: ""
+  },
+
+  /* ---------------- VISIT COUNTER ----------------
+     Each page view is counted by the Bravik backend for the admin dashboard
+     ("Visitors by day"). No cookies, and no personal details are kept.
+     Leave url empty to turn counting off. */
+  stats: {
+    url: "https://bravik-backend.onrender.com"
   }
 };
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.BRAVIK_CONFIG.api.baseUrl = "http://127.0.0.1:8000";
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { window.BRAVIK_CONFIG.api.baseUrl = "http://127.0.0.1:8000"; window.BRAVIK_CONFIG.stats.url = "http://127.0.0.1:8000"; }

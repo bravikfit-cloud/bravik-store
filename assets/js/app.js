@@ -839,10 +839,32 @@
     $("#main").innerHTML = `<div class="page" style="max-width:860px;margin:0 auto"><h1 class="page-title" style="margin-bottom:28px">${esc(pol.title)}</h1><div class="rte">${pol.html}</div></div>`;
   }
 
+  /* ------------------------------------------------ visit counter (no cookies) */
+  function countVisit() {
+    const url = ((CFG.stats && CFG.stats.url) || "").replace(/\/$/, "");
+    if (!url || navigator.webdriver || navigator.doNotTrack === "1" || navigator.globalPrivacyControl) return;
+    let path = location.pathname.replace(/^\/bravik-store(?=\/)/, "") || "/";
+    const handle = params.get("handle");
+    if (handle && /^\/(product|collection)\.html$/.test(path)) path += "?handle=" + encodeURIComponent(handle);
+    let ref = "";
+    try { const r = new URL(document.referrer); if (r.host !== location.host) ref = r.hostname; } catch (e) {}
+    const body = JSON.stringify({ path, ref });
+    try {
+      // text/plain keeps it a simple request; sendBeacon still delivers if the visitor leaves the page
+      if (!(navigator.sendBeacon && navigator.sendBeacon(url + "/api/store/visit", new Blob([body], { type: "text/plain" }))))
+        fetch(url + "/api/store/visit", { method: "POST", body, keepalive: true, headers: { "Content-Type": "text/plain" } }).catch(() => {});
+    } catch (e) {}
+    // "Live now" in the admin: check in once a minute while this page is on screen
+    const ping = () => { if (document.visibilityState === "visible") { try { navigator.sendBeacon(url + "/api/store/visit/ping", new Blob(["{}"], { type: "text/plain" })); } catch (e) {} } };
+    setInterval(ping, 60000);
+    document.addEventListener("visibilitychange", ping);
+  }
+
   /* ------------------------------------------------ boot */
   const page = document.body.dataset.page;
   renderLayout(page);
   ({ home: pageHome, collection: pageCollection, product: pageProduct, contact: pageContact, policy: pagePolicy, checkout: pageCheckout, order: pageOrder }[page] || (() => {}))();
   initReveal();
   initFx();
+  countVisit();
 })();
