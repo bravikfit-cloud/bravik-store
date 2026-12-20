@@ -18,6 +18,7 @@ currency converter and delivery estimates.
 | `assets/css/bravik.css` | Theme |
 | `assets/img/` | Product and brand images (WebP) |
 | `tools/build_catalog.py` | Edit products/prices here, then run it to regenerate `catalog.js` |
+| `tools/build_seo.py` | Forwards old Shopify addresses, writes `sitemap.xml` + `robots.txt` |
 | `tools/fetch_images.py` | Downloads any new product images listed by the catalog |
 | `404.html` | Redirects old Shopify links (`/products/x`, `/collections/x`) to the new pages |
 
@@ -47,4 +48,9 @@ Edit `tools/build_catalog.py` (prices are at the top), then run:
 ```powershell
 python tools/build_catalog.py
 python tools/fetch_images.py
+python tools/build_seo.py
 ```
+
+`build_seo.py` keeps Google's old Shopify addresses (`/products/…`, `/collections/…`, `/pages/contact`, `/policies/…`)
+working by forwarding each one to its new page, and rewrites `sitemap.xml` and `robots.txt`.
+Run it whenever products or collections change.
