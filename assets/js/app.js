@@ -825,8 +825,11 @@
     shell(`<h1 class="page-title">Checking your payment…</h1>`);
     let tries = 0;
     const check = () => api(`/api/store/orders/${encodeURIComponent(number)}?email=${encodeURIComponent(last.email)}`).then((o) => {
-      if (o.payment_status === "paid") {
-        shell(`<h1 class="page-title">Thank you — payment received</h1><p class="rte">Your order <b>${esc(o.number)}</b> is confirmed. Total paid: ${cents(o.total_cents)} (including delivery ${o.shipping_cents ? cents(o.shipping_cents) : "free"}). We’ll email you tracking once it ships.</p>${help}`);
+      if (o.payment_status === "paid" && o.tracking_number) {
+        const link = /^https?:\/\//i.test(o.tracking_url || "") ? o.tracking_url : "";
+        shell(`<h1 class="page-title">Your order is on its way</h1><p class="rte">Order <b>${esc(o.number)}</b> has shipped.<br>Tracking number: <b>${esc(o.tracking_number)}</b>${link ? `<br><a href="${esc(link)}" target="_blank" rel="noopener">Track your parcel</a>` : ""}</p><p class="rte">Tracking can take 1–3 days to show updates after dispatch.</p>${help}`);
+      } else if (o.payment_status === "paid") {
+        shell(`<h1 class="page-title">Thank you — payment received</h1><p class="rte">Your order <b>${esc(o.number)}</b> is confirmed and being prepared. Total paid: ${cents(o.total_cents)} (including delivery ${o.shipping_cents ? cents(o.shipping_cents) : "free"}). A confirmation is on its way to your email, and we’ll email your tracking number as soon as it ships.</p>${help}`);
       } else if (o.status === "cancelled") {
         shell(`<h1 class="page-title">Order cancelled</h1><p class="rte">This order was not paid in time and has been cancelled. You can place it again from your cart.</p>${help}`);
       } else if (++tries < 6) {
