@@ -421,10 +421,32 @@
     { name: "Christian", product: "bravik-shirt-11-thorn-wings", text: "The item completely met my expectations! It fits well, is high-quality, trendy, and also works well as streetwear. This muscle shirt makes you more eye-catching because it highlights your physique. I'm happy with this purchase and highly recommend it to others with a similar style!" },
     { name: "Declan Lee", product: "bravik-shirt-08-divinity", text: "Good fit, comfortable and happy with quality, definitely recommend if you are into any grappling." },
   ];
+  /* Reviews written on the order page (published in the admin) are added to the ones above. */
+  const stars = (n) => "★".repeat(n) + "☆".repeat(5 - n);
+  const regionName = (c) => { try { return new Intl.DisplayNames(["en"], { type: "region" }).of(c); } catch (e) { return ""; } };
+  const reviewCard = (r) => `<figure class="br-reviews__card"><div class="br-reviews__stars" role="img" aria-label="${r.rating} out of 5 stars">${stars(r.rating)}</div><blockquote>${esc(r.text)}</blockquote><figcaption><strong>${esc(r.name)}</strong>${BY_HANDLE[r.product] ? `<a href="${url.product(r.product)}">${esc(BY_HANDLE[r.product].title)}</a>` : ""}${r.verified ? `<span class="br-reviews__verified">Verified purchase${r.country ? " · " + esc(regionName(r.country)) : ""}</span>` : ""}</figcaption></figure>`;
+  const reviewScore = (count, total) => { const avg = total / count; return `<b>${stars(Math.round(avg))}</b> ${avg.toFixed(2)} (${count})`; };
   const reviewsHTML = () => `<section class="br-reviews" aria-labelledby="reviews-title">
-      <div class="br-reviews__head"><div><p class="br-lux-kicker">Customers are saying</p><h2 id="reviews-title">Worn in the work.</h2></div><p class="br-reviews__score"><b>★★★★★</b> 5.00 (${REVIEWS.length})</p></div>
-      <div class="br-reviews__grid">${REVIEWS.map((r) => `<figure class="br-reviews__card"><div class="br-reviews__stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>${esc(r.text)}</blockquote><figcaption><strong>${esc(r.name)}</strong><a href="${url.product(r.product)}">${esc(BY_HANDLE[r.product].title)}</a></figcaption></figure>`).join("")}</div>
+      <div class="br-reviews__head"><div><p class="br-lux-kicker">Customers are saying</p><h2 id="reviews-title">Worn in the work.</h2></div><p class="br-reviews__score" data-review-score>${reviewScore(REVIEWS.length, REVIEWS.length * 5)}</p></div>
+      <div class="br-reviews__grid" data-review-grid>${REVIEWS.map((r) => reviewCard({ ...r, rating: 5 })).join("")}</div>
+      <button type="button" class="btn btn--ghost br-reviews__more" data-review-more hidden>Show more reviews</button>
     </section>`;
+  /* On a product page that product's reviews come first. */
+  function loadReviews(handle) {
+    const grid = $("[data-review-grid]"), more = $("[data-review-more]");
+    if (!grid || !API) return;
+    api("/api/store/reviews").then((d) => {
+      if (!d.count) return;
+      const own = REVIEWS.map((r) => ({ ...r, rating: 5 }));
+      let list = d.items.map((r) => ({ name: r.name, product: r.handle, text: r.body, rating: r.rating, country: r.country, verified: true })).concat(own);
+      if (handle) list = list.filter((r) => r.product === handle).concat(list.filter((r) => r.product !== handle));
+      let shown = 6;
+      const draw = () => { grid.innerHTML = list.slice(0, shown).map(reviewCard).join(""); more.hidden = shown >= list.length; };
+      more.addEventListener("click", () => { shown += 6; draw(); });
+      $("[data-review-score]").innerHTML = reviewScore(d.count + own.length, d.stars + own.length * 5);
+      draw();
+    }).catch(() => {});
+  }
 
   /* ================================================ PAGES */
   function pageHome() {
@@ -491,6 +513,7 @@
       </section>
       ${reviewsHTML()}
     </div>`;
+    loadReviews();
   }
 
   function pageCollection() {
@@ -589,6 +612,7 @@
         <section class="related br-lux"><h2>You may also like</h2><div class="br-lux-products">${rel.map(cardHTML).join("")}</div></section>
       </div>
       ${reviewsHTML()}`;
+    loadReviews(p.handle);
 
     let idx = 0;
     const main = $("[data-main-img]");
@@ -821,13 +845,27 @@
     try { last = JSON.parse(localStorage.getItem(LAST_ORDER_KEY) || "{}"); } catch (e) {}
     const shell = (inner) => { $("#main").innerHTML = `<div class="page order-page"><p class="br-lux-kicker">Order ${esc(number)}</p>${inner}</div>`; applyFx($("#main")); };
     const help = `<p class="rte">Questions? Email <a href="mailto:${CFG.email}">${CFG.email}</a> with your order number.</p><a class="btn btn--ghost" href="collection.html?handle=all">Continue shopping</a>`;
-    if (!API || !number || last.number !== number) { shell(`<h1 class="page-title">Thank you</h1><p class="rte">We’ve received your order${number ? " <b>" + esc(number) + "</b>" : ""}. A confirmation will follow by email.</p>${help}`); return; }
+    if (!API || !number) { shell(`<h1 class="page-title">Thank you</h1><p class="rte">We’ve received your order. A confirmation will follow by email.</p>${help}`); return; }
+    if (last.number !== number) {   // opened from an email or on another device: ask for the order's email
+      shell(`<h1 class="page-title">See your order</h1><p class="rte">Enter the email address you ordered with.</p>
+        <form class="review-form" data-order-email><label class="field">Email<input type="email" name="email" required autocomplete="email"></label><p class="form-note" data-note role="alert" hidden></p><button class="btn" type="submit">Continue</button></form>${help}`);
+      $("[data-order-email]").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = e.target.email.value.trim(), note = $("[data-note]"), btn = $("button", e.target);
+        btn.disabled = true; note.hidden = true;
+        api(`/api/store/orders/${encodeURIComponent(number)}?email=${encodeURIComponent(email)}`).then(() => {
+          try { localStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ number, email })); location.reload(); } catch (e2) { note.textContent = "Please allow this site to store data in your browser, then try again."; note.hidden = false; btn.disabled = false; }
+        }).catch((err) => { note.textContent = err.message === "Order not found" ? "We couldn’t find this order with that email." : "Something went wrong. Please try again."; note.hidden = false; btn.disabled = false; });
+      });
+      return;
+    }
     shell(`<h1 class="page-title">Checking your payment…</h1>`);
     let tries = 0;
     const check = () => api(`/api/store/orders/${encodeURIComponent(number)}?email=${encodeURIComponent(last.email)}`).then((o) => {
       if (o.payment_status === "paid" && o.tracking_number) {
         const link = /^https?:\/\//i.test(o.tracking_url || "") ? o.tracking_url : "";
-        shell(`<h1 class="page-title">Your order is on its way</h1><p class="rte">Order <b>${esc(o.number)}</b> has shipped.<br>Tracking number: <b>${esc(o.tracking_number)}</b>${link ? `<br><a href="${esc(link)}" target="_blank" rel="noopener">Track your parcel</a>` : ""}</p><p class="rte">Tracking can take 1–3 days to show updates after dispatch.</p>${help}`);
+        shell(`<h1 class="page-title">Your order is on its way</h1><p class="rte">Order <b>${esc(o.number)}</b> has shipped.<br>Tracking number: <b>${esc(o.tracking_number)}</b>${link ? `<br><a href="${esc(link)}" target="_blank" rel="noopener">Track your parcel</a>` : ""}</p><p class="rte">Tracking can take 1–3 days to show updates after dispatch.</p><div id="review" data-order-reviews></div>${help}`);
+        orderReviews(number, last.email);
       } else if (o.payment_status === "paid") {
         shell(`<h1 class="page-title">Thank you — payment received</h1><p class="rte">Your order <b>${esc(o.number)}</b> is confirmed and being prepared. Total paid: ${cents(o.total_cents)} (including delivery ${o.shipping_cents ? cents(o.shipping_cents) : "free"}). A confirmation is on its way to your email, and we’ll email your tracking number as soon as it ships.</p>${help}`);
       } else if (o.status === "cancelled") {
@@ -839,6 +877,40 @@
       }
     }).catch(() => shell(`<h1 class="page-title">Thank you</h1><p class="rte">We’ve received your order <b>${esc(number)}</b>.</p>${help}`));
     check();
+  }
+
+  /* "Review this item": one form per product in a shipped order. */
+  function orderReviews(number, email) {
+    const box = $("[data-order-reviews]"), path = `/api/store/orders/${encodeURIComponent(number)}/reviews`;
+    api(`${path}?email=${encodeURIComponent(email)}`).then((d) => {
+      if (!d.can_review || !d.items.length) return;
+      box.innerHTML = `<h2 class="review-title">Review your items</h2><p class="rte">Got your parcel? Tell others how it fits and feels. The name you choose and your country are shown with your review.</p>` + d.items.map((it, n) => `
+        <div class="review-item" data-item="${n}">
+          ${it.image_url ? `<img src="${esc(it.image_url)}" alt="" loading="lazy">` : ""}
+          <div><h3>${esc(it.title)}</h3><div data-body>${it.review_status
+            ? `<p class="review-done"><span class="br-reviews__stars">${stars(it.rating)}</span><br>${esc(it.body)}</p><p class="form-note">Thank you for your review.</p>`
+            : `<button type="button" class="btn btn--ghost" data-open>Review this item</button>`}</div></div>
+        </div>`).join("");
+      $$("[data-open]", box).forEach((b) => b.addEventListener("click", () => {
+        const wrap = b.closest("[data-item]"), n = wrap.dataset.item, it = d.items[n], body = $("[data-body]", wrap);
+        body.innerHTML = `<form class="review-form">
+            <fieldset class="review-stars"><legend>Your rating</legend><div>${[5, 4, 3, 2, 1].map((v) => `<input type="radio" id="s${n}-${v}" name="rating" value="${v}" required><label for="s${n}-${v}" title="${v} out of 5"><span class="visually-hidden">${v} out of 5 stars</span>★</label>`).join("")}</div></fieldset>
+            <label class="field">Your review<textarea name="body" required minlength="5" maxlength="1500" placeholder="Fit, fabric, print…"></textarea></label>
+            <label class="field">Name shown<input name="name" maxlength="40" required value="${esc(d.name)}"></label>
+            <p class="form-note" data-note role="alert" hidden></p>
+            <button class="btn" type="submit">Send review</button></form>`;
+        const form = $("form", body);
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const f = new FormData(form), btn = $("button", form), note = $("[data-note]", form);
+          btn.disabled = true; note.hidden = true;
+          api(path, { method: "POST", body: JSON.stringify({ email, handle: it.handle, rating: Number(f.get("rating")), body: f.get("body"), name: f.get("name") }) })
+            .then(() => { body.innerHTML = `<p class="rte" role="status">Thank you! Your review will appear on the site once we’ve checked it.</p>`; })
+            .catch((err) => { note.textContent = err.message; note.hidden = false; btn.disabled = false; });
+        });
+      }));
+      if (location.hash === "#review") box.scrollIntoView();
+    }).catch(() => {});
   }
 
   function pagePolicy() {

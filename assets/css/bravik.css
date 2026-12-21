@@ -168,6 +168,26 @@ button{font:inherit;color:inherit}
 .br-reviews__card blockquote{margin:14px 0 18px;font-size:14px;line-height:1.8;color:#d2c9c6}
 .br-reviews__card figcaption{font-size:12px;color:#9d8d90}
 .br-reviews__card figcaption strong{display:block;color:var(--br-paper);font-weight:500;margin-bottom:3px}
+.br-reviews__card blockquote{white-space:pre-line;overflow-wrap:anywhere}
+.br-reviews__verified{display:block;margin-top:4px;color:#8fae8b}
+.br-reviews__more{margin-top:24px}
+.br-reviews__more[hidden]{display:none}
+/* order page: review this item */
+.review-title{font:500 clamp(24px,2.4vw,34px)/1.2 var(--font-display);margin:44px 0 10px}
+.review-item{display:grid;grid-template-columns:96px minmax(0,1fr);gap:20px;border:1px solid var(--br-line);background:#141214;padding:20px;margin:16px 0;max-width:680px;text-align:left}
+.review-item img{width:96px;height:96px;object-fit:cover}
+.review-item h3{margin:0 0 14px;font-size:15px;font-weight:500}
+.review-done{margin:0;line-height:1.7;overflow-wrap:anywhere}
+.review-form{display:grid;gap:16px;max-width:480px;margin:16px 0 28px;text-align:left}
+.review-form .field textarea{min-height:110px}
+.form-note{margin:0;font-size:13px;color:#d3a3a9}
+.review-stars{border:0;padding:0;margin:0}
+.review-stars legend{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#a99f9c;padding:0;margin-bottom:4px}
+.review-stars div{display:inline-flex;flex-direction:row-reverse}
+.review-stars input{position:absolute;opacity:0;pointer-events:none}
+.review-stars label{font-size:32px;line-height:1;padding:4px 5px 4px 0;color:#4a4145;cursor:pointer}
+.review-stars input:checked~label,.review-stars label:hover,.review-stars label:hover~label{color:#e4b04a}
+.review-stars input:focus-visible+label{outline:2px solid #e4b04a}
 
 /* ------------------------------------------------ newsletter / footer */
 .site-footer{border-top:1px solid var(--br-line);background:#0b0b0c}
