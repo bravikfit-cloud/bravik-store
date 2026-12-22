@@ -1,13 +1,13 @@
 /* Store policies — copied from bravik.fit/policies. Edit the HTML here to update them. */
 window.BRAVIK_POLICIES = {
 "refund-policy": { title: "Refund policy", html: `
-<p>Last updated: December 22, 2026</p>
+<p>Last updated: December 23, 2026</p>
 <p><b>14-Day Return Window</b> We have a 14-day return policy, which means you have 14 days after receiving your item to request a return.</p>
 <p>To be eligible for a return, your item must be in the same condition that you received it: unworn, unwashed, free of scents or stains, with all original tags attached, and in its original packaging. You will also need your order number or proof of purchase.</p>
 <p><b>How to Start a Return</b> To start a return, please contact us at <b>bravik.fit@gmail.com</b> before sending any package back. Please include your order number, the item(s) you wish to return, and the reason for the return. Once your return is approved, our support team will provide the designated return shipping address and instructions. <b>Items sent back to us without first requesting a return authorization will not be accepted.</b></p>
 <p><b>Return Shipping Costs &amp; Exchanges</b></p>
 <ul>
-<li><p><b>Change of mind / sizing issues:</b> Customers are responsible for paying their own return shipping costs. Original shipping charges are non-refundable. We strongly recommend using a trackable shipping service, as we cannot guarantee receipt of untracked return packages.</p></li>
+<li><p><b>Change of mind / sizing issues:</b> Customers are responsible for paying their own return shipping costs. Original shipping charges are non-refundable, except for EU, EEA, and UK orders cancelled within the 14-day period described below. We strongly recommend using a trackable shipping service, as we cannot guarantee receipt of untracked return packages.</p></li>
 <li><p><b>Exchanges:</b> The fastest way to ensure you get the size or item you want is to initiate a return for the original item and, once accepted, place a separate order for the new item.</p></li>
 </ul>
 <p><b>Damages, Defects &amp; Wrong Items</b> Please inspect your order upon delivery and contact us at <b>bravik.fit@gmail.com</b> with clear photos if the item is defective, damaged in transit, or if you received the wrong size or item, so we can evaluate the issue and send a replacement or issue a full refund at no cost to you. Please report the problem within 48 hours of delivery where possible, as this helps us resolve it faster. Reporting it later does not affect any legal rights you have in your country, including under EU and UK consumer law.</p>
@@ -17,7 +17,7 @@ window.BRAVIK_POLICIES = {
 <li><p>Undergarments, compression base layers with broken hygiene seals, or worn activewear</p></li>
 <li><p>Final sale items or gift cards</p></li>
 </ul>
-<p><b>European Union &amp; UK 14-Day Cooling-Off Period</b> Notwithstanding the above, if your order is shipped into the European Union, EEA, or the United Kingdom, you have the statutory right to cancel or return your order within 14 days of receipt for any reason and without justification. As above, your item must be unworn, unwashed, with tags, and in its original packaging, accompanied by proof of purchase.</p>
+<p><b>European Union &amp; UK 14-Day Cooling-Off Period</b> Notwithstanding the above, if your order is shipped into the European Union, EEA, or the United Kingdom, you have the statutory right to cancel or return your order within 14 days of receipt for any reason and without justification. If you do, we will refund the price of the items and the standard delivery charge you paid, within 14 days of receiving the items back or proof that you have sent them. You pay the cost of sending the items back. As above, your item must be unworn, unwashed, with tags, and in its original packaging, accompanied by proof of purchase.</p>
 <p><b>Refunds &amp; Processing Times</b> We will notify you once we have received and inspected your return, and let you know if the refund was approved. If approved, your refund will be processed immediately back to your original payment method. Please allow <b>3–7 business days</b> for your bank or card issuer to post the refund to your statement.</p>
 <p>If more than 10 business days have passed since we approved your return and you have not received your refund, please contact us at <b>bravik.fit@gmail.com</b> so we can assist you before opening a payment dispute.</p>
 <p><b>Merchant Contact Information</b></p>
@@ -25,13 +25,12 @@ window.BRAVIK_POLICIES = {
 <p><strong>Email</strong>: bravik.fit@gmail.com</p>` },
 
 "shipping-policy": { title: "Shipping policy", html: `
-<p>Last updated: December 22, 2026</p>
+<p>Last updated: December 23, 2026</p>
 <p>Thank you for shopping with Bravik. This policy explains how we ship your order, what it costs, and what to expect after you buy.</p>
 <h2>Order Processing</h2>
-<p>After your payment is confirmed, we prepare, check, and pack your order. This usually takes 4–6 days. Orders ship from our fulfillment partners' warehouse in Shenzhen, China.</p>
-<p>We'll email you a tracking number once your order ships, usually within 5–7 days of your order.</p>
+<p>We start on your order as soon as your payment is confirmed. We'll email you a tracking number once it ships.</p>
 <h2>Shipping Methods &amp; Delivery Times</h2>
-<p>Available shipping methods and estimated delivery times are shown at checkout. The times below are in calendar days, counted from the day you order, and already include the time we need to prepare it. They are estimates, not guarantees, and may be affected by carrier delays, weather, or other events outside our control.</p>
+<p>Available shipping methods and estimated delivery times are shown at checkout. The times below are in calendar days, counted from the day you order until it reaches you. They are estimates, not guarantees, and may be affected by carrier delays, weather, or other events outside our control.</p>
 <ul>
 <li><p><b>United Kingdom, Japan:</b> 8–11 days</p></li>
 <li><p><b>United States, Germany, Netherlands:</b> 8–13 days</p></li>
@@ -65,7 +64,8 @@ window.BRAVIK_POLICIES = {
 <h2>Address accuracy</h2>
 <p>Please check your shipping address at checkout. Contact us as soon as possible if you need to correct it.</p>
 <h2>Lost, damaged, or delayed packages</h2>
-<p>If your order is lost, damaged, or delayed, contact us and we will help you work with the carrier.</p>
+<p>We are responsible for your order until it is delivered to you. If it is lost on the way or arrives damaged, we will send you a replacement or give you a full refund, including the delivery charge, at no cost to you.</p>
+<p>If your order is late, email us at bravik.fit@gmail.com with your order number and we will check with the carrier. If the carrier cannot find or deliver it, we will treat it as lost.</p>
 <h2>Order Changes &amp; Cancellations</h2>
 <p>Need to change or cancel your order? Contact us as soon as possible. We may be able to accommodate changes before your order ships, but once it's in transit we're unable to modify it. Refunds for cancelled or delayed orders will be processed promptly to the original payment method where possible.</p>
 <h2>Questions?</h2>
