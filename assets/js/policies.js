@@ -1,7 +1,7 @@
 /* Store policies — copied from bravik.fit/policies. Edit the HTML here to update them. */
 window.BRAVIK_POLICIES = {
 "refund-policy": { title: "Refund policy", html: `
-<p>Last updated: December 15, 2026</p>
+<p>Last updated: December 22, 2026</p>
 <p><b>14-Day Return Window</b> We have a 14-day return policy, which means you have 14 days after receiving your item to request a return.</p>
 <p>To be eligible for a return, your item must be in the same condition that you received it: unworn, unwashed, free of scents or stains, with all original tags attached, and in its original packaging. You will also need your order number or proof of purchase.</p>
 <p><b>How to Start a Return</b> To start a return, please contact us at <b>bravik.fit@gmail.com</b> before sending any package back. Please include your order number, the item(s) you wish to return, and the reason for the return. Once your return is approved, our support team will provide the designated return shipping address and instructions. <b>Items sent back to us without first requesting a return authorization will not be accepted.</b></p>
@@ -10,7 +10,7 @@ window.BRAVIK_POLICIES = {
 <li><p><b>Change of mind / sizing issues:</b> Customers are responsible for paying their own return shipping costs. Original shipping charges are non-refundable. We strongly recommend using a trackable shipping service, as we cannot guarantee receipt of untracked return packages.</p></li>
 <li><p><b>Exchanges:</b> The fastest way to ensure you get the size or item you want is to initiate a return for the original item and, once accepted, place a separate order for the new item.</p></li>
 </ul>
-<p><b>Damages, Defects &amp; Wrong Items</b> Please inspect your order upon delivery and contact us immediately at <b>bravik.fit@gmail.com</b> (within 48 hours of delivery) with clear photos if the item is defective, damaged in transit, or if you received the wrong size or item, so we can evaluate the issue and send a replacement or issue a full refund at no cost to you.</p>
+<p><b>Damages, Defects &amp; Wrong Items</b> Please inspect your order upon delivery and contact us at <b>bravik.fit@gmail.com</b> with clear photos if the item is defective, damaged in transit, or if you received the wrong size or item, so we can evaluate the issue and send a replacement or issue a full refund at no cost to you. Please report the problem within 48 hours of delivery where possible, as this helps us resolve it faster. Reporting it later does not affect any legal rights you have in your country, including under EU and UK consumer law.</p>
 <p><b>Non-Returnable Items</b> Certain types of items cannot be returned for hygiene and customization reasons, including:</p>
 <ul>
 <li><p>Custom-made or personalized products</p></li>
@@ -25,15 +25,28 @@ window.BRAVIK_POLICIES = {
 <p><strong>Email</strong>: bravik.fit@gmail.com</p>` },
 
 "shipping-policy": { title: "Shipping policy", html: `
-<p>Last updated: December 13, 2026</p>
+<p>Last updated: December 22, 2026</p>
 <p>Thank you for shopping with Bravik. This policy explains how we ship your order, what it costs, and what to expect after you buy.</p>
 <h2>Order Processing</h2>
-<p>Except as otherwise stated on our website, orders will be processed as soon as possible.</p>
-<p>You'll receive a confirmation email with tracking as soon as your order ships, if the shipping method supports it.</p>
+<p>After your payment is confirmed, we prepare, check, and pack your order. This usually takes 4–6 days. Orders ship from our fulfillment partners' warehouse in Shenzhen, China.</p>
+<p>We'll email you a tracking number once your order ships, usually within 5–7 days of your order.</p>
 <h2>Shipping Methods &amp; Delivery Times</h2>
-<p>Available shipping methods and estimated delivery times are shown at checkout. Delivery times are estimates, not guarantees, and begin once your order ships. They may be affected by carrier delays, weather, or other events outside our control.</p>
+<p>Available shipping methods and estimated delivery times are shown at checkout. The times below are in calendar days, counted from the day you order, and already include the time we need to prepare it. They are estimates, not guarantees, and may be affected by carrier delays, weather, or other events outside our control.</p>
+<ul>
+<li><p><b>United Kingdom, Japan:</b> 8–11 days</p></li>
+<li><p><b>United States, Germany, Netherlands:</b> 8–13 days</p></li>
+<li><p><b>Belgium, Italy:</b> 9–13 days</p></li>
+<li><p><b>Australia, France, Spain, Austria, Portugal, Poland, Sweden, Denmark, Finland, Greece, and most other EU countries:</b> 9–14 days</p></li>
+<li><p><b>United Arab Emirates, Israel:</b> 10–16 days</p></li>
+<li><p><b>Norway:</b> 12–16 days</p></li>
+<li><p><b>Saudi Arabia, Qatar, Kuwait, Bahrain, South Africa:</b> 12–18 days</p></li>
+<li><p><b>Canada, Switzerland, Ireland, Cyprus, Malta, New Zealand, Mexico:</b> 14–21 days</p></li>
+<li><p><b>Pakistan:</b> 19–23 days</p></li>
+<li><p><b>Brazil:</b> 19–31 days</p></li>
+</ul>
+<p>For any other country, the estimate is shown on the product page and at checkout before you pay. If your order has not arrived by the end of its estimate, email us at bravik.fit@gmail.com and we will look into it.</p>
 <h2>Shipping costs</h2>
-<p>Shipping charges are calculated at checkout based on your destination, order weight, and selected shipping method. Free standard shipping may be available on selected orders as displayed at checkout.</p>
+<p>Shipping charges are calculated at checkout based on your destination, the items you order, and the selected shipping method. Free standard shipping may be available on selected orders as displayed at checkout.</p>
 <p><strong>Canada customs, taxes and other applicable fees</strong></p>
 <p>Orders shipped to Canada may be subject to GST, HST, PST, QST, RST, customs duties, import taxes, and carrier brokerage or handling fees. If taxes and import charges are calculated at checkout, they will not be due at delivery. If these charges are not collected at checkout, they may be due before or at delivery and are the customer’s responsibility unless otherwise stated.</p>
 <p><strong>United Kingdom customs, taxes and other applicable fees</strong></p>
@@ -59,11 +72,14 @@ window.BRAVIK_POLICIES = {
 <p>Contact our team at bravik.fit@gmail.com or use the contact details in our <a href="policy.html?p=contact-information">contact information policy</a>.</p>` },
 
 "privacy-policy": { title: "Privacy policy", html: `
-<p><b>Last Updated:</b> December 21, 2026</p>
+<p><b>Last Updated:</b> December 22, 2026</p>
 <p>This Privacy Policy describes how <b>BRAVIK</b> ("we," "us," or "our") collects, uses, and discloses your personal information when you visit, use our services, or make a purchase from <b>bravik.fit</b> (the "Site") or otherwise communicate with us (collectively, the "Services").</p>
 <p><b>1. Information We Collect</b> When you visit our Site or make a purchase, we collect certain information about your device, your interaction with the Site, and information necessary to process and deliver your orders:</p>
 <ul>
 <li><p><b>Contact &amp; Order Information:</b> Your name, billing address, shipping address, email address, and phone number.</p></li>
+<li><p><b>Tax Number (optional):</b> If you enter a tax number at checkout, we store it with your order and use it only for customs clearance and tax records. You can leave this field empty.</p></li>
+<li><p><b>Newsletter Sign-Up:</b> If you ask to join our newsletter ("the inner circle"), your own email app sends us a message with your email address. We use that address only to send you news and offers from BRAVIK, based on your consent, until you ask us to stop.</p></li>
+<li><p><b>Product Reviews:</b> If you review an item you bought, we store your rating, your review, the name you choose to show, and your delivery country, and link them to your order. If we publish the review, everything except the link to your order is shown publicly on our Site.</p></li>
 <li><p><b>Payment &amp; Transaction Information:</b> Payment confirmation details, transaction IDs, and partial payment method details. Full credit/debit card numbers and sensitive payment credentials are encrypted and handled directly by our payment processor, <b>Whop</b>—we do not store your full card details on our servers.</p></li>
 <li><p><b>Account &amp; Support Information:</b> Order history, size preferences, and any messages or photos you send to our customer support team.</p></li>
 <li><p><b>Device &amp; Usage Information:</b> IP address, browser type, pages viewed, the website that referred you, and your approximate country. Our own visit counter works <b>without cookies</b>: it uses your IP address and browser type only briefly, to count you once per day and to look up your country on our own server, and then keeps nothing but anonymous daily totals (such as "visitors from Pakistan today"). Your IP address is not stored by the counter. Visits from browsers with "Do Not Track" or Global Privacy Control switched on are not counted.</p></li>
@@ -82,20 +98,20 @@ window.BRAVIK_POLICIES = {
 <li><p><b>Database (Supabase):</b> Your order, contact, and shipping details are stored in our database hosted by Supabase, Inc. in the European Union (Ireland). See Supabase's Privacy Policy at <a href="https://supabase.com/privacy" target="_blank" rel="noopener">https://supabase.com/privacy</a>.</p></li>
 <li><p><b>Email Delivery (Brevo):</b> We use Brevo (Sendinblue SAS, France) to send emails such as order and account messages, which means your email address and the message are passed to Brevo for delivery. See Brevo's Privacy Policy at <a href="https://www.brevo.com/legal/privacypolicy/" target="_blank" rel="noopener">https://www.brevo.com/legal/privacypolicy/</a>.</p></li>
 <li><p><b>Whop (Payment Processing):</b> We use <b>Whop</b> (Whop Inc.) to process checkout transactions and payments. When you complete a purchase, your billing, contact, and payment data are shared with Whop to authorize the transaction, prevent fraud, and manage order resolutions. You can review Whop's Privacy Policy at <a href="https://whop.com/privacy" target="_blank" rel="noopener">https://whop.com/privacy</a>.</p></li>
-<li><p><b>Fulfillment &amp; Logistics Partners:</b> To deliver your order, we share your shipping name, delivery address, phone number, and order details with our international production and fulfillment partners (including our warehouse partners in Shenzhen, China) and shipping carriers.</p></li>
+<li><p><b>Fulfillment &amp; Logistics Partners:</b> To deliver your order, we share your shipping name, delivery address, phone number, order details, and (if you gave one) tax number with our international production and fulfillment partners (including our warehouse partners in Shenzhen, China) and shipping carriers, and with customs authorities where required.</p></li>
 <li><p><b>Website Tools:</b> Our pages load fonts from Google Fonts (Google LLC) and, to show prices in your currency, exchange rates from ExchangeRate-API (open.er-api.com). These services receive your IP address and browser details when your browser contacts them; we do not send them any other personal information.</p></li>
 <li><p><b>Analytics &amp; Advertising Partners:</b> We do not currently use third-party analytics or advertising tools. If we add them in the future (such as Google Analytics, Meta, or TikTok) to understand store traffic and run campaigns, we will update this policy and, where required, ask for your consent first.</p></li>
 <li><p><b>Legal Compliance:</b> We may disclose information if required to comply with applicable laws, subpoenas, court orders, or to protect our legal rights.</p></li>
 </ul>
 <p><b>4. International Data Transfers</b> BRAVIK operates from Pakistan and fulfills orders through international logistics partners (including in China) using service providers located in the United States, the European Union, and other jurisdictions (such as GitHub, Render, Supabase, Brevo, and Whop). By using our Services, you acknowledge that your information may be transferred to, stored, and processed in countries outside your country of residence, which may have different data protection laws than your jurisdiction.</p>
 <p><b>5. Cookies &amp; Browser Storage</b> Our Site does not use cookies. To keep your shopping cart, remember your currency and motion preferences, and pre-fill the delivery details you entered at checkout, we save them in your own browser's local storage; this information stays on your device and is not sent to us until you place an order. You can clear it at any time through your browser settings (this empties your cart). Our visit counter is cookie-free, as described in section 1. Payment pages run by Whop may use their own cookies under Whop's policies.</p>
-<p><b>6. Data Retention</b> When you place an order through the Site, we retain your order and transaction records for our accounting, tax, fraud prevention, and customer support obligations unless and until you ask us to delete this information (where legally permissible). Website visit statistics are kept only as anonymous daily totals; the short-lived daily code used to count each visitor once is deleted within two days.</p>
+<p><b>6. Data Retention</b> When you place an order through the Site, we retain your order and transaction records for our accounting, tax, fraud prevention, and customer support obligations unless and until you ask us to delete this information (where legally permissible). We keep your newsletter email address until you unsubscribe, and your review until you ask us to remove it. Website visit statistics are kept only as anonymous daily totals; the short-lived daily code used to count each visitor once is deleted within two days.</p>
 <p><b>7. Your Privacy Rights (UK, EU/EEA &amp; US Residents)</b> Depending on where you live, you may have the right to:</p>
 <ul>
 <li><p>Request access to the personal information we hold about you.</p></li>
 <li><p>Request correction of inaccurate personal information.</p></li>
 <li><p>Request deletion of your personal information (subject to legal and transaction record-keeping requirements).</p></li>
-<li><p>Opt out of targeted advertising or marketing emails at any time (via the "Unsubscribe" link in our emails or by contacting us).</p></li>
+<li><p>Opt out of targeted advertising or marketing emails at any time (by emailing us, or via the "Unsubscribe" link where a marketing email has one).</p></li>
 </ul>
 <p>To exercise any of these rights, please contact us at <b>bravik.fit@gmail.com</b>. We may need to verify your identity before processing your request.</p>
 <p><b>8. Children's Privacy</b> Our Services are not intended for individuals under the age of 16, and we do not knowingly collect personal information from children.</p>
@@ -105,26 +121,26 @@ window.BRAVIK_POLICIES = {
 <p><b>BRAVIK</b> 50-B, Zaman Villas, Bahawalpur, Punjab 63100, Pakistan</p>` },
 
 "terms-of-service": { title: "Terms of service", html: `
-<p><b>Last Updated:</b> December 15, 2026</p>
+<p><b>Last Updated:</b> December 22, 2026</p>
 <p><b>Overview</b> This website (<code>bravik.fit</code>) is operated by <b>BRAVIK</b>. Throughout the site, the terms "we," "us," and "our" refer to BRAVIK. By visiting our site and/or purchasing something from us, you engage in our "Service" and agree to be bound by the following Terms of Service ("Terms"), including those additional terms and policies referenced herein (such as our Refund &amp; Return Policy and Privacy Policy).</p>
 <p><b>1. Online Store Terms &amp; Eligibility</b> By agreeing to these Terms, you represent that you are at least the age of majority in your state, province, or country of residence, or that you have obtained consent from a parent or legal guardian. You may not use our products or Services for any illegal or unauthorized purpose, nor violate any laws in your jurisdiction (including intellectual property and copyright laws).</p>
 <p><b>2. Products, Accuracy &amp; Sizing</b> We make every effort to display the colors, graphics, and fit of our apparel as accurately as possible; however, actual colors and garment fit may vary slightly depending on your device screen and manufacturing tolerances. All product descriptions, sizing charts, and prices are subject to change at any time without notice. We reserve the right to limit quantities or discontinue any product at any time.</p>
 <p><b>3. Orders, Billing &amp; Payment Processing (Whop)</b></p>
 <ul>
-<li><p><b>Payment Gateway:</b> All payments on <code>bravik.fit</code> are securely processed through our third-party payment processor, <b>Whop</b> (Whop Inc.). By submitting an order, you authorize us and Whop to charge your selected payment method for the total order amount, including any applicable taxes and shipping fees. You also agree to comply with Whop's applicable Buyer Terms (<a href="https://whop.com/terms" target="_blank" rel="noopener">https://whop.com/terms</a>).</p></li>
+<li><p><b>Payment Gateway:</b> All payments on <code>bravik.fit</code> are securely processed through our third-party payment processor, <b>Whop</b> (Whop Inc.). By submitting an order, you authorize us and Whop to charge your selected payment method for the total order amount, including any applicable taxes and shipping fees. Whop acts as merchant of record only in its role as payment processor. BRAVIK is the seller and supplier of the products and is responsible for their description, pricing, delivery, support, returns, and refunds. Whop's Buyer Terms also apply to your payment (<a href="https://whop.com/buyer-terms/" target="_blank" rel="noopener">https://whop.com/buyer-terms/</a>).</p></li>
 <li><p><b>Order Acceptance:</b> We reserve the right to refuse or cancel any order at our sole discretion, including orders that appear to be placed by unauthorized resellers, flagged for potential fraud, or containing inaccurate billing/shipping information.</p></li>
 <li><p><b>Account Accuracy:</b> You agree to provide current, complete, and accurate purchase, email, and shipping information for all orders so we can complete your transactions and send tracking updates.</p></li>
 </ul>
 <p><b>4. International Shipping, Delivery &amp; Customs</b></p>
 <ul>
-<li><p><b>Fulfillment:</b> Orders are produced and dispatched through our international fulfillment partners (including our warehouse facilities in Shenzhen, China) and delivered via third-party carriers. Estimated delivery times provided at checkout are estimates only and are not guaranteed.</p></li>
+<li><p><b>Fulfillment:</b> Orders are produced and dispatched through our international fulfillment partners (including our warehouse facilities in Shenzhen, China) and delivered via third-party carriers. Estimated delivery times are shown on our product pages, at checkout, and in our Shipping Policy; they are estimates only and are not guaranteed.</p></li>
 <li><p><b>Customs, Duties &amp; Taxes:</b> For international orders, your package may be subject to import duties, VAT, or customs fees levied once the shipment reaches your destination country. Unless explicitly stated otherwise at checkout, any additional customs clearance charges are the responsibility of the buyer.</p></li>
 <li><p><b>Risk of Loss:</b> Title and risk of loss pass to you upon delivery of the package by the carrier to the shipping address provided at checkout. Please ensure your delivery address is accurate before placing an order.</p></li>
 </ul>
 <p><b>5. Returns, Refunds &amp; Dispute Resolution</b></p>
 <ul>
 <li><p><b>Returns &amp; Refunds:</b> All return, exchange, and refund requests are governed by our <b>Refund &amp; Return Policy</b>, which is incorporated into these Terms by reference.</p></li>
-<li><p><b>Contact Us First:</b> If you experience any issue with your order (such as sizing concerns, transit delays, or damaged items), you agree to contact our support team first at <b>bravik.fit@gmail.com</b> so we can resolve the issue directly before initiating a payment dispute or chargeback through Whop or your card issuer. Filing fraudulent or abusive chargebacks for delivered items in compliance with our policies may result in refusal of future service.</p></li>
+<li><p><b>Contact Us First:</b> If you experience any issue with your order (such as sizing concerns, transit delays, or damaged items), you agree to contact our support team first at <b>bravik.fit@gmail.com</b> so we can resolve the issue directly before initiating a payment dispute or chargeback through Whop or your card issuer. Filing fraudulent or abusive chargebacks for delivered items in compliance with our policies may result in refusal of future service. Nothing in these Terms limits any right you have to dispute a charge with your card issuer.</p></li>
 </ul>
 <p><b>6. Intellectual Property</b> All content on <code>bravik.fit</code>—including the BRAVIK brand name, logos, apparel graphics, artwork, product photography, text, and website design—is the exclusive intellectual property of BRAVIK and is protected by applicable copyright and trademark laws. You may not reproduce, duplicate, copy, sell, or exploit any portion of the Service or brand assets without our express written permission.</p>
 <p><b>7. Third-Party Links &amp; Tools</b> Our website may contain links to third-party websites or payment interfaces (including Whop) that are not owned or controlled by BRAVIK. We are not responsible for the content, terms, or privacy practices of any third-party platforms.</p>
