@@ -416,19 +416,15 @@
     $$("[data-br-reveal]").forEach((el) => { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add("br-reveal-ready"); io.observe(el); } });
   }
 
-  /* ------------------------------------------------ reviews (Judge.me "Customers are saying") */
-  const REVIEWS = [
-    { name: "Christian", product: "bravik-shirt-11-thorn-wings", text: "The item completely met my expectations! It fits well, is high-quality, trendy, and also works well as streetwear. This muscle shirt makes you more eye-catching because it highlights your physique. I'm happy with this purchase and highly recommend it to others with a similar style!" },
-    { name: "Declan Lee", product: "bravik-shirt-08-divinity", text: "Good fit, comfortable and happy with quality, definitely recommend if you are into any grappling." },
-  ];
-  /* Reviews written on the order page (published in the admin) are added to the ones above. */
+  /* ------------------------------------------------ reviews: written on the order page, published in the admin.
+     The section stays hidden until there is at least one. */
   const stars = (n) => "★".repeat(n) + "☆".repeat(5 - n);
   const regionName = (c) => { try { return new Intl.DisplayNames(["en"], { type: "region" }).of(c); } catch (e) { return ""; } };
   const reviewCard = (r) => `<figure class="br-reviews__card"><div class="br-reviews__stars" role="img" aria-label="${r.rating} out of 5 stars">${stars(r.rating)}</div><blockquote>${esc(r.text)}</blockquote><figcaption><strong>${esc(r.name)}</strong>${BY_HANDLE[r.product] ? `<a href="${url.product(r.product)}">${esc(BY_HANDLE[r.product].title)}</a>` : ""}${r.verified ? `<span class="br-reviews__verified">Verified purchase${r.country ? " · " + esc(regionName(r.country)) : ""}</span>` : ""}</figcaption></figure>`;
   const reviewScore = (count, total) => { const avg = total / count; return `<b>${stars(Math.round(avg))}</b> ${avg.toFixed(2)} (${count})`; };
-  const reviewsHTML = () => `<section class="br-reviews" aria-labelledby="reviews-title">
-      <div class="br-reviews__head"><div><p class="br-lux-kicker">Customers are saying</p><h2 id="reviews-title">Worn in the work.</h2></div><p class="br-reviews__score" data-review-score>${reviewScore(REVIEWS.length, REVIEWS.length * 5)}</p></div>
-      <div class="br-reviews__grid" data-review-grid>${REVIEWS.map((r) => reviewCard({ ...r, rating: 5 })).join("")}</div>
+  const reviewsHTML = () => `<section class="br-reviews" aria-labelledby="reviews-title" hidden>
+      <div class="br-reviews__head"><div><p class="br-lux-kicker">Customers are saying</p><h2 id="reviews-title">Worn in the work.</h2></div><p class="br-reviews__score" data-review-score></p></div>
+      <div class="br-reviews__grid" data-review-grid></div>
       <button type="button" class="btn btn--ghost br-reviews__more" data-review-more hidden>Show more reviews</button>
     </section>`;
   /* On a product page that product's reviews come first. */
@@ -437,14 +433,14 @@
     if (!grid || !API) return;
     api("/api/store/reviews").then((d) => {
       if (!d.count) return;
-      const own = REVIEWS.map((r) => ({ ...r, rating: 5 }));
-      let list = d.items.map((r) => ({ name: r.name, product: r.handle, text: r.body, rating: r.rating, country: r.country, verified: true })).concat(own);
+      let list = d.items.map((r) => ({ name: r.name, product: r.handle, text: r.body, rating: r.rating, country: r.country, verified: true }));
       if (handle) list = list.filter((r) => r.product === handle).concat(list.filter((r) => r.product !== handle));
       let shown = 6;
       const draw = () => { grid.innerHTML = list.slice(0, shown).map(reviewCard).join(""); more.hidden = shown >= list.length; };
       more.addEventListener("click", () => { shown += 6; draw(); });
-      $("[data-review-score]").innerHTML = reviewScore(d.count + own.length, d.stars + own.length * 5);
+      $("[data-review-score]").innerHTML = reviewScore(d.count, d.stars);
       draw();
+      grid.closest(".br-reviews").hidden = false;
     }).catch(() => {});
   }
 
