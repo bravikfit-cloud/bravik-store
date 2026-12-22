@@ -11,7 +11,6 @@ window.BRAVIK_CONFIG = {
 
   // Announcement bar slides (rotates like the Shopify header).
   announcements: [
-    { text: "25% OFF ON ALL ITEMS", href: "collection.html?handle=all" },
     { text: "BRAVIK - FORGED IN DISCIPLINE", href: "" }
   ],
 

@@ -37,7 +37,6 @@
     html
       .replace(/href="\/products\/([^"?]+)[^"]*"/g, (_, h) => `href="${url.product(h)}"`)
       .replace(/href="\/collections\/([^"?]+)[^"]*"/g, (_, h) => `href="${url.collection(h)}"`);
-  const discount = (p) => Math.round((1 - p.price / p.compare) * 100);
 
   /* ------------------------------------------------ money & currency */
   const usd = (n) => "$" + Number(n).toFixed(2);
@@ -183,7 +182,7 @@
       </a>
       <div class="br-lux-card__info">
         <div><p class="br-lux-card__category">${TYPE_LABEL[p.type]}</p><h3><a href="${url.product(p.handle)}">${esc(p.title)}</a></h3></div>
-        <p class="br-lux-card__price">${money(p.price)}<s>${money(p.compare)}</s></p>
+        <p class="br-lux-card__price">${money(p.price)}</p>
       </div>
       <div class="br-lux-card__colors">
         <div class="br-lux-swatches" aria-label="Color previews for ${esc(p.title)}">
@@ -290,9 +289,9 @@
     document.body.insertAdjacentHTML("afterbegin", `
       <a class="skip-link" href="#main">Skip to content</a>
       <aside class="announce" aria-label="Announcements">
-        <button type="button" data-ann="-1" aria-label="Previous announcement">‹</button>
+        <button type="button" data-ann="-1" aria-label="Previous announcement"${ann.length < 2 ? " hidden" : ""}>‹</button>
         <div class="announce__slides">${ann.map((a, i) => a.href ? `<a class="announce__slide${i ? "" : " is-active"}" href="${a.href}">${esc(a.text)}</a>` : `<span class="announce__slide${i ? "" : " is-active"}">${esc(a.text)}</span>`).join("")}</div>
-        <button type="button" data-ann="1" aria-label="Next announcement">›</button>
+        <button type="button" data-ann="1" aria-label="Next announcement"${ann.length < 2 ? " hidden" : ""}>›</button>
       </aside>
       <header class="site-header">
         <div class="site-header__row">
@@ -587,7 +586,7 @@
           </div>
           <div class="product__panel">
             <h1 class="product__title">${esc(p.title)}</h1>
-            <div class="price-row"><span class="price">${money(p.price)}</span><s>${money(p.compare)}</s><span class="badge-sale">${discount(p)}% OFF</span></div>
+            <div class="price-row"><span class="price">${money(p.price)}</span></div>
             ${deliveryHTML()}
             <p class="bravik-fx-note" hidden></p>
             <form data-product-form>

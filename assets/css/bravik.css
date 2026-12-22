@@ -27,6 +27,7 @@ button{font:inherit;color:inherit}
 /* ------------------------------------------------ announcement bar */
 .announce{background:#1a1316;border-bottom:1px solid #2b2226;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;min-height:38px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
 .announce button{background:none;border:0;cursor:pointer;height:38px;color:#d8cfcc;font-size:14px}
+.announce button[hidden]{display:block;visibility:hidden}
 .announce__slides{position:relative;text-align:center;overflow:hidden;height:38px}
 .announce__slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-decoration:none;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s;pointer-events:none}
 .announce__slide.is-active{opacity:1;transform:none;pointer-events:auto}
@@ -121,7 +122,6 @@ button{font:inherit;color:inherit}
 .br-lux-card__category{color:#9d8d90;font-size:9px;text-transform:uppercase;letter-spacing:.15em;margin-bottom:8px!important}
 .br-lux-card h3{font:500 16px/1.4 var(--font-body--family);letter-spacing:-.02em}
 .br-lux-card__price{font-size:13px;color:#d3c7c3;white-space:nowrap;padding-bottom:2px;text-align:right}
-.br-lux-card__price s{display:block;color:#7d7376;font-size:11px}
 .br-lux-card__colors{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0 8px;margin-top:10px;border-top:1px solid #30292d}
 .br-lux-swatches{display:flex;align-items:center;flex-wrap:wrap;gap:0}
 .br-lux-swatch{display:grid;place-items:center;width:34px;height:44px;padding:0;background:transparent;border:0;cursor:pointer}
@@ -252,8 +252,6 @@ button{font:inherit;color:inherit}
 .product__title{font:500 clamp(30px,3vw,44px)/1.08 var(--font-display);margin:0 0 18px;text-wrap:balance}
 .price-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .price-row .price{font-size:22px;font-weight:500}
-.price-row s{color:#8b8184;font-size:15px}
-.badge-sale{background:var(--br-red);color:#fff;font-size:10px;font-weight:600;letter-spacing:.1em;padding:5px 9px}
 .bravik-delivery{margin:12px 0 0;font-size:13px;line-height:1.5}
 .bravik-fx-note{margin:6px 0 0;font-size:11px;line-height:1.5;opacity:.7}
 .option{margin-top:26px;padding-top:22px;border-top:1px solid var(--br-line);border-left:0;border-right:0;border-bottom:0;padding-left:0;padding-right:0}
@@ -410,7 +408,6 @@ body.search-open .drawer-overlay{opacity:1;pointer-events:auto}
   .br-lux-card h3{font-size:14px}
   .br-lux-card__category{font-size:8px}
   .br-lux-card__price{font-size:12px;margin-top:6px;text-align:left}
-  .br-lux-card__price s{display:inline;margin-left:6px}
   .br-lux-card__number{top:10px;right:10px;font-size:8px}
   .br-lux-card__view{display:none}
   .br-lux-swatch{width:30px;min-height:40px}
