@@ -361,6 +361,8 @@ body.search-open .drawer-overlay{opacity:1;pointer-events:auto}
 .sum-line__title{margin:0;color:var(--br-paper)}
 .sum-line__meta{margin:4px 0 0;color:#8f8689;font-size:12px;line-height:1.5}
 .sum-row{display:flex;justify-content:space-between;padding:10px 0 0;font-size:14px;color:#c4bbb7}
+.sum-row[hidden]{display:none}
+.sum-note{margin:10px 0 0;color:#a99f9c;font-size:13px;line-height:1.6}
 .sum-row--total{border-top:1px solid #2a2427;margin-top:10px;padding-top:14px;font-size:17px;color:var(--br-paper)}
 .order-page{max-width:760px;margin:0 auto}
 @media(max-width:900px){.checkout{grid-template-columns:1fr}.checkout__summary{position:static;order:-1}}

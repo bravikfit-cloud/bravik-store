@@ -752,7 +752,9 @@
             }).join("")}
             <div class="sum-row"><span>Subtotal</span><span data-sum-subtotal>${money(subtotal)}</span></div>
             <div class="sum-row"><span>Delivery</span><span data-sum-ship>—</span></div>
+            <div class="sum-row" data-sum-tax-row hidden><span data-sum-tax-label></span><span data-sum-tax></span></div>
             <div class="sum-row sum-row--total"><span>Total</span><strong data-sum-total>${money(subtotal)}</strong></div>
+            <p class="sum-note" data-sum-tax-note hidden></p>
           </aside>
         </div>`;
       applyFx($("#main"));
@@ -771,17 +773,20 @@
         quote = null;
         $("[data-sum-ship]").textContent = "—";
         $("[data-sum-total]").innerHTML = money(subtotal);
+        $("[data-sum-tax-row]").hidden = $("[data-sum-tax-note]").hidden = true;
         if (!country) { box.innerHTML = `<p class="muted">Choose your country to see delivery charges.</p>`; return; }
         if (!API) { box.innerHTML = `<p class="muted">Delivery to ${esc(countryName(country))}: charge confirmed by email.</p>`; return; }
         box.innerHTML = `<p class="muted">Loading delivery options…</p>`;
         try {
-          quote = await api("/api/store/quote", { method: "POST", body: JSON.stringify({ country, items: items.map(({ handle, options, qty }) => ({ handle, options, qty })) }) });
+          const q = await api("/api/store/quote", { method: "POST", body: JSON.stringify({ country, items: items.map(({ handle, options, qty }) => ({ handle, options, qty })) }) });
+          if (form.country.value !== country) return;   // a late reply for a country no longer chosen
+          quote = q;
           box.innerHTML = quote.methods.map((m, i) => `<label class="ship-method"><input type="radio" name="shipping_method" value="${esc(m.code)}"${i ? "" : " checked"}>
               <span><b>${esc(m.name)}</b><small>${esc(m.days)}</small>${m.extra_cents ? `<small>Includes ${cents(m.extra_cents)} for sets and oversized pants</small>` : ""}</span><span>${m.price_cents ? cents(m.price_cents) : "Free"}</span></label>`).join("");
           applyFx(box);
           updateTotals();
           showErr("");
-        } catch (e) { box.innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
+        } catch (e) { if (form.country.value === country) box.innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
       }
       function updateTotals() {
         if (!quote) return;
@@ -789,7 +794,15 @@
         const m = quote.methods.find((x) => x.code === code) || quote.methods[0];
         $("[data-sum-subtotal]").innerHTML = cents(quote.subtotal_cents);
         $("[data-sum-ship]").innerHTML = m.price_cents ? cents(m.price_cents) : "Free";
-        $("[data-sum-total]").innerHTML = cents(m.total_cents);
+        // VAT is shown here but charged by Whop, on top of the order total
+        const tax = quote.tax || {}, note = $("[data-sum-tax-note]");
+        $("[data-sum-tax-row]").hidden = !m.tax_cents;
+        $("[data-sum-tax-label]").textContent = `VAT (${tax.percent}%)`;
+        $("[data-sum-tax]").innerHTML = cents(m.tax_cents || 0);
+        note.textContent = m.tax_cents ? "VAT is collected at payment. The payment page shows the final amount."
+          : tax.varies ? "Sales tax may be added at payment, depending on your state." : "";
+        note.hidden = !note.textContent;
+        $("[data-sum-total]").innerHTML = cents(m.total_cents + (m.tax_cents || 0));
         applyFx($(".checkout__summary"));
       }
       form.country.addEventListener("change", refreshShipping);
@@ -862,7 +875,7 @@
         shell(`<h1 class="page-title">Your order is on its way</h1><p class="rte">Order <b>${esc(o.number)}</b> has shipped.<br>Tracking number: <b>${esc(o.tracking_number)}</b>${link ? `<br><a href="${esc(link)}" target="_blank" rel="noopener">Track your parcel</a>` : ""}</p><p class="rte">Tracking can take 1–3 days to show updates after dispatch.</p><div id="review" data-order-reviews></div>${help}`);
         orderReviews(number, last.email);
       } else if (o.payment_status === "paid") {
-        shell(`<h1 class="page-title">Thank you — payment received</h1><p class="rte">Your order <b>${esc(o.number)}</b> is confirmed and being prepared. Total paid: ${cents(o.total_cents)} (including delivery ${o.shipping_cents ? cents(o.shipping_cents) : "free"}). A confirmation is on its way to your email, and we’ll email your tracking number as soon as it ships.</p>${help}`);
+        shell(`<h1 class="page-title">Thank you — payment received</h1><p class="rte">Your order <b>${esc(o.number)}</b> is confirmed and being prepared. Order total: ${cents(o.total_cents)} (including delivery ${o.shipping_cents ? cents(o.shipping_cents) : "free"}, before any VAT or sales tax). A confirmation is on its way to your email, and we’ll email your tracking number as soon as it ships.</p>${help}`);
       } else if (o.status === "cancelled") {
         shell(`<h1 class="page-title">Order cancelled</h1><p class="rte">This order was not paid in time and has been cancelled. You can place it again from your cart.</p>${help}`);
       } else if (++tries < 6) {
