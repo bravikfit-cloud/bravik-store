@@ -9,6 +9,11 @@ window.BRAVIK_CONFIG = {
   address: "50-B, Zaman Villas, Bahawalpur, Punjab 63100, Pakistan",
   baseCurrency: "USD",
 
+  // VAT next to prices for visitors in the EU and UK (Whop adds it at payment):
+  //   "breakdown"  $24.99 + 20% VAT, with the total "incl. VAT" under it
+  //   "included"   only the total, "incl. VAT"
+  taxDisplay: "included",
+
   // Announcement bar slides (rotates like the Shopify header).
   announcements: [
     { text: "BRAVIK - FORGED IN DISCIPLINE", href: "" }
