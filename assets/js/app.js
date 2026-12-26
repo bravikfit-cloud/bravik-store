@@ -42,12 +42,27 @@
   const usd = (n) => "$" + Number(n).toFixed(2);
   const money = (n) => `<span data-usd="${Number(n).toFixed(2)}">${usd(n)}</span>`;
 
-  const FX = { currency: null, rate: 1, fmt: null };
-  const COUNTRY_CURRENCY = { PK: "PKR", US: "USD", GB: "GBP", CA: "CAD", AU: "AUD", NZ: "NZD", IN: "INR", BD: "BDT", LK: "LKR", NP: "NPR", AE: "AED", SA: "SAR", QA: "QAR", KW: "KWD", BH: "BHD", OM: "OMR", JO: "JOD", EG: "EGP", TR: "TRY", IL: "ILS", CH: "CHF", NO: "NOK", SE: "SEK", DK: "DKK", IS: "ISK", PL: "PLN", CZ: "CZK", HU: "HUF", RO: "RON", BG: "BGN", RS: "RSD", BA: "BAM", MK: "MKD", AL: "ALL", UA: "UAH", MD: "MDL", GE: "GEL", AM: "AMD", AZ: "AZN", KZ: "KZT", UZ: "UZS", JP: "JPY", CN: "CNY", HK: "HKD", MO: "MOP", TW: "TWD", KR: "KRW", SG: "SGD", MY: "MYR", TH: "THB", ID: "IDR", PH: "PHP", VN: "VND", KH: "KHR", MM: "MMK", MN: "MNT", ZA: "ZAR", NG: "NGN", KE: "KES", GH: "GHS", MA: "MAD", TN: "TND", DZ: "DZD", TZ: "TZS", UG: "UGX", ET: "ETB", MX: "MXN", BR: "BRL", AR: "ARS", CL: "CLP", CO: "COP", PE: "PEN", UY: "UYU", PY: "PYG", BO: "BOB", DO: "DOP", JM: "JMD", TT: "TTD", CR: "CRC", GT: "GTQ", HN: "HNL", NI: "NIO", IQ: "IQD", LB: "LBP", AF: "AFN", MV: "MVR", BN: "BND", FJ: "FJD" };
-  "AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK AD MC SM VA ME XK".split(" ").forEach((c) => (COUNTRY_CURRENCY[c] = "EUR"));
-  const TZ_COUNTRY = { "Asia/Karachi": "PK", "Europe/London": "GB", "Europe/Dublin": "IE", "Europe/Paris": "FR", "Europe/Berlin": "DE", "Europe/Madrid": "ES", "Europe/Rome": "IT", "Europe/Amsterdam": "NL", "Europe/Brussels": "BE", "Europe/Vienna": "AT", "Europe/Zurich": "CH", "Europe/Stockholm": "SE", "Europe/Oslo": "NO", "Europe/Copenhagen": "DK", "Europe/Warsaw": "PL", "Europe/Lisbon": "PT", "Europe/Istanbul": "TR", "Asia/Dubai": "AE", "Asia/Riyadh": "SA", "Asia/Qatar": "QA", "Asia/Kuwait": "KW", "Asia/Bahrain": "BH", "Asia/Muscat": "OM", "Asia/Kolkata": "IN", "Asia/Calcutta": "IN", "Asia/Dhaka": "BD", "Asia/Colombo": "LK", "Asia/Kathmandu": "NP", "Asia/Singapore": "SG", "Asia/Kuala_Lumpur": "MY", "Asia/Tokyo": "JP", "Asia/Seoul": "KR", "Asia/Shanghai": "CN", "Asia/Hong_Kong": "HK", "Asia/Manila": "PH", "Asia/Jakarta": "ID", "Asia/Bangkok": "TH", "Africa/Johannesburg": "ZA", "Africa/Lagos": "NG", "Africa/Nairobi": "KE", "Africa/Cairo": "EG", "America/Toronto": "CA", "America/Vancouver": "CA", "America/Edmonton": "CA", "America/Winnipeg": "CA", "America/Halifax": "CA", "America/Mexico_City": "MX", "America/Sao_Paulo": "BR", "America/Argentina/Buenos_Aires": "AR", "Pacific/Auckland": "NZ" };
+  /* VAT next to prices, for the visitor's country. Only where Whop really adds it at payment (EU and UK):
+     the rates are in assets/js/shipping.js, generated from the backend's config.yaml, the ones checkout uses.
+     CFG.taxDisplay: "breakdown" = price + % VAT, then the total; "included" = the total only. */
+  const TAX = window.BRAVIK_TAX || { percent: {}, varies: [] };
+  const taxPercent = () => TAX.percent[detectCountry(true)] || 0;
+  const withTax = (n) => { const c = Math.round(n * 100); return (c + Math.round((c * taxPercent()) / 100 + 1e-9)) / 100; };
+  function priceHTML(n) {
+    const pct = taxPercent();
+    if (!pct) return money(n);
+    const total = `<span class="price-tax__total">${money(withTax(n))} <small>incl. VAT</small></span>`;
+    return `<span class="price-tax">${CFG.taxDisplay === "included" ? "" : `<span class="price-tax__net">${money(n)} <small>+ ${pct}% VAT</small></span>`}${total}</span>`;
+  }
 
-  function detectCountry() {
+  const FX = { currency: null, rate: 1, fmt: null };
+  const COUNTRY_CURRENCY = { PK: "PKR", US: "USD", GB: "GBP", CA: "CAD", AU: "AUD", NZ: "NZD", BD: "BDT", LK: "LKR", NP: "NPR", AE: "AED", SA: "SAR", QA: "QAR", KW: "KWD", BH: "BHD", OM: "OMR", JO: "JOD", EG: "EGP", TR: "TRY", IL: "ILS", CH: "CHF", NO: "NOK", SE: "SEK", DK: "DKK", IS: "ISK", PL: "PLN", CZ: "CZK", HU: "HUF", RO: "RON", BG: "BGN", RS: "RSD", BA: "BAM", MK: "MKD", AL: "ALL", UA: "UAH", MD: "MDL", GE: "GEL", AM: "AMD", AZ: "AZN", KZ: "KZT", UZ: "UZS", JP: "JPY", CN: "CNY", HK: "HKD", MO: "MOP", TW: "TWD", KR: "KRW", SG: "SGD", MY: "MYR", TH: "THB", ID: "IDR", PH: "PHP", VN: "VND", KH: "KHR", MM: "MMK", MN: "MNT", ZA: "ZAR", NG: "NGN", KE: "KES", GH: "GHS", MA: "MAD", TN: "TND", DZ: "DZD", TZ: "TZS", UG: "UGX", ET: "ETB", MX: "MXN", BR: "BRL", AR: "ARS", CL: "CLP", CO: "COP", PE: "PEN", UY: "UYU", PY: "PYG", BO: "BOB", DO: "DOP", JM: "JMD", TT: "TTD", CR: "CRC", GT: "GTQ", HN: "HNL", NI: "NIO", IQ: "IQD", LB: "LBP", AF: "AFN", MV: "MVR", BN: "BND", FJ: "FJD" };
+  "AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK AD MC SM VA ME XK".split(" ").forEach((c) => (COUNTRY_CURRENCY[c] = "EUR"));
+  const TZ_COUNTRY = { "Asia/Karachi": "PK", "Europe/London": "GB", "Europe/Dublin": "IE", "Europe/Paris": "FR", "Europe/Berlin": "DE", "Europe/Madrid": "ES", "Europe/Rome": "IT", "Europe/Amsterdam": "NL", "Europe/Brussels": "BE", "Europe/Vienna": "AT", "Europe/Zurich": "CH", "Europe/Stockholm": "SE", "Europe/Oslo": "NO", "Europe/Copenhagen": "DK", "Europe/Warsaw": "PL", "Europe/Lisbon": "PT", "Europe/Istanbul": "TR", "Asia/Dubai": "AE", "Asia/Riyadh": "SA", "Asia/Qatar": "QA", "Asia/Kuwait": "KW", "Asia/Bahrain": "BH", "Asia/Muscat": "OM", "Asia/Kolkata": "IN", "Asia/Calcutta": "IN", "Asia/Dhaka": "BD", "Asia/Colombo": "LK", "Asia/Kathmandu": "NP", "Asia/Singapore": "SG", "Asia/Kuala_Lumpur": "MY", "Asia/Tokyo": "JP", "Asia/Seoul": "KR", "Asia/Shanghai": "CN", "Asia/Hong_Kong": "HK", "Asia/Manila": "PH", "Asia/Jakarta": "ID", "Asia/Bangkok": "TH", "Africa/Johannesburg": "ZA", "Africa/Lagos": "NG", "Africa/Nairobi": "KE", "Africa/Cairo": "EG", "America/Toronto": "CA", "America/Vancouver": "CA", "America/Edmonton": "CA", "America/Winnipeg": "CA", "America/Halifax": "CA", "America/Mexico_City": "MX", "America/Sao_Paulo": "BR", "America/Argentina/Buenos_Aires": "AR", "Pacific/Auckland": "NZ",
+    "Europe/Athens": "GR", "Europe/Prague": "CZ", "Europe/Budapest": "HU", "Europe/Bucharest": "RO", "Europe/Sofia": "BG", "Europe/Zagreb": "HR", "Europe/Ljubljana": "SI", "Europe/Bratislava": "SK", "Europe/Helsinki": "FI", "Europe/Tallinn": "EE", "Europe/Riga": "LV", "Europe/Vilnius": "LT", "Europe/Luxembourg": "LU", "Europe/Malta": "MT", "Asia/Nicosia": "CY", "Europe/Nicosia": "CY", "Asia/Famagusta": "CY", "Atlantic/Canary": "ES", "Africa/Ceuta": "ES", "Atlantic/Madeira": "PT", "Atlantic/Azores": "PT", "Europe/Belfast": "GB" };
+
+  // placeOnly: go by the time zone alone, not the browser's language (an en-GB browser can be anywhere)
+  function detectCountry(placeOnly) {
     const forced = params.get("bravik_country");
     if (forced) return forced.toUpperCase();
     let tz = "";
@@ -55,6 +70,7 @@
     if (TZ_COUNTRY[tz]) return TZ_COUNTRY[tz];
     if (/^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Indiana|Boise)/.test(tz)) return "US";
     if (/^Australia\//.test(tz)) return "AU";
+    if (placeOnly) return "";
     const lang = (navigator.languages && navigator.languages[0]) || navigator.language || "";
     const m = lang.match(/-([A-Z]{2})$/i);
     return m ? m[1].toUpperCase() : "";
@@ -114,22 +130,35 @@
   }
 
   /* ------------------------------------------------ delivery estimate
-     Same times as checkout: assets/js/shipping.js is generated from the backend's config.yaml
-     (python -m scripts.export_shipping). Calendar days, counted from today. */
-  function deliveryHTML() {
-    const ship = window.BRAVIK_SHIPPING;
+     Same times as checkout: the ones saved on the admin's Delivery page. Until the backend answers,
+     the last times seen on this device show, or else assets/js/shipping.js, which is generated from
+     the backend's config.yaml (python -m scripts.export_shipping). Calendar days, counted from today. */
+  const delivered = (code) => !((window.BRAVIK_SHIPPING || {}).not_delivered || []).includes(code);
+  const TIMES_KEY = "bravik-delivery-times";
+  function liveDeliveryTimes() {
+    return api("/api/store/delivery-times").then((t) => {
+      if (!t || !t.countries) throw new Error("No delivery times");
+      try { localStorage.setItem(TIMES_KEY, JSON.stringify(t)); } catch (e) {}
+      return t;
+    });
+  }
+  function deliveryHTML(live) {
+    let seen = null;
+    try { seen = JSON.parse(localStorage.getItem(TIMES_KEY)); } catch (e) {}
+    const ship = live || (seen && seen.countries ? seen : window.BRAVIK_SHIPPING);
     if (!ship) return "";
     const code = detectCountry();
+    if (!delivered(code)) return `<p class="bravik-delivery"><strong>Sorry, we don’t deliver to ${esc(new Intl.DisplayNames(["en"], { type: "region" }).of(code))}.</strong></p>`;
     const days = (code && ship.countries[code]) || ship.default;
-    const m = /(\d+)\s*[-–]\s*(\d+)/.exec(days || "");
+    const m = /(\d+)(?:\s*[-–]\s*(\d+))?/.exec(days || "");
     if (!m) return "";
-    const lo = +m[1], hi = +m[2];
+    const lo = +m[1], hi = +(m[2] || m[1]);
     const add = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
     const fmt = { weekday: "short", month: "short", day: "numeric" };
     let name = "";
     try { if (code) name = new Intl.DisplayNames(["en"], { type: "region" }).of(code); } catch (e) {}
     const where = name ? `to ${esc(name)}` : "";
-    return `<p class="bravik-delivery"><strong>Estimated delivery ${where}:</strong> ${add(lo).toLocaleDateString("en-US", fmt)} – ${add(hi).toLocaleDateString("en-US", fmt)} <span style="opacity:.7">(${lo}–${hi} days)</span></p>`;
+    return `<p class="bravik-delivery"><strong>Estimated delivery ${where}:</strong> ${add(lo).toLocaleDateString("en-US", fmt)}${hi > lo ? " – " + add(hi).toLocaleDateString("en-US", fmt) : ""} <span style="opacity:.7">(${lo}${hi > lo ? "–" + hi : ""} days)</span></p>`;
   }
 
   /* ------------------------------------------------ colours */
@@ -182,7 +211,7 @@
       </a>
       <div class="br-lux-card__info">
         <div><p class="br-lux-card__category">${TYPE_LABEL[p.type]}</p><h3><a href="${url.product(p.handle)}">${esc(p.title)}</a></h3></div>
-        <p class="br-lux-card__price">${money(p.price)}</p>
+        <p class="br-lux-card__price">${priceHTML(p.price)}</p>
       </div>
       <div class="br-lux-card__colors">
         <div class="br-lux-swatches" aria-label="Color previews for ${esc(p.title)}">
@@ -250,7 +279,7 @@
         </div>
       </div>`;
     }).join("");
-    $("#cart-total").innerHTML = money(cart.total());
+    $("#cart-total").innerHTML = priceHTML(cart.total());
     applyFx(body); applyFx(foot);
   }
 
@@ -403,7 +432,7 @@
     const box = $("#search-results");
     const res = q.trim() ? searchProducts(q) : COLLECTIONS.all.products.slice(0, 8).map((h) => BY_HANDLE[h]);
     box.innerHTML = res.length
-      ? res.slice(0, 24).map((p) => `<a href="${url.product(p.handle)}"><img src="${img(p.images[0])}" alt="" loading="lazy"><span>${esc(p.title)}<br>${money(p.price)}</span></a>`).join("")
+      ? res.slice(0, 24).map((p) => `<a href="${url.product(p.handle)}"><img src="${img(p.images[0])}" alt="" loading="lazy"><span>${esc(p.title)}<br>${priceHTML(p.price)}</span></a>`).join("")
       : `<p style="color:#a99f9c;font-size:13px">No results for “${esc(q)}”.</p>`;
     applyFx(box);
   }
@@ -586,8 +615,8 @@
           </div>
           <div class="product__panel">
             <h1 class="product__title">${esc(p.title)}</h1>
-            <div class="price-row"><span class="price">${money(p.price)}</span></div>
-            ${deliveryHTML()}
+            <div class="price-row"><span class="price">${priceHTML(p.price)}</span></div>
+            <div data-delivery>${deliveryHTML()}</div>
             <p class="bravik-fx-note" hidden></p>
             <form data-product-form>
               ${optHTML}
@@ -619,6 +648,7 @@
       if (t && box) box.scrollTo({ left: t.offsetLeft - box.offsetLeft - box.clientWidth / 2 + t.clientWidth / 2, behavior: "smooth" });
     };
     const showImage = (name) => { const i = p.images.indexOf(name); if (i >= 0) show(i); };
+    if (API) liveDeliveryTimes().then((t) => { $("[data-delivery]").innerHTML = deliveryHTML(t); }).catch(() => {});
     $$("[data-thumb]").forEach((t) => t.addEventListener("click", () => show(+t.dataset.thumb)));
     $$("[data-step]").forEach((b) => b.addEventListener("click", () => show(idx + +b.dataset.step)));
     if (p.type !== "Sets") showImage(variantImage(p, sel));
@@ -706,7 +736,7 @@
     let names;
     try { names = new Intl.DisplayNames(["en"], { type: "region" }); } catch (e) {}
     const countryName = (c) => { try { return (names && names.of(c)) || c; } catch (e) { return c; } };
-    const countries = COUNTRY_CODES.map((c) => [c, countryName(c)]).sort((a, b) => a[1].localeCompare(b[1]));
+    const countries = COUNTRY_CODES.filter(delivered).map((c) => [c, countryName(c)]).sort((a, b) => a[1].localeCompare(b[1]));
     const guess = detectCountry();
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem("bravik-checkout-details") || "{}"); } catch (e) {}
@@ -927,6 +957,21 @@
     if (!pol) { location.replace("policy.html?p=refund-policy"); return; }
     document.title = pol.title + " | Bravik";
     $("#main").innerHTML = `<div class="page" style="max-width:860px;margin:0 auto"><h1 class="page-title" style="margin-bottom:28px">${esc(pol.title)}</h1><div class="rte">${pol.html}</div></div>`;
+    if (key === "shipping-policy" && API) liveDeliveryTimes().then(policyTimes).catch(() => {});
+  }
+
+  /* The shipping policy's list of times, rebuilt from the times in use: one line per range, soonest first. */
+  function policyTimes(times) {
+    const head = $$("#main .rte h2").find((h) => /delivery times/i.test(h.textContent));
+    let list = head;
+    while (list && list.tagName !== "UL") list = list.nextElementSibling;
+    if (!list) return;
+    const names = new Intl.DisplayNames(["en"], { type: "region" }), groups = {};
+    Object.entries(times.countries).forEach(([code, days]) => (groups[days] = groups[days] || []).push(names.of(code)));
+    const nums = (d) => d.match(/\d+/g).map(Number);
+    const rows = Object.entries(groups).sort(([a], [b]) => nums(a)[0] - nums(b)[0] || nums(a).pop() - nums(b).pop());
+    if (times.default) rows.push([times.default, ["All other countries we deliver to"]]);
+    list.innerHTML = rows.map(([days, c]) => `<li><p><b>${esc(c.sort().join(", "))}:</b> ${esc(days.replace("-", "–"))}</p></li>`).join("");
   }
 
   /* ------------------------------------------------ visit counter (no cookies) */
