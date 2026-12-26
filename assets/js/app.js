@@ -47,7 +47,7 @@
      CFG.taxDisplay: "breakdown" = price + % VAT, then the total; "included" = the total only. */
   const TAX = window.BRAVIK_TAX || { percent: {}, varies: [] };
   const taxPercent = () => TAX.percent[detectCountry(true)] || 0;
-  const withTax = (n) => { const c = Math.round(n * 100); return (c + Math.round((c * taxPercent()) / 100 + 1e-9)) / 100; };
+  const withTax = (n, pct = taxPercent()) => { const c = Math.round(n * 100); return (c + Math.round((c * pct) / 100 + 1e-9)) / 100; };
   function priceHTML(n) {
     const pct = taxPercent();
     if (!pct) return money(n);
@@ -778,7 +778,7 @@
               const p = BY_HANDLE[it.handle];
               return `<div class="sum-line"><span class="sum-line__img"><img src="${img(lineImage(it))}" alt="" loading="lazy"><b>${it.qty}</b></span>
                 <div><p class="sum-line__title">${esc(p.title)}</p><p class="sum-line__meta">${Object.entries(it.options).map(([k, v]) => esc(k) + ": " + esc(v)).join(" · ")}</p></div>
-                <span>${money(p.price * it.qty)}</span></div>`;
+                <span data-sum-line="${p.price * it.qty}">${money(p.price * it.qty)}</span></div>`;
             }).join("")}
             <div class="sum-row"><span>Subtotal</span><span data-sum-subtotal>${money(subtotal)}</span></div>
             <div class="sum-row"><span>Delivery</span><span data-sum-ship>—</span></div>
@@ -796,13 +796,24 @@
       const err = $("[data-checkout-error]");
       const showErr = (m) => { err.textContent = m; err.hidden = !m; if (m) err.scrollIntoView({ block: "center", behavior: "smooth" }); };
       let quote = null;
+      // VAT-included prices, like the rest of the site, for the country chosen in the form
+      const included = (pct) => (CFG.taxDisplay === "included" && pct) || 0;
+      function showItems(pct) {
+        $$("[data-sum-line]").forEach((el) => (el.innerHTML = money(withTax(+el.dataset.sumLine, pct))));
+        $("[data-sum-subtotal]").innerHTML = money(withTax(quote ? quote.subtotal_cents / 100 : subtotal, pct));
+      }
+      // Delivery is the rest of the total, so that the lines always add up to what Whop charges
+      const deliveryCents = (m, pct) => pct ? m.total_cents + m.tax_cents - Math.round(withTax(quote.subtotal_cents / 100, pct) * 100) : m.price_cents;
 
       async function refreshShipping() {
         const box = $("[data-ship-methods]");
         const country = form.country.value;
         quote = null;
         $("[data-sum-ship]").textContent = "—";
-        $("[data-sum-total]").innerHTML = money(subtotal);
+        const pct = included(TAX.percent[country]);
+        showItems(pct);
+        $("[data-sum-total]").innerHTML = money(withTax(subtotal, pct));
+        applyFx($(".checkout__summary"));
         $("[data-sum-tax-row]").hidden = $("[data-sum-tax-note]").hidden = true;
         if (!country) { box.innerHTML = `<p class="muted">Choose your country to see delivery charges.</p>`; return; }
         if (!API) { box.innerHTML = `<p class="muted">Delivery to ${esc(countryName(country))}: charge confirmed by email.</p>`; return; }
@@ -811,8 +822,9 @@
           const q = await api("/api/store/quote", { method: "POST", body: JSON.stringify({ country, items: items.map(({ handle, options, qty }) => ({ handle, options, qty })) }) });
           if (form.country.value !== country) return;   // a late reply for a country no longer chosen
           quote = q;
+          const inc = included((q.tax || {}).percent);
           box.innerHTML = quote.methods.map((m, i) => `<label class="ship-method"><input type="radio" name="shipping_method" value="${esc(m.code)}"${i ? "" : " checked"}>
-              <span><b>${esc(m.name)}</b><small>${esc(m.days)}</small>${m.extra_cents ? `<small>Includes ${cents(m.extra_cents)} for sets and oversized pants</small>` : ""}</span><span>${m.price_cents ? cents(m.price_cents) : "Free"}</span></label>`).join("");
+              <span><b>${esc(m.name)}</b><small>${esc(m.days)}</small>${m.extra_cents ? `<small>Includes ${money(withTax(m.extra_cents / 100, inc))} for sets and oversized pants</small>` : ""}</span><span>${m.price_cents ? cents(deliveryCents(m, inc)) : "Free"}</span></label>`).join("");
           applyFx(box);
           updateTotals();
           showErr("");
@@ -822,14 +834,16 @@
         if (!quote) return;
         const code = (form.querySelector("[name=shipping_method]:checked") || {}).value;
         const m = quote.methods.find((x) => x.code === code) || quote.methods[0];
-        $("[data-sum-subtotal]").innerHTML = cents(quote.subtotal_cents);
-        $("[data-sum-ship]").innerHTML = m.price_cents ? cents(m.price_cents) : "Free";
+        const inc = included((quote.tax || {}).percent);
+        showItems(inc);
+        $("[data-sum-ship]").innerHTML = m.price_cents ? cents(deliveryCents(m, inc)) : "Free";
         // VAT is shown here but charged by Whop, on top of the order total
         const tax = quote.tax || {}, note = $("[data-sum-tax-note]");
-        $("[data-sum-tax-row]").hidden = !m.tax_cents;
+        $("[data-sum-tax-row]").hidden = !m.tax_cents || !!inc;
         $("[data-sum-tax-label]").textContent = `VAT (${tax.percent}%)`;
         $("[data-sum-tax]").innerHTML = cents(m.tax_cents || 0);
-        note.textContent = m.tax_cents ? "VAT is collected at payment. The payment page shows the final amount."
+        if (inc) note.innerHTML = `Includes ${cents(m.tax_cents)} VAT (${tax.percent}%). The payment page may list VAT separately; the total is the same.`;
+        else note.textContent = m.tax_cents ? "VAT is collected at payment. The payment page shows the final amount."
           : tax.varies ? "Sales tax may be added at payment, depending on your state." : "";
         note.hidden = !note.textContent;
         $("[data-sum-total]").innerHTML = cents(m.total_cents + (m.tax_cents || 0));
