@@ -547,7 +547,7 @@
     const q = HANDLE ? "" : params.get("q") || "";
     const col = COLLECTIONS[handle] || COLLECTIONS.all;
     let list = q ? searchProducts(q) : col.products.map((h) => BY_HANDLE[h]);
-    const title = q ? `Search: “${esc(q)}”` : esc(col.title);
+    const title = q ? `Search: “${esc(q)}”` : esc(col.heading || col.title);
     if (!HANDLE) document.title = (q ? "Search" : col.title) + " | Bravik";
     const chips = ["all", "shirts", "pants", "shorts", "sets", "thorn-series", "tribal-series", "gothic-lettering", "no-gi-mma-kit"];
     $("#main").innerHTML = `
@@ -565,6 +565,7 @@
           </select></label>
         </div>
         <div class="br-lux-products" data-grid></div>
+        ${col.more && !q ? `<section class="collection-more rte">${localizeLinks(col.more)}</section>` : ""}
       </div>`;
     const grid = $("[data-grid]");
     const draw = () => {

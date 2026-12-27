@@ -228,6 +228,12 @@ button{font:inherit;color:inherit}
 /* collection */
 .collection-head{display:grid;grid-template-columns:1.2fr 1fr;gap:30px;align-items:end;margin-bottom:40px}
 .collection-head .rte{max-width:560px}
+.collection-more{max-width:760px;margin:64px auto 0;border-top:1px solid var(--br-line);padding-top:10px}
+.collection-more h3{font-size:15px;font-weight:600;color:var(--br-paper);margin:22px 0 4px}
+.collection-more li{margin-bottom:8px}
+.collection-more table{width:100%;border-collapse:collapse;margin:14px 0}
+.collection-more th,.collection-more td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--br-line)}
+.collection-more th{color:var(--br-paper);font-weight:600}
 .collection-tools{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 0;margin-bottom:34px;border-block:1px solid var(--br-line);font-size:12px;color:#a99f9c}
 .collection-tools label{display:flex;align-items:center;gap:10px;letter-spacing:.1em;text-transform:uppercase;font-size:10px}
 .select{background:#141214;color:var(--br-paper);border:1px solid #4a3d42;padding:10px 12px;font:inherit;font-size:12px;min-height:40px}

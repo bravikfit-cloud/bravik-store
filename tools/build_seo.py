@@ -211,10 +211,11 @@ def collection_page(c, items):
          "mainEntity": {"@type": "ItemList", "numberOfItems": len(items), "itemListElement": [
              {"@type": "ListItem", "position": i, "url": SITE + product_path(p["handle"])} for i, p in enumerate(items, 1)]}},
         breadcrumbs(("Home", "/"), (c["title"], path)))
+    more = f'<section class="collection-more rte">{local_links(c["more"])}</section>' if c.get("more") else ""
     main = (f'<div class="breadcrumbs"><span><a href="/">Home</a> &nbsp;/&nbsp; {esc(c["title"])}</span></div>'
             f'<div class="page br-lux"><div class="collection-head"><div><p class="br-lux-kicker">The collection</p>'
-            f'<h1 class="page-title">{esc(c["title"])}</h1></div><div class="rte">{local_links(c["description"])}</div></div>'
-            f'<div class="br-lux-products">{"".join(card(p) for p in items)}</div></div>')
+            f'<h1 class="page-title">{esc(c.get("heading", c["title"]))}</h1></div><div class="rte">{local_links(c["description"])}</div></div>'
+            f'<div class="br-lux-products">{"".join(card(p) for p in items)}</div>{more}</div>')
     write_page(path, "collection", c["handle"], COLLECTION_TITLES.get(c["handle"], c["title"]),
                summary(c["description"]), image(items[0]["images"][0]), main, data)
 

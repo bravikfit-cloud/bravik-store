@@ -287,6 +287,43 @@ def build_set(shirt, bottom, sleeve):
                 images=[mock] + shirt_imgs + bottom_imgs + [SHIRT_CHART, chart], vi=vi, body=body)
 
 
+# Longer copy shown under the products on /collections/shirts/
+SHIRTS_HEADING = "Gothic Compression Shirts"
+SHIRTS_MORE = """
+<h2>Find your design</h2>
+<p>Every shirt carries artwork on the chest and the back, so the design doesn’t stop when you turn around.</p>
+<ul>
+<li><b>Thorns:</b> <a href="/products/bravik-shirt-01-thorn-crest">Thorn Crest</a> sets a sharp crest on the chest and a long motif down the back. <a href="/products/bravik-shirt-12-thorn-cross">Thorn Cross</a> is the sparser, more angular take.</li>
+<li><b>Wings:</b> <a href="/products/bravik-shirt-05-bloodwing">Bloodwing</a> pairs a curved winged emblem with a spine motif. <a href="/products/bravik-shirt-11-thorn-wings">Thorn Wings</a> spreads layered points across the chest, and <a href="/products/bravik-shirt-04-emerald-wings">Emerald Wings</a> does it in green.</li>
+<li><b>Tribal:</b> <a href="/products/bravik-shirt-03-twin-fang">Twin Fang</a> frames the chest with twin points and puts a layered tribal crest on the back.</li>
+<li><b>Skull:</b> <a href="/products/bravik-shirt-10-skull-web">Skull Web</a> matches a skull on the chest with a web-like skeletal back.</li>
+<li><b>Sigils:</b> <a href="/products/bravik-shirt-02-inferno-sigil">Inferno Sigil</a> comes with orange or purple prints. <a href="/products/bravik-shirt-06-ember-sigil">Ember Sigil</a> burns orange over thorn artwork.</li>
+<li><b>Gothic lettering:</b> <a href="/products/bravik-shirt-08-divinity">Divinity</a> and <a href="/products/bravik-shirt-09-ravage">Ravage</a> put red spiked lettering across the chest.</li>
+</ul>
+<h2>Made for training</h2>
+<p>The shirts have a close, 4-way compression fit, a crew neck, reinforced flatlock seams and moisture-wicking fabric. Wear one on its own, or as a base layer under a hoodie or an oversized tee.</p>
+<h2>Compression shirt size chart</h2>
+<table>
+<thead><tr><th scope="col">Size</th><th scope="col">Length</th><th scope="col">Chest</th></tr></thead>
+<tbody>
+<tr><th scope="row">S</th><td>64 cm / 25.2 in</td><td>88 cm / 34.6 in</td></tr>
+<tr><th scope="row">M</th><td>66 cm / 26.0 in</td><td>92 cm / 36.2 in</td></tr>
+<tr><th scope="row">L</th><td>68 cm / 26.8 in</td><td>96 cm / 37.8 in</td></tr>
+<tr><th scope="row">XL</th><td>70 cm / 27.6 in</td><td>100 cm / 39.4 in</td></tr>
+<tr><th scope="row">2XL</th><td>72 cm / 28.3 in</td><td>104 cm / 40.9 in</td></tr>
+</tbody>
+</table>
+<p>Between two sizes? The smaller one fits tighter, and the larger one gives you more room.</p>
+<h2>Questions</h2>
+<h3>Do the shirts come in long sleeve?</h3>
+<p>Yes. Every design comes in short and long sleeve. Pick the sleeve on the product page.</p>
+<h3>Which colors can I get?</h3>
+<p>Every design comes in black and grey, and all except Skull Web and Ember Sigil also come in white. Thorn Crest, Bloodwing, Twin Fang and Inferno Sigil also give you a choice of print color.</p>
+<h3>What goes with a gothic compression shirt?</h3>
+<p>Go oversized on the bottom with <a href="/collections/pants">gothic gym pants</a>, or keep it light with <a href="/collections/shorts">gym shorts</a>. A <a href="/collections/sets">matching set</a> costs less than buying the two pieces separately.</p>
+""".strip()
+
+
 def main():
     shirts = {s[1]: build_shirt(s) for s in SHIRTS}
     pants = {p["slug"]: build_pants(p) for p in PANTS}
@@ -309,7 +346,8 @@ def main():
 
     collections = [
         dict(handle="shirts", title="Compression Shirts", products=idx([56, 54, 55, 57, 59, 53, 52, 60, 50, 51, 58]),
-             description="<p>Explore BRAVIK compression shirts with gothic thorn, skull, lettering and tribal artwork. Choose short or long sleeves and explore each design’s shirt and print colors. Front and back images show the artwork from both sides.</p><p>Sizes run from S to 2XL. Compare the chest and length measurements in each product’s size guide before choosing your fit.</p><p>Build your look with <a href=\"/collections/pants\">oversized gym pants</a>, <a href=\"/collections/shorts\">gym shorts</a> or <a href=\"/collections/sets\">matching gym wear sets</a>.</p>"),
+             heading=SHIRTS_HEADING, more=SHIRTS_MORE,
+             description="<p>Gothic compression shirts for the gym, with thorn, skull, tribal and lettering artwork. 11 designs, short or long sleeve, sizes S to 2XL.</p><p>Each design is printed front and back. Pick your artwork, then your shirt and print color.</p><p>Build the full look with <a href=\"/collections/pants\">oversized gym pants</a>, <a href=\"/collections/shorts\">gym shorts</a> or <a href=\"/collections/sets\">matching gym wear sets</a>.</p>"),
         dict(handle="pants", title="Oversized Pants", products=idx([62, 65, 49, 63, 61, 64]),
              description="<p>Discover BRAVIK oversized pants with diagonal thorn, mirrored tribal and gothic script graphics. Drawstring waists and bold leg artwork bring the collection’s dark visual style into your gym wear and everyday wardrobe.</p><p>Choose your design, compare the available colors and find your size from S to 3XL. Check the product’s measurement chart before ordering.</p><p>Pair your pants with <a href=\"/collections/shirts\">gothic compression shirts</a>, or explore <a href=\"/collections/sets\">coordinated shirt and pants sets</a>.</p>"),
         dict(handle="shorts", title="Gym Shorts", products=idx([45, 44, 47, 46, 48]),
