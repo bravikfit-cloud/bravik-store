@@ -30,7 +30,7 @@ SHIRT_FOOT = (
     "<p>A close-fitting compression-shirt silhouette with a crew neckline. Pair it with Bravik pants for a coordinated training look.</p>"
     "{printnote}"
     "<ul>\n<li>Gothic graphic design</li>\n<li>Short and long-sleeve options</li>\n<li>Sizes S, M, L, XL and 2XL</li>\n</ul>"
-    "<p>Refer to the shirt size chart before choosing your size. Measurements are in centimeters.</p>"
+    "<p>Choose your size by your chest. The chest sizes in the size guide are body measurements in centimeters, so measure around the fullest part of your chest and pick the closest size.</p>"
     "<p>Explore more <a href=\"/collections/shirts\">gothic compression shirts</a>, or pair this design with "
     "<a href=\"/collections/pants\">oversized gym pants</a> and <a href=\"/collections/shorts\">gym shorts</a>.</p>"
 )
@@ -303,8 +303,9 @@ SHIRTS_MORE = """
 <h2>Made for training</h2>
 <p>The shirts have a close, 4-way compression fit, a crew neck, reinforced flatlock seams and moisture-wicking fabric. Wear one on its own, or as a base layer under a hoodie or an oversized tee.</p>
 <h2>Compression shirt size chart</h2>
+<p>Go by your chest. Measure around the fullest part with the tape level and your arms relaxed, then pick the size closest to your number. The chest sizes are body measurements, not the width of the shirt.</p>
 <table>
-<thead><tr><th scope="col">Size</th><th scope="col">Length</th><th scope="col">Chest</th></tr></thead>
+<thead><tr><th scope="col">Size</th><th scope="col">Shirt length</th><th scope="col">Your chest</th></tr></thead>
 <tbody>
 <tr><th scope="row">S</th><td>64 cm / 25.2 in</td><td>88 cm / 34.6 in</td></tr>
 <tr><th scope="row">M</th><td>66 cm / 26.0 in</td><td>92 cm / 36.2 in</td></tr>
@@ -313,7 +314,7 @@ SHIRTS_MORE = """
 <tr><th scope="row">2XL</th><td>72 cm / 28.3 in</td><td>104 cm / 40.9 in</td></tr>
 </tbody>
 </table>
-<p>Between two sizes? The smaller one fits tighter, and the larger one gives you more room.</p>
+<p>Between two sizes? Take the smaller one for a tighter fit, or the larger one for more room. For example, a 94 cm chest sits between M and L.</p>
 <h2>Questions</h2>
 <h3>Do the shirts come in long sleeve?</h3>
 <p>Yes. Every design comes in short and long sleeve. Pick the sleeve on the product page.</p>
