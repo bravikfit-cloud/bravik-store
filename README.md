@@ -20,6 +20,7 @@ currency converter and delivery estimates.
 | `assets/img/` | Product and brand images (WebP) |
 | `tools/build_catalog.py` | Edit products/prices here, then run it to regenerate `catalog.js` |
 | `tools/build_seo.py` | Writes the product and collection pages, `sitemap.xml` + `robots.txt`, and forwards old Shopify addresses |
+| `tools/build_feed.py` | Writes the Google Shopping feed `feeds/google-us.xml` (USD, United States) and its logo-free photos |
 | `tools/fetch_images.py` | Downloads any new product images listed by the catalog |
 | `404.html` | Redirects old Shopify links (`/products/x`, `/collections/x`) to the new pages |
 
@@ -50,6 +51,7 @@ Edit `tools/build_catalog.py` (prices are at the top), then run:
 python tools/build_catalog.py
 python tools/fetch_images.py
 python tools/build_seo.py
+python tools/build_feed.py
 ```
 
 `build_seo.py` writes a full page for every product and collection (title, description, product data

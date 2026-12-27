@@ -587,13 +587,15 @@
     const p = BY_HANDLE[HANDLE];
     if (!p) { $("#main").innerHTML = `<div class="page"><h1 class="page-title">Product not found</h1><p class="rte"><a href="${url.collection("all")}">Back to all pieces</a></p></div>`; return; }
     const sel = firstOf(p);
+    // ?color=…&sleeve=…&size=… opens the page on that choice (links from the Google Shopping feed)
+    p.options.forEach(([name, values]) => { const v = params.get(name.toLowerCase()); if (values.includes(v)) sel[name] = v; });
     const charts = p.images.filter((i) => i.includes("size-chart"));
     const crumbType = { Shirts: ["shirts", "Shirts"], Pants: ["pants", "Pants"], Shorts: ["shorts", "Shorts"], Sets: ["sets", "Sets"] }[p.type];
     const optHTML = p.options.map(([name, values], oi) => {
       const isColor = /Color$/.test(name);
       const cls = isColor ? "option__list--stack" : values.length === 2 ? "option__list--two" : "option__list--grid";
-      return `<fieldset class="option"><legend>${esc(name)}<span data-sel="${esc(name)}">${esc(values[0])}</span></legend><div class="option__list ${cls}">
-        ${values.map((v, vi) => `<label class="opt"><input type="radio" name="opt${oi}" value="${esc(v)}" data-option="${esc(name)}"${vi ? "" : " checked"}><span>${isColor ? `<i class="swatch-dot" style="${swatchStyle(v)}"></i>` : ""}${esc(v)}</span></label>`).join("")}
+      return `<fieldset class="option"><legend>${esc(name)}<span data-sel="${esc(name)}">${esc(sel[name])}</span></legend><div class="option__list ${cls}">
+        ${values.map((v) => `<label class="opt"><input type="radio" name="opt${oi}" value="${esc(v)}" data-option="${esc(name)}"${v === sel[name] ? " checked" : ""}><span>${isColor ? `<i class="swatch-dot" style="${swatchStyle(v)}"></i>` : ""}${esc(v)}</span></label>`).join("")}
       </div></fieldset>`;
     }).join("");
 
