@@ -27,10 +27,12 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const params = new URLSearchParams(location.search);
-  const img = (name) => "assets/img/products/" + name.replace(/\.(png|jpe?g)$/i, "") + ".webp";
+  // Set on the pages tools/build_seo.py writes (/products/…, /collections/…); those also bring their own title and description
+  const HANDLE = document.body.dataset.handle || "";
+  const img = (name) => "/assets/img/products/" + name.replace(/\.(png|jpe?g)$/i, "") + ".webp";
   const url = {
-    product: (h) => "product.html?handle=" + encodeURIComponent(h),
-    collection: (h) => "collection.html?handle=" + encodeURIComponent(h),
+    product: (h) => "/products/" + encodeURIComponent(h) + "/",
+    collection: (h) => "/collections/" + encodeURIComponent(h) + "/",
   };
   // Shopify-style links inside descriptions -> static site links
   const localizeLinks = (html) =>
@@ -259,7 +261,7 @@
     const body = $("#cart-body"), foot = $("#cart-foot");
     if (!body) return;
     if (!cart.items.length) {
-      body.innerHTML = `<div class="drawer__empty"><p>Your cart is empty.</p><a class="btn btn--ghost" href="collection.html?handle=all">Continue shopping</a></div>`;
+      body.innerHTML = `<div class="drawer__empty"><p>Your cart is empty.</p><a class="btn btn--ghost" href="/collections/all/">Continue shopping</a></div>`;
       foot.hidden = true;
       return;
     }
@@ -291,7 +293,7 @@
       if (buyNow) sessionStorage.setItem(BUY_NOW_KEY, JSON.stringify(items));
       else sessionStorage.removeItem(BUY_NOW_KEY);
     } catch (e) {}
-    location.href = "checkout.html" + (buyNow ? "?buy=now" : "");
+    location.href = "/checkout.html" + (buyNow ? "?buy=now" : "");
   }
 
   /* ------------------------------------------------ toast */
@@ -313,7 +315,7 @@
   };
 
   function renderLayout(page) {
-    const nav = [["index.html", "Home", "home"], ["collection.html?handle=all", "Catalog", "collection"], ["contact.html", "Contact", "contact"]];
+    const nav = [["/", "Home", "home"], ["/collections/all/", "Catalog", "collection"], ["/contact.html", "Contact", "contact"]];
     const ann = CFG.announcements;
     document.body.insertAdjacentHTML("afterbegin", `
       <a class="skip-link" href="#main">Skip to content</a>
@@ -326,7 +328,7 @@
         <div class="site-header__row">
           <button type="button" class="icon-btn menu-toggle" data-menu aria-label="Menu" aria-expanded="false">${ICON.menu}</button>
           <nav class="site-nav" id="site-nav" aria-label="Primary">${nav.map(([h, t, k]) => `<a href="${h}"${k === page ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
-          <a class="site-logo" href="index.html"><img src="assets/img/brand/bravik-logo.png" alt="Bravik" width="120" height="46"></a>
+          <a class="site-logo" href="/"><img src="/assets/img/brand/bravik-logo.png" alt="Bravik" width="120" height="46"></a>
           <div class="site-actions">
             <label class="currency-picker"><span class="visually-hidden">Currency</span><select data-currency-picker aria-label="Currency"></select></label>
             <button type="button" class="icon-btn" data-open-search aria-label="Search">${ICON.search}</button>
@@ -342,16 +344,16 @@
           <form data-newsletter><label class="visually-hidden" for="nl-email">Email</label><input id="nl-email" type="email" name="email" placeholder="Email address" required><button type="submit">Subscribe</button></form>
         </section>
         <div class="footer-main">
-          <a href="index.html"><img src="assets/img/brand/bravik-logo.png" alt="Bravik" width="115" height="44" loading="lazy"></a>
+          <a href="/"><img src="/assets/img/brand/bravik-logo.png" alt="Bravik" width="115" height="44" loading="lazy"></a>
           <nav class="footer-links" aria-label="Footer">
-            <a href="collection.html?handle=shirts">Compression Shirts</a><a href="collection.html?handle=pants">Oversized Pants</a><a href="collection.html?handle=shorts">Shorts</a><a href="collection.html?handle=sets">Sets</a><a href="contact.html">Contact</a>
+            <a href="/collections/shirts/">Compression Shirts</a><a href="/collections/pants/">Oversized Pants</a><a href="/collections/shorts/">Shorts</a><a href="/collections/sets/">Sets</a><a href="/contact.html">Contact</a>
           </nav>
           <a class="icon-btn" href="${CFG.instagram}" target="_blank" rel="noopener" aria-label="Instagram">${ICON.insta}</a>
         </div>
         <div class="footer-bottom">
           <span>© ${new Date().getFullYear()} Bravik</span>
           <nav class="footer-links" aria-label="Terms and Policies">
-            <a href="policy.html?p=privacy-policy">Privacy policy</a><a href="policy.html?p=terms-of-service">Terms of service</a><a href="policy.html?p=shipping-policy">Shipping policy</a><a href="policy.html?p=refund-policy">Refund policy</a><a href="policy.html?p=contact-information">Contact information</a>
+            <a href="/policy.html?p=privacy-policy">Privacy policy</a><a href="/policy.html?p=terms-of-service">Terms of service</a><a href="/policy.html?p=shipping-policy">Shipping policy</a><a href="/policy.html?p=refund-policy">Refund policy</a><a href="/policy.html?p=contact-information">Contact information</a>
           </nav>
         </div>
       </footer>
@@ -400,7 +402,7 @@
 
     // search
     $("#q").addEventListener("input", (e) => runSearch(e.target.value));
-    $("[data-search-form]").addEventListener("submit", (e) => { e.preventDefault(); location.href = "collection.html?handle=all&q=" + encodeURIComponent($("#q").value); });
+    $("[data-search-form]").addEventListener("submit", (e) => { e.preventDefault(); location.href = "/collection.html?q=" + encodeURIComponent($("#q").value); });
 
     // newsletter (no backend on a static site → opens an email)
     $("[data-newsletter]").addEventListener("submit", (e) => {
@@ -483,7 +485,7 @@
     $("#main").innerHTML = `<div class="br-lux">
       <section class="br-campaign" aria-labelledby="hero-title">
         <div class="br-campaign__visual">
-          <img src="assets/img/brand/bravik-athlete-campaign.webp" alt="Bravik — built for performance. Athlete wearing a black gothic graphic shirt in a gym." class="br-campaign__image" fetchpriority="high">
+          <img src="/assets/img/brand/bravik-athlete-campaign.webp" alt="Bravik — built for performance. Athlete wearing a black gothic graphic shirt in a gym." class="br-campaign__image" fetchpriority="high">
           <div class="br-campaign__beam" aria-hidden="true"></div>
           <span class="br-campaign__issue" aria-hidden="true">BR / 001</span>
         </div>
@@ -512,13 +514,13 @@
           <div><p class="br-lux-kicker">02 / The campaign</p><h2 id="story-title">Enter a darker world.</h2></div>
           <a class="br-lux-link" href="${url.collection("shirts")}">Explore compression shirts<span aria-hidden="true">↗</span></a>
         </div>
-        <a class="br-campaign-story__media" href="${url.collection("shirts")}" aria-label="Explore compression shirts"><img src="assets/img/brand/bravik-red-sanctuary.webp" alt="Bravik black graphic shirt in a crimson gothic training sanctuary. Built for performance." loading="lazy"></a>
+        <a class="br-campaign-story__media" href="${url.collection("shirts")}" aria-label="Explore compression shirts"><img src="/assets/img/brand/bravik-red-sanctuary.webp" alt="Bravik black graphic shirt in a crimson gothic training sanctuary. Built for performance." loading="lazy"></a>
         <div class="br-campaign-story__caption"><span>Gothic spirit. Athletic intent.</span><span>Compression shirts S–2XL · Oversized pants S–3XL · Shorts S–XL</span></div>
       </section>
       <section class="br-lux-creed br-lux-wrap" aria-labelledby="creed-title">
         <figure class="br-campaign-detail">
-          <img src="assets/img/brand/bravik-dark-details.webp" alt="Bravik black gothic shirt detail campaign, with the supplied design and construction callouts." loading="lazy">
-          <figcaption><span>A closer look</span><a class="br-lux-link" href="assets/img/brand/bravik-dark-details.webp" target="_blank" rel="noopener">View full image<span aria-hidden="true">↗</span></a></figcaption>
+          <img src="/assets/img/brand/bravik-dark-details.webp" alt="Bravik black gothic shirt detail campaign, with the supplied design and construction callouts." loading="lazy">
+          <figcaption><span>A closer look</span><a class="br-lux-link" href="/assets/img/brand/bravik-dark-details.webp" target="_blank" rel="noopener">View full image<span aria-hidden="true">↗</span></a></figcaption>
         </figure>
         <div data-br-reveal>
           <p class="br-lux-kicker">03 / The Bravik mindset</p>
@@ -541,15 +543,15 @@
   }
 
   function pageCollection() {
-    const handle = params.get("handle") || "all";
-    const q = params.get("q") || "";
+    const handle = HANDLE || params.get("handle") || "all";
+    const q = HANDLE ? "" : params.get("q") || "";
     const col = COLLECTIONS[handle] || COLLECTIONS.all;
     let list = q ? searchProducts(q) : col.products.map((h) => BY_HANDLE[h]);
     const title = q ? `Search: “${esc(q)}”` : esc(col.title);
-    document.title = (q ? "Search" : col.title) + " | Bravik";
+    if (!HANDLE) document.title = (q ? "Search" : col.title) + " | Bravik";
     const chips = ["all", "shirts", "pants", "shorts", "sets", "thorn-series", "tribal-series", "gothic-lettering", "no-gi-mma-kit"];
     $("#main").innerHTML = `
-      <div class="breadcrumbs"><span><a href="index.html">Home</a> &nbsp;/&nbsp; ${q ? "Search" : esc(col.title)}</span><span class="breadcrumbs__tag">Forged in discipline</span></div>
+      <div class="breadcrumbs"><span><a href="/">Home</a> &nbsp;/&nbsp; ${q ? "Search" : esc(col.title)}</span><span class="breadcrumbs__tag">Forged in discipline</span></div>
       <div class="page br-lux">
         <div class="collection-head">
           <div><p class="br-lux-kicker">The collection</p><h1 class="page-title">${title}</h1></div>
@@ -581,11 +583,8 @@
   }
 
   function pageProduct() {
-    const p = BY_HANDLE[params.get("handle")];
+    const p = BY_HANDLE[HANDLE];
     if (!p) { $("#main").innerHTML = `<div class="page"><h1 class="page-title">Product not found</h1><p class="rte"><a href="${url.collection("all")}">Back to all pieces</a></p></div>`; return; }
-    document.title = p.title + " | Bravik";
-    const meta = $('meta[name="description"]');
-    if (meta) meta.content = p.body.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 155);
     const sel = firstOf(p);
     const charts = p.images.filter((i) => i.includes("size-chart"));
     const crumbType = { Shirts: ["shirts", "Shirts"], Pants: ["pants", "Pants"], Shorts: ["shorts", "Shorts"], Sets: ["sets", "Sets"] }[p.type];
@@ -629,7 +628,7 @@
             <div class="accordion">
               <details><summary>Size guide</summary><div class="rte size-charts">${charts.map((c) => `<img src="${img(c)}" alt="Size chart" loading="lazy">`).join("")}<p>Measurements are in centimeters.</p></div></details>
               <details open><summary>Product details</summary><div class="rte">${localizeLinks(p.body)}</div></details>
-              <details><summary>Shipping &amp; returns</summary><div class="rte"><p>Orders ship internationally with tracking. Delivery estimates are shown above and confirmed at checkout. 14-day returns on unworn items — see our <a href="policy.html?p=shipping-policy">shipping policy</a> and <a href="policy.html?p=refund-policy">refund policy</a>.</p></div></details>
+              <details><summary>Shipping &amp; returns</summary><div class="rte"><p>Orders ship internationally with tracking. Delivery estimates are shown above and confirmed at checkout. 14-day returns on unworn items — see our <a href="/policy.html?p=shipping-policy">shipping policy</a> and <a href="/policy.html?p=refund-policy">refund policy</a>.</p></div></details>
             </div>
           </div>
         </div>
@@ -680,7 +679,7 @@
               <p>Email: <a href="mailto:${CFG.email}">${CFG.email}</a><br>Instagram: <a href="${CFG.instagram}" target="_blank" rel="noopener">${CFG.instagramHandle}</a></p>
               <p>For help with orders, tracking, returns, exchanges, or sizing, email us with your order number where relevant. We aim to respond within 24 business hours.</p>
               <p>Operating hours: Monday – Saturday, 04:00 – 13:00 GMT.</p>
-              <p><b>Store policies</b><br><a href="policy.html?p=refund-policy">Refund Policy</a><br><a href="policy.html?p=privacy-policy">Privacy Policy</a><br><a href="policy.html?p=terms-of-service">Terms</a></p>
+              <p><b>Store policies</b><br><a href="/policy.html?p=refund-policy">Refund Policy</a><br><a href="/policy.html?p=privacy-policy">Privacy Policy</a><br><a href="/policy.html?p=terms-of-service">Terms</a></p>
             </div>
           </div>
           <form data-contact-form>
@@ -729,7 +728,7 @@
       try { items = JSON.parse(sessionStorage.getItem(BUY_NOW_KEY) || "[]").filter((i) => BY_HANDLE[i.handle]); } catch (e) { items = []; }
     }
     if (!items.length) {
-      $("#main").innerHTML = `<div class="page"><h1 class="page-title">Checkout</h1><p class="rte">Your cart is empty.</p><a class="btn btn--ghost" href="collection.html?handle=all">Continue shopping</a></div>`;
+      $("#main").innerHTML = `<div class="page"><h1 class="page-title">Checkout</h1><p class="rte">Your cart is empty.</p><a class="btn btn--ghost" href="/collections/all/">Continue shopping</a></div>`;
       return;
     }
     const subtotal = items.reduce((a, i) => a + BY_HANDLE[i.handle].price * i.qty, 0);
@@ -877,7 +876,7 @@
           const o = await api("/api/store/orders", { method: "POST", body: JSON.stringify({ email, customer, shipping_method, items: items.map(({ handle, options, qty }) => ({ handle, options, qty })) }) });
           try { localStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ number: o.number, email })); } catch (e3) {}
           if (params.get("buy") === "now") sessionStorage.removeItem(BUY_NOW_KEY); else { cart.items = []; cart.save(); }
-          location.href = o.checkout_url || "order.html?order=" + encodeURIComponent(o.number);
+          location.href = o.checkout_url || "/order.html?order=" + encodeURIComponent(o.number);
         } catch (ex) {
           showErr(ex.message);
           btn.disabled = false; btn.textContent = "Continue to payment";
@@ -896,7 +895,7 @@
     let last = {};
     try { last = JSON.parse(localStorage.getItem(LAST_ORDER_KEY) || "{}"); } catch (e) {}
     const shell = (inner) => { $("#main").innerHTML = `<div class="page order-page"><p class="br-lux-kicker">Order ${esc(number)}</p>${inner}</div>`; applyFx($("#main")); };
-    const help = `<p class="rte">Questions? Email <a href="mailto:${CFG.email}">${CFG.email}</a> with your order number.</p><a class="btn btn--ghost" href="collection.html?handle=all">Continue shopping</a>`;
+    const help = `<p class="rte">Questions? Email <a href="mailto:${CFG.email}">${CFG.email}</a> with your order number.</p><a class="btn btn--ghost" href="/collections/all/">Continue shopping</a>`;
     if (!API || !number) { shell(`<h1 class="page-title">Thank you</h1><p class="rte">We’ve received your order. A confirmation will follow by email.</p>${help}`); return; }
     if (last.number !== number) {   // opened from an email or on another device: ask for the order's email
       shell(`<h1 class="page-title">See your order</h1><p class="rte">Enter the email address you ordered with.</p>
@@ -968,7 +967,7 @@
   function pagePolicy() {
     const key = params.get("p");
     const pol = window.BRAVIK_POLICIES[key];
-    if (!pol) { location.replace("policy.html?p=refund-policy"); return; }
+    if (!pol) { location.replace("/policy.html?p=refund-policy"); return; }
     document.title = pol.title + " | Bravik";
     $("#main").innerHTML = `<div class="page" style="max-width:860px;margin:0 auto"><h1 class="page-title" style="margin-bottom:28px">${esc(pol.title)}</h1><div class="rte">${pol.html}</div></div>`;
     if (key === "shipping-policy" && API) liveDeliveryTimes().then(policyTimes).catch(() => {});
@@ -993,8 +992,8 @@
     const url = ((CFG.stats && CFG.stats.url) || "").replace(/\/$/, "");
     if (!url || navigator.webdriver || navigator.doNotTrack === "1" || navigator.globalPrivacyControl) return;
     let path = location.pathname.replace(/^\/bravik-store(?=\/)/, "") || "/";
-    const handle = params.get("handle");
-    if (handle && /^\/(product|collection)\.html$/.test(path)) path += "?handle=" + encodeURIComponent(handle);
+    // same names as before the /products/… addresses, so the admin's page totals carry on
+    if (HANDLE) path = `/${page}.html?handle=${encodeURIComponent(HANDLE)}`;
     let ref = "";
     try { const r = new URL(document.referrer); if (r.host !== location.host) ref = r.hostname; } catch (e) {}
     const body = JSON.stringify({ path, ref });

@@ -2,6 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>
+  // This page only shows search results (?q=). Collections now live at /collections/<handle>/.
+  (function(){var q=new URLSearchParams(location.search);if(q.get("q"))return;var h=q.get("handle")||"all";q.delete("handle");q.delete("q");var s=q.toString();
+  location.replace("/collections/"+encodeURIComponent(h)+"/"+(s?"?"+s:"")+location.hash);})();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Catalog | Bravik</title>
   <meta name="description" content="Shop Bravik gothic compression shirts, oversized pants, gym shorts and matching gym wear sets.">

@@ -9,8 +9,9 @@ currency converter and delivery estimates.
 | Path | What it is |
 | --- | --- |
 | `index.html` | Home page (campaign banner, categories, featured pieces, campaign, mindset, reviews) |
-| `collection.html?handle=…` | Collections: `all`, `shirts`, `pants`, `shorts`, `sets`, `thorn-series`, `tribal-series`, `gothic-lettering`, `no-gi-mma-kit` |
-| `product.html?handle=…` | Product pages with variant picker, gallery, size guide |
+| `collections/<handle>/` | Collection pages (generated): `all`, `shirts`, `pants`, `shorts`, `sets`, `thorn-series`, `tribal-series`, `gothic-lettering`, `no-gi-mma-kit` |
+| `products/<handle>/` | Product pages with variant picker, gallery, size guide (generated) |
+| `product.html`, `collection.html` | Forward the old `?handle=…` links; `collection.html?q=…` shows search results |
 | `contact.html`, `policy.html?p=…` | Contact page and store policies |
 | `assets/js/config.js` | **Store settings: email, Instagram, announcement bar, Whop checkout** |
 | `assets/js/catalog.js` | Product data (generated, don't edit by hand) |
@@ -18,7 +19,7 @@ currency converter and delivery estimates.
 | `assets/css/bravik.css` | Theme |
 | `assets/img/` | Product and brand images (WebP) |
 | `tools/build_catalog.py` | Edit products/prices here, then run it to regenerate `catalog.js` |
-| `tools/build_seo.py` | Forwards old Shopify addresses, writes `sitemap.xml` + `robots.txt` |
+| `tools/build_seo.py` | Writes the product and collection pages, `sitemap.xml` + `robots.txt`, and forwards old Shopify addresses |
 | `tools/fetch_images.py` | Downloads any new product images listed by the catalog |
 | `404.html` | Redirects old Shopify links (`/products/x`, `/collections/x`) to the new pages |
 
@@ -51,6 +52,7 @@ python tools/fetch_images.py
 python tools/build_seo.py
 ```
 
-`build_seo.py` keeps Google's old Shopify addresses (`/products/…`, `/collections/…`, `/pages/contact`, `/policies/…`)
-working by forwarding each one to its new page, and rewrites `sitemap.xml` and `robots.txt`.
-Run it whenever products or collections change.
+`build_seo.py` writes a full page for every product and collection (title, description, product data
+for Google, readable content), so **run it after every price or product change**: the prices Google
+sees are in those pages. It also forwards the other old Shopify addresses and rewrites `sitemap.xml`
+and `robots.txt`. Don't edit files in `products/`, `collections/`, `pages/` or `policies/` by hand.
