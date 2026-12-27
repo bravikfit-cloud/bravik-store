@@ -48,8 +48,18 @@
      the rates are in assets/js/shipping.js, generated from the backend's config.yaml, the ones checkout uses.
      CFG.taxDisplay: "breakdown" = price + % VAT, then the total; "included" = the total only. */
   const TAX = window.BRAVIK_TAX || { percent: {}, varies: [] };
-  const taxPercent = () => TAX.percent[detectCountry(true)] || 0;
+  // ?market=DE comes from the Google Shopping feeds with VAT prices: Google checks the page from outside
+  // Europe, and must find the price of the listing. A visitor who is in a VAT country gets their own rate.
+  const taxPercent = () => TAX.percent[detectCountry(true)] || TAX.percent[params.get("market")] || 0;
   const withTax = (n, pct = taxPercent()) => { const c = Math.round(n * 100); return (c + Math.round((c * pct) / 100 + 1e-9)) / 100; };
+  // the product data in the page's <head> has the price without VAT: with ?market= it must match the listing too
+  function dataWithTax(price) {
+    if (!params.get("market") || !taxPercent()) return;
+    $$('script[type="application/ld+json"]').forEach((el) => {
+      const d = JSON.parse(el.textContent);
+      if (d["@type"] === "Product") { d.offers.price = withTax(price).toFixed(2); el.textContent = JSON.stringify(d); }
+    });
+  }
   function priceHTML(n) {
     const pct = taxPercent();
     if (!pct) return money(n);
@@ -109,12 +119,21 @@
   function initFx() {
     let chosen = null;
     try { chosen = localStorage.getItem("bravik-currency"); } catch (e) {}
+    // links from Google Shopping carry ?currency=USD: the page must show the currency of the listing
+    const asked = params.get("currency");
+    if (asked === CFG.baseCurrency) {
+      if (!chosen) { try { localStorage.setItem("bravik-currency", asked); } catch (e) {} }
+      chosen = asked;
+    }
     const currency = chosen || COUNTRY_CURRENCY[detectCountry()] || CFG.baseCurrency;
     const picker = $("[data-currency-picker]");
     if (picker) {
       const list = [...new Set(["USD", ...Object.values(COUNTRY_CURRENCY)])].sort();
       picker.innerHTML = list.map((c) => `<option value="${c}"${c === currency ? " selected" : ""}>${c}</option>`).join("");
-      picker.onchange = () => { try { localStorage.setItem("bravik-currency", picker.value); } catch (e) {} location.reload(); };
+      picker.onchange = () => { try { localStorage.setItem("bravik-currency", picker.value); } catch (e) {}
+        const url = new URL(location.href);
+        if (url.searchParams.has("currency")) { url.searchParams.delete("currency"); location.replace(url); } else location.reload();
+      };
     }
     if (currency === CFG.baseCurrency) return;
     loadRates().then((rates) => {
@@ -586,6 +605,7 @@
   function pageProduct() {
     const p = BY_HANDLE[HANDLE];
     if (!p) { $("#main").innerHTML = `<div class="page"><h1 class="page-title">Product not found</h1><p class="rte"><a href="${url.collection("all")}">Back to all pieces</a></p></div>`; return; }
+    dataWithTax(p.price);
     const sel = firstOf(p);
     // ?color=…&sleeve=…&size=… opens the page on that choice (links from the Google Shopping feed)
     p.options.forEach(([name, values]) => { const v = params.get(name.toLowerCase()); if (values.includes(v)) sel[name] = v; });
