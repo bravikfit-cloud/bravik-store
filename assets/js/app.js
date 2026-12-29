@@ -592,28 +592,47 @@
     loadReviews();
   }
 
-  /* ------------------------------------------------ full-screen photos: swipe, drag, arrows or keys */
+  /* ------------------------------------------------ full-screen photos: swipe, drag, arrows or keys; zoom by click, double tap, pinch, wheel or buttons */
   function openViewer(p, start, onClose) {
     const n = p.images.length, box = document.createElement("dialog");
     box.className = "viewer";
     box.setAttribute("aria-label", "Photos of " + p.title);
     box.innerHTML = `<div class="viewer__track">${p.images.map((im, i) => `<div class="viewer__slide"><img alt="${esc(p.title)}, photo ${i + 1} of ${n}" draggable="false"></div>`).join("")}</div>
       <span class="viewer__count" aria-live="polite"></span>
+      <div class="viewer__zoom"><button type="button" class="viewer__btn" data-zoom="1" aria-label="Zoom in">+</button><button type="button" class="viewer__btn" data-zoom="-1" aria-label="Zoom out" aria-disabled="true">−</button></div>
       <button type="button" class="viewer__btn viewer__close" aria-label="Close">${ICON.close}</button>
       <button type="button" class="viewer__btn viewer__prev" data-go="-1" aria-label="Previous photo">←</button>
       <button type="button" class="viewer__btn viewer__next" data-go="1" aria-label="Next photo">→</button>`;
     document.body.append(box);
     const track = $(".viewer__track", box), pics = $$("img", box);
-    let idx = start, want = start, drag = null, moved = false;
+    let idx = start, want = start, drag = null, moved = false, touch = false;
     const load = (i) => {
       const el = pics[(i + n) % n], name = p.images[(i + n) % n];
       if (el.src) return;
       el.onerror = () => { el.onerror = null; el.src = img(name); };
       el.src = hasLarge(name) ? largeImg(name) : img(name);
     };
-    const settle = (i) => { idx = i; load(i); load(i + 1); load(i - 1); $(".viewer__count", box).textContent = `${i + 1} / ${n}`; };
+    // zoom: z.s is the scale, z.x and z.y move the photo away from the middle of the screen
+    const MAX = 4, z = { s: 1, x: 0, y: 0, el: null };
+    const zoomTo = (s, cx = innerWidth / 2, cy = innerHeight / 2, ease = true) => {
+      const el = z.el || pics[idx], px = cx - innerWidth / 2, py = cy - innerHeight / 2;
+      s = Math.max(1, Math.min(MAX, s));
+      if (s < 1.02) s = 1;
+      place(el, s, px - (px - z.x) * s / z.s, py - (py - z.y) * s / z.s, ease);
+    };
+    const place = (el, s, x, y, ease) => {
+      const mx = Math.max(0, (el.offsetWidth * s - innerWidth) / 2), my = Math.max(0, (el.offsetHeight * s - innerHeight) / 2);
+      Object.assign(z, { s, x: Math.max(-mx, Math.min(mx, x)), y: Math.max(-my, Math.min(my, y)), el: s > 1 ? el : null });
+      el.style.transition = ease && !calm() ? "transform .22s ease-out" : "none";
+      el.style.transform = s > 1 ? `translate(${z.x}px,${z.y}px) scale(${s})` : "";
+      track.classList.toggle("is-zoomed", s > 1);
+      $("[data-zoom='1']", box).setAttribute("aria-disabled", s >= MAX);
+      $("[data-zoom='-1']", box).setAttribute("aria-disabled", s <= 1);
+    };
+    const unzoom = () => { if (z.el) place(z.el, 1, 0, 0, false); };
+    const settle = (i) => { if (z.el && z.el !== pics[i]) unzoom(); idx = i; load(i); load(i + 1); load(i - 1); $(".viewer__count", box).textContent = `${i + 1} / ${n}`; };
     const calm = () => document.documentElement.classList.contains("br-motion-off");
-    const go = (i, jump) => { const far = i < 0 || i >= n; want = (i + n) % n; load(want); track.scrollTo({ left: want * track.clientWidth, behavior: jump || far || calm() ? "instant" : "smooth" }); };
+    const go = (i, jump) => { unzoom(); const far = i < 0 || i >= n; want = (i + n) % n; load(want); track.scrollTo({ left: want * track.clientWidth, behavior: jump || far || calm() ? "instant" : "smooth" }); };
     box.showModal();
     document.documentElement.classList.add("viewer-open");
     go(start, true);
@@ -623,28 +642,73 @@
     const keep = () => go(idx, true);
     window.addEventListener("resize", keep);
     // touch screens swipe by themselves; this is the same with a mouse
-    track.addEventListener("pointerdown", (e) => { moved = false; if (e.pointerType === "mouse" && !e.button) drag = { x: e.clientX, left: track.scrollLeft, from: idx }; });
+    track.addEventListener("pointerdown", (e) => { moved = false; touch = e.pointerType === "touch"; if (e.pointerType === "mouse" && !e.button) drag = { x: e.clientX, y: e.clientY, left: track.scrollLeft, from: idx, pan: z.el && { x: z.x, y: z.y } }; });
     const move = (e) => {
       if (!drag) return;
       const dx = e.clientX - drag.x;
+      if (drag.pan) {
+        if (Math.hypot(dx, e.clientY - drag.y) > 6) moved = true;
+        if (moved && z.el) place(z.el, z.s, drag.pan.x + dx, drag.pan.y + e.clientY - drag.y);
+        return;
+      }
       if (Math.abs(dx) > 6 && !moved) { moved = true; track.classList.add("is-dragging"); }
       if (moved) track.scrollLeft = drag.left - dx;
     };
     const drop = (e) => {
       if (!drag) return;
-      const dx = e.clientX - drag.x, from = drag.from;
+      const dx = e.clientX - drag.x, from = drag.from, pan = drag.pan;
       drag = null;
+      if (pan) return;
       if (moved) setTimeout(() => { if (!drag) track.classList.remove("is-dragging"); }, 600);
       if (moved) go(Math.max(0, Math.min(n - 1, from + (dx < -50 ? 1 : dx > 50 ? -1 : 0))));
     };
+    // the same with fingers: two to pinch, one to move a zoomed photo, a double tap to zoom in or out
+    let grip = null, tap = null;
+    const hold = (t) => t.length > 1
+      ? { d: Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY), x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 }
+      : t.length ? { x: t[0].clientX, y: t[0].clientY } : null;
+    track.addEventListener("touchstart", (e) => {
+      grip = hold(e.touches);
+      if (e.touches.length > 1) { tap = null; if (e.cancelable) e.preventDefault(); } else tap = { x: grip.x, y: grip.y, at: e.timeStamp, last: tap && tap.done ? tap : null };
+    }, { passive: false });
+    track.addEventListener("touchmove", (e) => {
+      const now = hold(e.touches), old = grip;
+      if (tap && Math.hypot(now.x - tap.x, now.y - tap.y) > 10) tap = null;
+      if (!(now.d || z.el) || !e.cancelable) return;
+      e.preventDefault();
+      grip = now;
+      if (!old) return;
+      if (now.d && old.d) zoomTo(z.s * now.d / old.d, old.x, old.y, false);
+      if (z.el) place(z.el, z.s, z.x + now.x - old.x, z.y + now.y - old.y);
+    }, { passive: false });
+    track.addEventListener("touchend", (e) => {
+      grip = hold(e.touches);
+      if (!tap || e.touches.length) return;
+      const was = tap.last;
+      if (e.timeStamp - tap.at > 300 || e.target.tagName !== "IMG") { tap = null; return; }
+      if (was && e.timeStamp - was.done < 350 && Math.hypot(was.x - tap.x, was.y - tap.y) < 40) {
+        zoomTo(z.el ? 1 : 2.5, tap.x, tap.y);
+        tap = null;
+        if (e.cancelable) e.preventDefault();
+      } else tap.done = e.timeStamp;
+    });
+    track.addEventListener("wheel", (e) => {
+      if (!e.ctrlKey && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      zoomTo(z.s * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : e.deltaMode ? 0.06 : 0.002)), e.clientX, e.clientY, false);
+    }, { passive: false });
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", drop);
     box.addEventListener("click", (e) => {
       const b = e.target.closest("[data-go]");
       if (b) return go(want + +b.dataset.go);
-      if (e.target.closest(".viewer__close") || (!moved && e.target.tagName !== "IMG" && !e.target.closest("button"))) box.close();
+      const zb = e.target.closest("[data-zoom]");
+      if (zb) return zoomTo(z.s * (+zb.dataset.zoom > 0 ? 1.6 : 1 / 1.6));
+      if (e.target.tagName === "IMG") { if (!moved && !touch) zoomTo(z.el ? 1 : 2.5, e.clientX, e.clientY); return; }
+      if (e.target.closest(".viewer__close") || (!moved && !e.target.closest("button"))) box.close();
     });
-    box.addEventListener("keydown", (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); go(want + d); } });
+    box.addEventListener("keydown", (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); go(want + d); }
+      const s = { "+": 1.6, "=": 1.6, "-": 1 / 1.6 }[e.key]; if (s && !e.ctrlKey && !e.metaKey) { e.preventDefault(); zoomTo(z.s * s); } });
     box.addEventListener("close", () => {
       window.removeEventListener("resize", keep); window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", drop);
       document.documentElement.classList.remove("viewer-open");
