@@ -132,13 +132,6 @@ button{font:inherit;color:inherit}
 .br-lux-catalog__end>span{color:#a9989d;font-size:12px}
 
 /* ------------------------------------------------ campaign story / creed / invitation */
-.br-campaign-story{background:#140c0f;border-block:1px solid #59313b}
-.br-campaign-story__top{display:flex;align-items:end;justify-content:space-between;gap:24px;padding-block:48px}
-.br-campaign-story__top h2{font-size:clamp(34px,4vw,58px)}
-.br-campaign-story__media{display:block;overflow:hidden}
-.br-campaign-story__media img{display:block;width:100%;height:auto;transition:filter .5s}
-.br-campaign-story__media:hover img{filter:brightness(1.08)}
-.br-campaign-story__caption{display:flex;justify-content:space-between;gap:20px;padding:20px var(--lux-space);color:#bda5aa;font-size:9px;letter-spacing:.16em;text-transform:uppercase}
 .br-lux-creed{display:grid;grid-template-columns:1.5fr 1fr;gap:48px;align-items:center;border-block:1px solid #35292d;background:#0c0e10}
 .br-campaign-detail{margin:0;min-width:0;border:1px solid #383337;background:#101113}
 .br-campaign-detail img{display:block;width:100%;height:auto}
@@ -473,9 +466,6 @@ body.search-open .drawer-overlay{opacity:1;pointer-events:auto}
   .br-lux-card__color{width:100%;font-size:9px;margin-top:-3px}
   .br-lux-catalog__end{flex-direction:column;align-items:stretch;margin-top:30px;gap:20px}
   .br-lux-catalog__end .br-lux-button{justify-content:center}
-  .br-campaign-story__top{align-items:start;flex-direction:column;padding-block:34px;gap:16px}
-  .br-campaign-story__top h2{font-size:36px}
-  .br-campaign-story__caption{font-size:7px;letter-spacing:.08em;gap:16px;padding-block:16px}
   .br-campaign-detail figcaption{padding:9px 12px;font-size:7px}
   .br-lux-creed h2{font-size:40px}
   .br-lux-invitation h2{max-width:400px;margin-inline:auto}

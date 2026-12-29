@@ -560,21 +560,13 @@
         <div class="br-lux-products">${featured.map((p, i) => cardHTML(p, i, featuredColor[p.handle])).join("")}</div>
         <div class="br-lux-catalog__end"><span>Every graphic. Every color. Find your expression.</span><a class="br-lux-button br-lux-button--outline" href="${url.collection("all")}">Explore the complete collection <span aria-hidden="true">↗</span></a></div>
       </section>
-      <section class="br-campaign-story" aria-labelledby="story-title">
-        <div class="br-campaign-story__top br-lux-wrap" data-br-reveal>
-          <div><p class="br-lux-kicker">02 / The campaign</p><h2 id="story-title">Enter a darker world.</h2></div>
-          <a class="br-lux-link" href="${url.collection("shirts")}">Explore compression shirts<span aria-hidden="true">↗</span></a>
-        </div>
-        <a class="br-campaign-story__media" href="${url.collection("shirts")}" aria-label="Explore compression shirts"><img src="/assets/img/brand/bravik-red-sanctuary.webp" alt="Bravik black graphic shirt in a crimson gothic training sanctuary. Built for performance." loading="lazy"></a>
-        <div class="br-campaign-story__caption"><span>Gothic spirit. Athletic intent.</span><span>Compression shirts S–2XL · Hoodies S–3XL · Oversized pants S–3XL · Shorts S–XL</span></div>
-      </section>
       <section class="br-lux-creed br-lux-wrap" aria-labelledby="creed-title">
         <figure class="br-campaign-detail">
           <img src="/assets/img/brand/bravik-dark-details.webp" alt="Bravik black gothic shirt detail campaign, with the supplied design and construction callouts." loading="lazy">
           <figcaption><span>A closer look</span><a class="br-lux-link" href="/assets/img/brand/bravik-dark-details.webp" target="_blank" rel="noopener">View full image<span aria-hidden="true">↗</span></a></figcaption>
         </figure>
         <div data-br-reveal>
-          <p class="br-lux-kicker">03 / The Bravik mindset</p>
+          <p class="br-lux-kicker">02 / The Bravik mindset</p>
           <h2 id="creed-title">Discipline has a signature.</h2>
           <p class="br-lux-creed__text">Bravik lives where the weight room meets the darker side of streetwear. An expression of focus, individuality, and the resolve to show up again. Wear your mindset.</p>
           <div class="br-lux-principles"><p><span>01</span>Show up.</p><p><span>02</span>Put in the work.</p><p><span>03</span>Own your identity.</p></div>
