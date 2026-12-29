@@ -171,13 +171,14 @@
     });
   }
   /* Price of delivering one of this product, worked out like checkout: the country's rate (once per order), plus the
-     extra for hoodies, pants and sets, plus VAT where the prices on the page include it. */
+     extra for hoodies, pants, sets and tracksuits, plus VAT where the prices on the page include it. */
   function deliveryCostHTML(ship, code, where, p) {
     const known = ship.rates ? ship : window.BRAVIK_SHIPPING;  // times saved on the device before prices were added
     const rates = (known || {}).rates;
     const base = rates && code ? (code in rates.countries ? rates.countries[code] : rates.default) : null;
     if (base == null) return "";
-    const extra = (known.extra || {})[p.type] || 0;
+    const extras = known.extra || {};
+    const extra = (p.group === "tracksuits" && extras.Tracksuits) || extras[p.type] || 0;
     const cost = (base + extra) / 100, pct = TAX.percent[code] || 0;
     const shown = pct && CFG.taxDisplay === "included" ? withTax(+p.price + cost, pct) - withTax(+p.price, pct) : cost;
     const vat = !pct ? "" : CFG.taxDisplay === "included" ? "incl. VAT, " : `+ ${pct}% VAT, `;
