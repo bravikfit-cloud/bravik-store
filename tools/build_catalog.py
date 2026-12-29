@@ -379,10 +379,10 @@ HOODIES = [
          intro="Phoenix Flame is an oversized graphic zip up hoodie with a rising tribal phoenix that burns from orange to pink.",
          more="Fanned feathers cover the chest and back, with a flame and feather motif on each sleeve.",
          bullet="Orange-to-pink phoenix artwork on the chest, back and both sleeves"),
-    dict(num="09", slug="red-tribal", name="Red Tribal", files=hoodie_files("9/Bravik_Red_Tribal_Mockup_{}.png", skip=("Black",)),
-         intro="Red Tribal is an oversized Y2K zip up hoodie with bright red tribal linework across the chest and down the full back.",
+    dict(num="09", slug="red-tribal", name="Red Tribal", files=hoodie_files("9 Crimson/Bravik_Red_Tribal_Crimson_Mockup_{}.png", skip=("Black",)),
+         intro="Red Tribal is an oversized Y2K zip up hoodie with crimson red tribal linework across the chest and down the full back.",
          more="The same sharp curves run down both sleeves, so the design holds together from every angle.",
-         bullet="Bright red tribal artwork on the chest, back and both sleeves"),
+         bullet="Crimson red tribal artwork on the chest, back and both sleeves"),
     dict(num="03", slug="tribal-crest", name="Tribal Crest", files=hoodie_files("3/{}.png", "12543"),
          intro="Tribal Crest is an oversized zip up hoodie with a wide, spiked tribal crest on the back and a small matching crest on the chest.",
          more="Barbed tribal bands wrap both sleeves. The print is off-white on black, navy and charcoal grey, and black on white and light grey.",
@@ -474,7 +474,7 @@ HOODIES_MORE = f"""
 <ul>
 <li><b>Wings:</b> {hoodie_link("fallen-angel")} has feathered angel wings and a sword. {hoodie_link("crimson-wings")} is sharp and red, and {hoodie_link("raven-wings")} comes in teal or blue.</li>
 <li><b>Gothic:</b> {hoodie_link("winged-cross")} puts a thorned cross on the back. {hoodie_link("vampire-heart")} pairs bat wings with a heart, and {hoodie_link("blood-thorn")} is all red thorns.</li>
-<li><b>Y2K tribal:</b> {hoodie_link("chrome-tribal")} looks like liquid metal. {hoodie_link("red-tribal")} is bright red linework, and {hoodie_link("tribal-crest")} keeps the front small and the back wide.</li>
+<li><b>Y2K tribal:</b> {hoodie_link("chrome-tribal")} looks like liquid metal. {hoodie_link("red-tribal")} is crimson red linework, and {hoodie_link("tribal-crest")} keeps the front small and the back wide.</li>
 <li><b>Skulls and beasts:</b> {hoodie_link("demon-skull")} comes in pink or gold. {hoodie_link("hellbeast")} burns orange, and {hoodie_link("beast-claw")} leaves green claw marks.</li>
 <li><b>Fire and water:</b> {hoodie_link("phoenix-flame")}, {hoodie_link("burning-spine")} and {hoodie_link("trident")}.</li>
 </ul>
