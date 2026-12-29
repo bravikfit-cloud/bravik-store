@@ -259,6 +259,7 @@ button{font:inherit;color:inherit}
 .price-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .price-row .price{font-size:22px;font-weight:500}
 .bravik-delivery{margin:12px 0 0;font-size:13px;line-height:1.5}
+.bravik-delivery--cost{margin-top:4px}
 .price-tax{display:inline-flex;flex-direction:column;gap:3px}
 .price-tax>span{white-space:nowrap}
 .br-lux-card__info:has(.price-tax){display:block}

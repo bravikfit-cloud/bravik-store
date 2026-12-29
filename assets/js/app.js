@@ -151,7 +151,7 @@
   }
 
   /* ------------------------------------------------ delivery estimate
-     Same times as checkout: the ones saved on the admin's Delivery page. Until the backend answers,
+     Same times and prices as checkout: the ones saved on the admin's Delivery page. Until the backend answers,
      the last times seen on this device show, or else assets/js/shipping.js, which is generated from
      the backend's config.yaml (python -m scripts.export_shipping). Calendar days, counted from today. */
   const delivered = (code) => !((window.BRAVIK_SHIPPING || {}).not_delivered || []).includes(code);
@@ -163,7 +163,20 @@
       return t;
     });
   }
-  function deliveryHTML(live) {
+  /* Price of delivering one of this product, worked out like checkout: the country's rate (once per order), plus the
+     extra for pants and sets, plus VAT where the prices on the page include it. */
+  function deliveryCostHTML(ship, code, where, p) {
+    const known = ship.rates ? ship : window.BRAVIK_SHIPPING;  // times saved on the device before prices were added
+    const rates = (known || {}).rates;
+    const base = rates && code ? (code in rates.countries ? rates.countries[code] : rates.default) : null;
+    if (base == null) return "";
+    const extra = (known.extra || {})[p.type] || 0;
+    const cost = (base + extra) / 100, pct = TAX.percent[code] || 0;
+    const shown = pct && CFG.taxDisplay === "included" ? withTax(+p.price + cost, pct) - withTax(+p.price, pct) : cost;
+    const vat = !pct ? "" : CFG.taxDisplay === "included" ? "incl. VAT, " : `+ ${pct}% VAT, `;
+    return `<p class="bravik-delivery bravik-delivery--cost"><strong>Delivery cost ${where}:</strong> ${cost ? `${money(shown)} <span style="opacity:.7">(${vat}${extra ? "for one item" : "per order"})</span>` : "Free"}</p>`;
+  }
+  function deliveryHTML(p, live) {
     let seen = null;
     try { seen = JSON.parse(localStorage.getItem(TIMES_KEY)); } catch (e) {}
     const ship = live || (seen && seen.countries ? seen : window.BRAVIK_SHIPPING);
@@ -179,7 +192,7 @@
     let name = "";
     try { if (code) name = new Intl.DisplayNames(["en"], { type: "region" }).of(code); } catch (e) {}
     const where = name ? `to ${esc(name)}` : "";
-    return `<p class="bravik-delivery"><strong>Estimated delivery ${where}:</strong> ${add(lo).toLocaleDateString("en-US", fmt)}${hi > lo ? " – " + add(hi).toLocaleDateString("en-US", fmt) : ""} <span style="opacity:.7">(${lo}${hi > lo ? "–" + hi : ""} days)</span></p>`;
+    return `<p class="bravik-delivery"><strong>Estimated delivery ${where}:</strong> ${add(lo).toLocaleDateString("en-US", fmt)}${hi > lo ? " – " + add(hi).toLocaleDateString("en-US", fmt) : ""} <span style="opacity:.7">(${lo}${hi > lo ? "–" + hi : ""} days)</span></p>${deliveryCostHTML(ship, code, where, p)}`;
   }
 
   /* ------------------------------------------------ colours */
@@ -638,7 +651,7 @@
           <div class="product__panel">
             <h1 class="product__title">${esc(p.title)}</h1>
             <div class="price-row"><span class="price">${priceHTML(p.price)}</span></div>
-            <div data-delivery>${deliveryHTML()}</div>
+            <div data-delivery>${deliveryHTML(p)}</div>
             <p class="bravik-fx-note" hidden></p>
             <form data-product-form>
               ${optHTML}
@@ -651,7 +664,7 @@
             <div class="accordion">
               <details><summary>Size guide</summary><div class="rte size-charts">${charts.map((c) => `<img src="${img(c)}" alt="Size chart" loading="lazy">`).join("")}<p>Measurements are in centimeters.</p></div></details>
               <details open><summary>Product details</summary><div class="rte">${localizeLinks(p.body)}</div></details>
-              <details><summary>Shipping &amp; returns</summary><div class="rte"><p>Orders ship internationally with tracking. Delivery estimates are shown above and confirmed at checkout. 14-day returns on unworn items — see our <a href="/policy.html?p=shipping-policy">shipping policy</a> and <a href="/policy.html?p=refund-policy">refund policy</a>.</p></div></details>
+              <details><summary>Shipping &amp; returns</summary><div class="rte"><p>Orders ship internationally with tracking. The delivery time and cost for your country are shown above and confirmed at checkout. 14-day returns on unworn items — see our <a href="/policy.html?p=shipping-policy">shipping policy</a> and <a href="/policy.html?p=refund-policy">refund policy</a>.</p></div></details>
             </div>
           </div>
         </div>
@@ -670,7 +683,7 @@
       if (t && box) box.scrollTo({ left: t.offsetLeft - box.offsetLeft - box.clientWidth / 2 + t.clientWidth / 2, behavior: "smooth" });
     };
     const showImage = (name) => { const i = p.images.indexOf(name); if (i >= 0) show(i); };
-    if (API) liveDeliveryTimes().then((t) => { $("[data-delivery]").innerHTML = deliveryHTML(t); }).catch(() => {});
+    if (API) liveDeliveryTimes().then((t) => { $("[data-delivery]").innerHTML = deliveryHTML(p, t); applyFx($("[data-delivery]")); }).catch(() => {});
     $$("[data-thumb]").forEach((t) => t.addEventListener("click", () => show(+t.dataset.thumb)));
     $$("[data-step]").forEach((b) => b.addEventListener("click", () => show(idx + +b.dataset.step)));
     if (p.type !== "Sets") showImage(variantImage(p, sel));
