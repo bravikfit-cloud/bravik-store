@@ -87,14 +87,17 @@ def search_title(p):
     design = p["design"]
     if p["type"] == "Shirts":
         return f"{design} Gothic Compression Shirt"
+    if p["type"] == "Hoodies":
+        return f"{design} Oversized Zip Up Hoodie"
     if p["type"] == "Pants":
         return f"{design} Oversized Gym Pants"
     return f"{design} Gym Shorts"
 
 
 COLLECTION_TITLES = {
-    "all": "Gothic Gym Wear: Shirts, Pants, Shorts & Sets",
+    "all": "Gothic Gym Wear: Shirts, Hoodies, Pants & Shorts",
     "shirts": "Gothic Compression Shirts",
+    "hoodies": "Oversized Zip Up Hoodies, Gothic & Y2K",
     "pants": "Oversized Gothic Gym Pants",
     "shorts": "Gothic Gym Shorts",
     "sets": "Matching Gothic Gym Sets",
@@ -105,10 +108,11 @@ COLLECTION_TITLES = {
 }
 ALL = {
     "handle": "all", "title": "All pieces",
-    "description": "<p>Every Bravik design in one place — gothic compression shirts, oversized pants, gym shorts "
-                   "and matching sets. Find your design, explore the colors, and make it your own.</p>",
+    "description": "<p>Every Bravik design in one place — gothic compression shirts, zip up hoodies, oversized pants, "
+                   "gym shorts and matching sets. Find your design, explore the colors, and make it your own.</p>",
 }   # the same words as COLLECTIONS.all in app.js
-CATEGORY = {"Shirts": ("shirts", "Compression Shirts"), "Pants": ("pants", "Oversized Pants"),
+CATEGORY = {"Shirts": ("shirts", "Compression Shirts"), "Hoodies": ("hoodies", "Zip Up Hoodies"),
+            "Pants": ("pants", "Oversized Pants"),
             "Shorts": ("shorts", "Shorts"), "Sets": ("sets", "Sets")}
 
 
@@ -228,7 +232,7 @@ def main():
     products = cat["products"]
     by_handle = {p["handle"]: p for p in products}
     collections = {c["handle"]: c for c in cat["collections"] if c["handle"] != "frontpage"}
-    all_items = [by_handle[h] for name in ("shirts", "pants", "shorts", "sets") for h in collections[name]["products"]]
+    all_items = [by_handle[h] for name in ("shirts", "hoodies", "pants", "shorts", "sets") for h in collections[name]["products"]]
 
     for p in products:
         product_page(p, products)

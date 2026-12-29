@@ -1,6 +1,6 @@
 """Writes the Google Shopping feeds in feeds/, plus their photos in assets/img/google/.
 
-One entry per color, sleeve and size of every shirt, pants and shorts design (sets are left out:
+One entry per color, sleeve and size of every shirt, hoodie, pants and shorts design (sets are left out:
 they have two colors and thousands of combinations). Prices are in USD, as at checkout; Google converts
 them for other countries (https://support.google.com/merchants/answer/7055540).
 
@@ -31,13 +31,13 @@ from build_seo import ROOT, SITE, catalog, product_path, search_title, summary
 GENDER = "unisex"
 # Where the products are shown: the same countries as in Merchant Center (Business info, Countries).
 COUNTRIES = ("US AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LI LT LU MT NL NO PL PT RO SK ES SE CH UA GB").split()
-# Delivery is the country's rate, read from the live store, plus the extra for pants
+# Delivery is the country's rate, read from the live store, plus the extra for pants and hoodies
 # (extra_per_item in the backend: keep the same).
 STORE_API = "https://bravik-backend.onrender.com/api/store/shipping?country="
-EXTRA = {"Pants": 2.00}
-# Google's product categories: Shirts & Tops, Pants, Shorts
-CATEGORY = {"Shirts": 212, "Pants": 204, "Shorts": 207}
-KIND = {"Shirts": "Compression Shirts", "Pants": "Oversized Pants", "Shorts": "Gym Shorts"}
+EXTRA = {"Pants": 2.00, "Hoodies": 2.00}
+# Google's product categories: Shirts & Tops (hoodies too), Pants, Shorts
+CATEGORY = {"Shirts": 212, "Hoodies": 212, "Pants": 204, "Shorts": 207}
+KIND = {"Shirts": "Compression Shirts", "Hoodies": "Zip Up Hoodies", "Pants": "Oversized Pants", "Shorts": "Gym Shorts"}
 PHOTOS = os.path.join(ROOT, "assets", "img", "google")
 
 
@@ -81,7 +81,7 @@ def slug(text):
 
 def entries(p, rates, vat):
     options = dict(p["options"])
-    number = re.match(r"bravik-(shirt|pants|shorts)-\d+", p["handle"])[0].replace("bravik-", "")
+    number = re.match(r"bravik-(shirt|hoodie|pants|shorts)-\d+", p["handle"])[0].replace("bravik-", "")
     delivery = [{"country": c, "service": "Standard delivery", "price": f"{with_vat(r + EXTRA.get(p['type'], 0), vat)} USD"}
                 for c, r in rates.items()]
     for sleeve in options.get("Sleeve", [None]):
@@ -99,7 +99,7 @@ def entries(p, rates, vat):
                     "id": f"{group}-{slug(color)}-{size.lower()}" + (f"-vat{slug(str(vat))}" if vat else ""),
                     "item_group_id": group,
                     "title": f"Bravik {name} - {shade}, {size}",
-                    "description": summary(p["body"].split("<p>Explore more")[0], 5000),
+                    "description": summary(re.split("<h3>|<p>Explore more", p["body"])[0], 5000),
                     "link": f"{SITE}{product_path(p['handle'])}?{urlencode({**choice, **page})}",
                     "canonical_link": SITE + product_path(p["handle"]),
                     "image_link": f"{SITE}/assets/img/google/{base(photo)}.jpg",

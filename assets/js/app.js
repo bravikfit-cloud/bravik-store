@@ -9,17 +9,15 @@
   const PRODUCTS = CAT.products;
   const BY_HANDLE = Object.fromEntries(PRODUCTS.map((p) => [p.handle, p]));
   const COLLECTIONS = Object.fromEntries(CAT.collections.map((c) => [c.handle, c]));
-  const TYPE_LABEL = { Shirts: "Compression Shirts", Pants: "Oversized Pants", Shorts: "Shorts", Sets: "Sets" };
-  const TYPE_ORDER = ["Shirts", "Pants", "Shorts", "Sets"];
+  const TYPE_LABEL = { Shirts: "Compression Shirts", Hoodies: "Zip Up Hoodies", Pants: "Oversized Pants", Shorts: "Shorts", Sets: "Sets" };
+  const TYPE_ORDER = ["Shirts", "Hoodies", "Pants", "Shorts", "Sets"];
 
-  // "All" collection: shirts, pants, shorts, then sets.
+  // "All" collection: shirts, hoodies, pants, shorts, then sets.
   COLLECTIONS.all = {
     handle: "all",
     title: "All pieces",
-    description: "<p>Every Bravik design in one place — gothic compression shirts, oversized pants, gym shorts and matching sets. Find your design, explore the colors, and make it your own.</p>",
-    products: TYPE_ORDER.flatMap((t) =>
-      t === "Sets" ? COLLECTIONS.sets.products : COLLECTIONS[t === "Shirts" ? "shirts" : t === "Pants" ? "pants" : "shorts"].products
-    ),
+    description: "<p>Every Bravik design in one place — gothic compression shirts, zip up hoodies, oversized pants, gym shorts and matching sets. Find your design, explore the colors, and make it your own.</p>",
+    products: TYPE_ORDER.flatMap((t) => COLLECTIONS[t.toLowerCase()].products),
   };
 
   /* ------------------------------------------------ helpers */
@@ -164,7 +162,7 @@
     });
   }
   /* Price of delivering one of this product, worked out like checkout: the country's rate (once per order), plus the
-     extra for pants and sets, plus VAT where the prices on the page include it. */
+     extra for hoodies, pants and sets, plus VAT where the prices on the page include it. */
   function deliveryCostHTML(ship, code, where, p) {
     const known = ship.rates ? ship : window.BRAVIK_SHIPPING;  // times saved on the device before prices were added
     const rates = (known || {}).rates;
@@ -196,7 +194,7 @@
   }
 
   /* ------------------------------------------------ colours */
-  const COLOR_HEX = { White: "#efeeea", Black: "#121214", Grey: "#8e8e8e", "Forest Green": "#28533f", Navy: "#273148", "Slate Blue": "#718793", Burgundy: "#822b40", Red: "#c0283d", Silver: "#c9c9cf", Teal: "#1aa59a", Blue: "#2f5fd0", Orange: "#e2701d", Purple: "#7b3fb8", Pink: "#e889b5", Cream: "#e9dfc6", "Dark Navy": "#1b2238", Velvet: "#7a1730" };
+  const COLOR_HEX = { White: "#efeeea", Black: "#121214", Grey: "#8e8e8e", "Light Grey": "#c9c5c8", "Charcoal Grey": "#4d4b45", Gold: "#f0a01c", "Forest Green": "#28533f", Navy: "#273148", "Slate Blue": "#718793", Burgundy: "#822b40", Red: "#c0283d", Silver: "#c9c9cf", Teal: "#1aa59a", Blue: "#2f5fd0", Orange: "#e2701d", Purple: "#7b3fb8", Pink: "#e889b5", Cream: "#e9dfc6", "Dark Navy": "#1b2238", Velvet: "#7a1730" };
   function swatchStyle(color) {
     const [base, print] = color.split(" / ");
     const b = COLOR_HEX[base] || "#777";
@@ -378,7 +376,7 @@
         <div class="footer-main">
           <a href="/"><img src="/assets/img/brand/bravik-logo.png" alt="Bravik" width="115" height="44" loading="lazy"></a>
           <nav class="footer-links" aria-label="Footer">
-            <a href="/collections/shirts/">Compression Shirts</a><a href="/collections/pants/">Oversized Pants</a><a href="/collections/shorts/">Shorts</a><a href="/collections/sets/">Sets</a><a href="/contact.html">Contact</a>
+            <a href="/collections/shirts/">Compression Shirts</a><a href="/collections/hoodies/">Zip Up Hoodies</a><a href="/collections/pants/">Oversized Pants</a><a href="/collections/shorts/">Shorts</a><a href="/collections/sets/">Sets</a><a href="/contact.html">Contact</a>
           </nav>
           <a class="icon-btn" href="${CFG.instagram}" target="_blank" rel="noopener" aria-label="Instagram">${ICON.insta}</a>
         </div>
@@ -509,6 +507,7 @@
   /* ================================================ PAGES */
   function pageHome() {
     const featured = [
+      "bravik-hoodie-14-fallen-angel", "bravik-hoodie-08-chrome-tribal", "bravik-hoodie-07-demon-skull", "bravik-hoodie-06-vampire-heart",
       "bravik-shirt-01-thorn-crest", "bravik-shirt-02-inferno-sigil", "bravik-shirt-03-twin-fang", "bravik-shirt-04-emerald-wings",
       "bravik-pants-01-diagonal-thorn", "bravik-pants-02-twin-tribal", "bravik-pants-03-split-thorn", "bravik-pants-04-crimson-thorn",
       "bravik-shorts-01-tribal-wings", "bravik-shorts-02-ruthless", "bravik-shorts-04-tribal-spine", "bravik-shorts-07-folk-lord",
@@ -523,20 +522,21 @@
         </div>
         <div class="br-campaign__dock">
           <div><p class="br-lux-kicker"><span class="br-campaign__pulse" aria-hidden="true"></span>Bravik / Gothic athletic wear</p><h1 id="hero-title">Wear your mindset.</h1></div>
-          <p class="br-campaign__intro">For the work. For the ritual. Gothic compression shirts, oversized pants and shorts for a uniform that is unmistakably yours.</p>
+          <p class="br-campaign__intro">For the work. For the ritual. Gothic compression shirts, zip up hoodies, oversized pants and shorts for a uniform that is unmistakably yours.</p>
         </div>
       </section>
       <div class="br-lux-marquee" aria-label="Gothic spirit. Athletic intent."><div class="br-lux-marquee__track" aria-hidden="true">${"<span>Gothic spirit. Athletic intent. <b>✦</b></span>".repeat(8)}</div></div>
       <nav class="br-campaign-paths" aria-label="Shop by category">
         <a href="${url.collection("shirts")}"><span class="br-campaign-paths__number">01</span><span><strong>Compression Shirts</strong><small>Short &amp; long sleeve. Your choice.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
-        <a href="${url.collection("pants")}"><span class="br-campaign-paths__number">02</span><span><strong>Oversized Pants</strong><small>Gothic graphics. Your uniform.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
-        <a href="${url.collection("shorts")}"><span class="br-campaign-paths__number">03</span><span><strong>Shorts</strong><small>Gothic graphics. Built to move.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
-        <a href="${url.collection("sets")}"><span class="br-campaign-paths__number">04</span><span><strong>Sets</strong><small>Short &amp; long sleeve. Shirt + bottoms.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
+        <a href="${url.collection("hoodies")}"><span class="br-campaign-paths__number">02</span><span><strong>Zip Up Hoodies</strong><small>Oversized. 380 GSM cotton.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
+        <a href="${url.collection("pants")}"><span class="br-campaign-paths__number">03</span><span><strong>Oversized Pants</strong><small>Gothic graphics. Your uniform.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
+        <a href="${url.collection("shorts")}"><span class="br-campaign-paths__number">04</span><span><strong>Shorts</strong><small>Gothic graphics. Built to move.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
+        <a href="${url.collection("sets")}"><span class="br-campaign-paths__number">05</span><span><strong>Sets</strong><small>Short &amp; long sleeve. Shirt + bottoms.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
       </nav>
       <section class="br-lux-wrap" aria-labelledby="catalog-title">
         <div class="br-lux-heading" data-br-reveal>
           <div><p class="br-lux-kicker">01 / Selected pieces</p><h2 id="catalog-title">Choose your expression.</h2></div>
-          <div class="br-lux-heading__aside"><p>From statement compression shirts to graphic oversized pants and shorts. Find your design, explore the colors, and make it your own.</p><a class="br-lux-link" href="${url.collection("all")}">Shop all pieces <span aria-hidden="true">↗</span></a></div>
+          <div class="br-lux-heading__aside"><p>From statement compression shirts and zip up hoodies to graphic oversized pants and shorts. Find your design, explore the colors, and make it your own.</p><a class="br-lux-link" href="${url.collection("all")}">Shop all pieces <span aria-hidden="true">↗</span></a></div>
         </div>
         <div class="br-lux-products">${featured.map(cardHTML).join("")}</div>
         <div class="br-lux-catalog__end"><span>Every graphic. Every color. Find your expression.</span><a class="br-lux-button br-lux-button--outline" href="${url.collection("all")}">Explore the complete collection <span aria-hidden="true">↗</span></a></div>
@@ -547,7 +547,7 @@
           <a class="br-lux-link" href="${url.collection("shirts")}">Explore compression shirts<span aria-hidden="true">↗</span></a>
         </div>
         <a class="br-campaign-story__media" href="${url.collection("shirts")}" aria-label="Explore compression shirts"><img src="/assets/img/brand/bravik-red-sanctuary.webp" alt="Bravik black graphic shirt in a crimson gothic training sanctuary. Built for performance." loading="lazy"></a>
-        <div class="br-campaign-story__caption"><span>Gothic spirit. Athletic intent.</span><span>Compression shirts S–2XL · Oversized pants S–3XL · Shorts S–XL</span></div>
+        <div class="br-campaign-story__caption"><span>Gothic spirit. Athletic intent.</span><span>Compression shirts S–2XL · Hoodies S–3XL · Oversized pants S–3XL · Shorts S–XL</span></div>
       </section>
       <section class="br-lux-creed br-lux-wrap" aria-labelledby="creed-title">
         <figure class="br-campaign-detail">
@@ -581,7 +581,7 @@
     let list = q ? searchProducts(q) : col.products.map((h) => BY_HANDLE[h]);
     const title = q ? `Search: “${esc(q)}”` : esc(col.heading || col.title);
     if (!HANDLE) document.title = (q ? "Search" : col.title) + " | Bravik";
-    const chips = ["all", "shirts", "pants", "shorts", "sets", "thorn-series", "tribal-series", "gothic-lettering", "no-gi-mma-kit"];
+    const chips = ["all", "shirts", "hoodies", "pants", "shorts", "sets", "thorn-series", "tribal-series", "gothic-lettering", "no-gi-mma-kit"];
     $("#main").innerHTML = `
       <div class="breadcrumbs"><span><a href="/">Home</a> &nbsp;/&nbsp; ${q ? "Search" : esc(col.title)}</span><span class="breadcrumbs__tag">Forged in discipline</span></div>
       <div class="page br-lux">
@@ -623,7 +623,7 @@
     // ?color=…&sleeve=…&size=… opens the page on that choice (links from the Google Shopping feed)
     p.options.forEach(([name, values]) => { const v = params.get(name.toLowerCase()); if (values.includes(v)) sel[name] = v; });
     const charts = p.images.filter((i) => i.includes("size-chart"));
-    const crumbType = { Shirts: ["shirts", "Shirts"], Pants: ["pants", "Pants"], Shorts: ["shorts", "Shorts"], Sets: ["sets", "Sets"] }[p.type];
+    const crumbType = { Shirts: ["shirts", "Shirts"], Hoodies: ["hoodies", "Hoodies"], Pants: ["pants", "Pants"], Shorts: ["shorts", "Shorts"], Sets: ["sets", "Sets"] }[p.type];
     const optHTML = p.options.map(([name, values], oi) => {
       const isColor = /Color$/.test(name);
       const cls = isColor ? "option__list--stack" : values.length === 2 ? "option__list--two" : "option__list--grid";
@@ -859,7 +859,7 @@
           quote = q;
           const inc = included((q.tax || {}).percent);
           box.innerHTML = quote.methods.map((m, i) => `<label class="ship-method"><input type="radio" name="shipping_method" value="${esc(m.code)}"${i ? "" : " checked"}>
-              <span><b>${esc(m.name)}</b><small>${esc(m.days)}</small>${m.extra_cents ? `<small>Includes ${money(withTax(m.extra_cents / 100, inc))} for sets and oversized pants</small>` : ""}</span><span>${m.price_cents ? cents(deliveryCents(m, inc)) : "Free"}</span></label>`).join("");
+              <span><b>${esc(m.name)}</b><small>${esc(m.days)}</small>${m.extra_cents ? `<small>Includes ${money(withTax(m.extra_cents / 100, inc))} for hoodies, sets and oversized pants</small>` : ""}</span><span>${m.price_cents ? cents(deliveryCents(m, inc)) : "Free"}</span></label>`).join("");
           applyFx(box);
           updateTotals();
           showErr("");

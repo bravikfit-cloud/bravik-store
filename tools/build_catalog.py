@@ -325,6 +325,178 @@ SHIRTS_MORE = """
 """.strip()
 
 
+# ---------------------------------------------------------------- hoodies
+HOODIE_PRICE = "49.70"
+HOODIE_CHART = "bravik-hoodies-size-chart.png"
+HOODIE_COLORS = ["Black", "Navy", "White", "Light Grey", "Charcoal Grey"]
+# size: length, chest laid flat (cm), height (cm), weight (kg)
+HOODIE_SIZES = {"S": (67, 57, "150–160", "45–50"), "M": (69, 59, "160–167", "50–60"), "L": (71, 61, "167–175", "60–75"),
+                "XL": (73, 63, "175–180", "75–85"), "2XL": (75, 65, "180–185", "85–95"), "3XL": (77, 67, "185–190", "95–105")}
+
+
+def hoodie_files(pattern, names=("Black", "Navy", "White", "LightGrey", "Charcoal"), skip=()):
+    """color -> mockup in ../Hoodie. Colors in `skip` have no mockup, so they are not sold."""
+    return {c: pattern.format(n) for c, n in zip(HOODIE_COLORS, names) if c not in skip}
+
+
+def tribal_files(name):
+    return hoodie_files(f"Bravik_Tribal_{name}_Set/Bravik_Tribal_{name}/Hoodie mockups/Bravik_Tribal_{name}_{{}}.png")
+
+
+# In the order shown on the page. `files`: one print; `prints`: a choice of print colors.
+HOODIES = [
+    dict(num="14", slug="fallen-angel", name="Fallen Angel", files=hoodie_files("Fallen Angel/Bravik_Fallen_Angel_Mockup_{}.png"),
+         intro="Fallen Angel is an oversized zip up hoodie with feathered angel wings on the chest and a winged sword down the back.",
+         more="A sword with its own pair of wings runs down each sleeve. The print is pale silver on black, navy and charcoal grey, and dark slate on white and light grey.",
+         bullet="Angel wing and sword artwork on the chest, back and both sleeves"),
+    dict(num="08", slug="chrome-tribal", name="Chrome Tribal", files=hoodie_files("8/Bravik_Chrome_Tribal_Mockup_{}.png", skip=("Light Grey",)),
+         intro="Chrome Tribal is an oversized Y2K zip up hoodie with liquid-metal tribal artwork across the chest and shoulders.",
+         more="Black and chrome-look highlights give the print depth, and matching tribal shards run down both sleeves.",
+         bullet="Chrome-look tribal artwork on the chest, back and both sleeves"),
+    dict(num="04", slug="winged-cross", name="Winged Cross", files=hoodie_files("4/{}.png", "12543"),
+         intro="Winged Cross is an oversized gothic zip up hoodie with a large thorned cross and bat-like wings across the back.",
+         more="The front stays quiet, with one small winged emblem on the chest, while thorned crosses climb both sleeves in metallic grey.",
+         bullet="Large cross and wings on the back, small chest emblem, thorned crosses on both sleeves"),
+    dict(num="07", slug="demon-skull", name="Demon Skull",
+         prints={"Pink": hoodie_files("7/Bravik_Gothic_Fuchsia_Mockup_{}.png"), "Gold": hoodie_files("7/Bravik_Gothic_Gold_Mockup_{}.png")},
+         intro="Demon Skull is an oversized graphic zip up hoodie with a horned skull on the back and twin snakes on the chest.",
+         more="Horned skulls with long spines run down both sleeves. Choose the print in hot pink or burning gold.",
+         bullet="Horned skull back print, twin snakes on the chest, skulls and spines on both sleeves"),
+    dict(num="06", slug="vampire-heart", name="Vampire Heart", files=hoodie_files("6/Bravik_Vampire_Mockup_{}.png"),
+         intro="Vampire Heart is an oversized goth zip up hoodie with purple bat wings on the chest and a thorned heart on the back.",
+         more="Heart-topped thorn stems wind down both sleeves in the same deep purple.",
+         bullet="Purple bat wings, thorned heart and thorn-stem sleeves"),
+    dict(num="01", slug="crimson-wings", name="Crimson Wings", files=hoodie_files("1/{}.png", "12543"),
+         intro="Crimson Wings is an oversized tribal zip up hoodie with sharp red wings on the chest and a long winged spine on the back.",
+         more="The red fades darker as it travels through the print, and slim barbed lines trace both sleeves.",
+         bullet="Red tribal wings on the chest, winged spine on the back, barbed sleeve prints"),
+    dict(num="02", slug="raven-wings", name="Raven Wings",
+         prints={"Teal": hoodie_files("2/{}.png", "12543"), "Blue": hoodie_files("2/{}.png", ("6", "9", "88", "67", "56"))},
+         intro="Raven Wings is an oversized zip up hoodie with a spread-winged tribal raven on the back and flame-like wings on the chest.",
+         more="Matching tribal flames run down both sleeves. Choose the print in teal or blue. On black and navy, the blue print is the subtler of the two.",
+         bullet="Large tribal wing back print, chest wings and flame sleeves"),
+    dict(num="11", slug="phoenix-flame", name="Phoenix Flame", files=tribal_files("Phoenix"),
+         intro="Phoenix Flame is an oversized graphic zip up hoodie with a rising tribal phoenix that burns from orange to pink.",
+         more="Fanned feathers cover the chest and back, with a flame and feather motif on each sleeve.",
+         bullet="Orange-to-pink phoenix artwork on the chest, back and both sleeves"),
+    dict(num="09", slug="red-tribal", name="Red Tribal", files=hoodie_files("9/Bravik_Red_Tribal_Mockup_{}.png", skip=("Black",)),
+         intro="Red Tribal is an oversized Y2K zip up hoodie with bright red tribal linework across the chest and down the full back.",
+         more="The same sharp curves run down both sleeves, so the design holds together from every angle.",
+         bullet="Bright red tribal artwork on the chest, back and both sleeves"),
+    dict(num="03", slug="tribal-crest", name="Tribal Crest", files=hoodie_files("3/{}.png", "12543"),
+         intro="Tribal Crest is an oversized zip up hoodie with a wide, spiked tribal crest on the back and a small matching crest on the chest.",
+         more="Barbed tribal bands wrap both sleeves. The print is off-white on black, navy and charcoal grey, and black on white and light grey.",
+         bullet="Large back crest, small chest crest and barbed sleeve prints"),
+    dict(num="05", slug="blood-thorn", name="Blood Thorn", files=hoodie_files("5/Bravik_Mockup_{}.png"),
+         intro="Blood Thorn is an oversized gothic zip up hoodie with blood-red thorns fanned across the chest and a thorned crest on the back.",
+         more="Broken thorn stems run down both sleeves in the same deep red.",
+         bullet="Blood-red thorn artwork on the chest, back and both sleeves"),
+    dict(num="15", slug="hellbeast", name="Hellbeast", files=hoodie_files("Hell Beast/Hoodie mockups/Bravik_Hellbeast_{}.png"),
+         intro="Hellbeast is an oversized graphic zip up hoodie with a horned beast mask on the back, burning from orange to red.",
+         more="Curved flames fan out from the zip across the chest, and thorned fire climbs both sleeves.",
+         bullet="Horned beast back print, flame chest artwork and fire sleeves"),
+    dict(num="12", slug="trident", name="Trident", files=tribal_files("Trident"),
+         intro="Trident is an oversized zip up hoodie with a barbed tribal trident down the back, fading from bright to deep blue.",
+         more="Long blue prongs fan across the chest and a smaller trident runs down each sleeve.",
+         bullet="Blue trident artwork on the back and both sleeves, fanned prongs on the chest"),
+    dict(num="10", slug="beast-claw", name="Beast Claw", files=tribal_files("Claw_Rip"),
+         intro="Beast Claw is an oversized graphic zip up hoodie with green claw marks slashed across the chest, back and sleeves.",
+         more="The print glows bright green on black, navy and charcoal grey, and turns a deeper green on white and light grey.",
+         bullet="Green claw mark artwork on the chest, back and both sleeves"),
+    dict(num="13", slug="burning-spine", name="Burning Spine", files=tribal_files("Warpath"),
+         intro="Burning Spine is an oversized zip up hoodie with barbed, rib-like tribal lines tapering down the back from orange to red.",
+         more="The same burning ribs open out from the zip across the chest and run down both sleeves.",
+         bullet="Orange-to-red spine and rib artwork on the chest, back and both sleeves"),
+]
+
+
+def hoodie_prints(h):
+    return list(h["prints"].items()) if "prints" in h else [(None, h["files"])]
+
+
+def hoodie_photo(h, color, prt=None, side=None):
+    parts = ["bravik", "hoodie", h["num"], h["slug"], slug(color)] + ([slug(prt), "print"] if prt else []) + ([side, "close-up"] if side else [])
+    return "-".join(parts) + ".png"
+
+
+def inches(cm):
+    return f"{cm / 2.54:.1f}"
+
+
+HOODIE_TABLE = (
+    "<table>\n<thead><tr><th scope=\"col\">Size</th><th scope=\"col\">Length</th><th scope=\"col\">Chest (flat)</th>"
+    "<th scope=\"col\">Your height</th><th scope=\"col\">Your weight</th></tr></thead>\n<tbody>\n"
+    + "".join(f"<tr><th scope=\"row\">{s}</th><td>{l} cm / {inches(l)} in</td><td>{c} cm / {inches(c)} in</td><td>{h} cm</td><td>{w} kg</td></tr>\n"
+              for s, (l, c, h, w) in HOODIE_SIZES.items()) + "</tbody>\n</table>")
+
+
+def listed(words):
+    return ", ".join(words[:-1]) + " and " + words[-1]
+
+
+def build_hoodie(h):
+    colors, images, close, vi = [], [], [], {}
+    for prt, files in hoodie_prints(h):
+        for i, color in enumerate(files):
+            choice = f"{color} / {prt} Print" if prt else color
+            colors.append(choice)
+            vi[choice] = hoodie_photo(h, color, prt)
+            images.append(vi[choice])
+            if i == 0:
+                close += [hoodie_photo(h, color, prt, side) for side in ("front", "back")]
+    images = images[:1] + close + images[1:] + [HOODIE_CHART]
+    shades = [c.lower() for c in hoodie_prints(h)[0][1]]
+    choose = f", each with a choice of {' or '.join(p.lower() for p in h['prints'])} print" if "prints" in h else ""
+    body = (
+        f"<p>{h['intro']}</p><p>{h['more']}</p>"
+        "<ul>\n<li>Heavyweight 380 GSM cotton</li>\n<li>Oversized unisex cut with dropped shoulders</li>\n"
+        "<li>Full-length zip, hood and front pockets</li>\n<li>Ribbed cuffs and hem</li>\n"
+        f"<li>{h['bullet']}</li>\n<li>Colors: {listed(shades)}{choose}</li>\n<li>Sizes S, M, L, XL, 2XL and 3XL</li>\n</ul>"
+        "<h3>Fit and sizing</h3><p>The cut is already oversized, so take the size that matches your height and weight for the intended loose fit. "
+        "Go one size down for a neater fit. Chest is measured flat, from armpit to armpit.</p>"
+        f"{HOODIE_TABLE}"
+        "<h3>How to wear it</h3><p>Zip it over a compression shirt on the way to the gym, or leave it open over a tee. "
+        "To look after the print, wash it inside out in cold water and hang it to dry.</p>"
+        "<p>Explore more <a href=\"/collections/hoodies\">oversized zip up hoodies</a>, or build the full look with "
+        "<a href=\"/collections/pants\">oversized gym pants</a> and <a href=\"/collections/shirts\">gothic compression shirts</a>.</p>")
+    return dict(handle=f"bravik-hoodie-{h['num']}-{h['slug']}", title=f"Zip Hoodie | {h['name']}", type="Hoodies",
+                design=h["name"], slug=h["slug"], options=[["Color", colors], ["Size", list(HOODIE_SIZES)]],
+                price=HOODIE_PRICE, images=images, vi=vi, body=body)
+
+
+def hoodie_link(s):
+    h = next(h for h in HOODIES if h["slug"] == s)
+    return f'<a href="/products/bravik-hoodie-{h["num"]}-{s}">{h["name"]}</a>'
+
+
+# Longer copy shown under the products on /collections/hoodies/
+HOODIES_MORE = f"""
+<h2>Find your design</h2>
+<p>Every hoodie is printed on the chest, the back and both sleeves.</p>
+<ul>
+<li><b>Wings:</b> {hoodie_link("fallen-angel")} has feathered angel wings and a sword. {hoodie_link("crimson-wings")} is sharp and red, and {hoodie_link("raven-wings")} comes in teal or blue.</li>
+<li><b>Gothic:</b> {hoodie_link("winged-cross")} puts a thorned cross on the back. {hoodie_link("vampire-heart")} pairs bat wings with a heart, and {hoodie_link("blood-thorn")} is all red thorns.</li>
+<li><b>Y2K tribal:</b> {hoodie_link("chrome-tribal")} looks like liquid metal. {hoodie_link("red-tribal")} is bright red linework, and {hoodie_link("tribal-crest")} keeps the front small and the back wide.</li>
+<li><b>Skulls and beasts:</b> {hoodie_link("demon-skull")} comes in pink or gold. {hoodie_link("hellbeast")} burns orange, and {hoodie_link("beast-claw")} leaves green claw marks.</li>
+<li><b>Fire and water:</b> {hoodie_link("phoenix-flame")}, {hoodie_link("burning-spine")} and {hoodie_link("trident")}.</li>
+</ul>
+<h2>Heavyweight and oversized</h2>
+<p>The hoodies are made from heavyweight 380 GSM cotton with a full-length zip, a hood, front pockets and ribbed cuffs and hem. The cut is unisex and oversized, with dropped shoulders.</p>
+<h2>Hoodie size chart</h2>
+<p>Match your height and weight to a size. The length and chest are measurements of the hoodie itself, and the chest is measured flat, from armpit to armpit.</p>
+{HOODIE_TABLE}
+<h2>Questions</h2>
+<h3>Should I size down?</h3>
+<p>No, not for the look in the photos. The cut is already oversized, so take your size from the chart. Go one size down only if you want a neater fit.</p>
+<h3>Are the hoodies unisex?</h3>
+<p>Yes. Every design has the same unisex cut, in sizes S to 3XL.</p>
+<h3>Which colors can I get?</h3>
+<p>Black, navy, white, light grey and charcoal grey. Two designs come in four of the five: Chrome Tribal has no light grey and Red Tribal has no black.</p>
+<h3>What goes with an oversized zip up hoodie?</h3>
+<p>Wear it over a <a href="/collections/shirts">gothic compression shirt</a>, with <a href="/collections/pants">oversized gym pants</a> or <a href="/collections/shorts">gym shorts</a>.</p>
+""".strip()
+
+
 def main():
     shirts = {s[1]: build_shirt(s) for s in SHIRTS}
     pants = {p["slug"]: build_pants(p) for p in PANTS}
@@ -340,10 +512,14 @@ def main():
         [pants[k] for k in ["thorn-script", "crimson-thorn", "split-thorn", "twin-tribal", "diagonal-thorn"]]
     products = sets + singles  # same order as the Shopify store feed
     assert len(products) == 66, len(products)
+    products += [build_hoodie(h) for h in HOODIES]  # last: the numbers below count positions
     H = [p["handle"] for p in products]
 
     def idx(lst):
         return [H[i] for i in lst]
+
+    def hoodies(*slugs):
+        return [p["handle"] for s in slugs for p in products if p["type"] == "Hoodies" and p["slug"] == s]
 
     collections = [
         dict(handle="shirts", title="Compression Shirts", products=idx([56, 54, 55, 57, 59, 53, 52, 60, 50, 51, 58]),
@@ -356,10 +532,10 @@ def main():
         dict(handle="sets", title="Matching Gym Wear Sets", products=idx(list(range(43, -1, -1))),
              description="<p>Build a coordinated look with BRAVIK matching gym wear sets. Choose a short or long sleeve compression shirt paired with oversized pants or gym shorts, then select the color of each piece.</p><p>Each set uses the same selected size for the shirt and bottoms. Compare both product size charts before ordering. Shirt and pants sets run from S to 2XL; shirt and shorts sets run from S to XL.</p><p>Prefer separate pieces? Explore <a href=\"/collections/shirts\">compression shirts</a>, <a href=\"/collections/pants\">oversized gym pants</a> and <a href=\"/collections/shorts\">gym shorts</a>.</p>"),
         dict(handle="thorn-series", title="Thorn Series",
-             products=idx([51, 60, 21, 39, 50, 49, 1, 3, 9, 7, 13, 11, 17, 19, 23, 25, 31, 35, 33, 29, 41, 43, 61, 62, 63, 65]),
+             products=idx([51, 60, 21, 39, 50, 49, 1, 3, 9, 7, 13, 11, 17, 19, 23, 25, 31, 35, 33, 29, 41, 43, 61, 62, 63, 65]) + hoodies("blood-thorn", "winged-cross"),
              description="<p>Explore BRAVIK’s thorn graphics, from sharp chest crests to sweeping leg artwork. The Thorn Series brings related gothic designs together across compression shirts, oversized pants and coordinated sets.</p><p>Compare each piece’s images, color options and size guide. Discover more <a href=\"/collections/shirts\">compression shirts</a>, <a href=\"/collections/pants\">oversized pants</a> and <a href=\"/collections/sets\">matching gym wear sets</a>.</p>"),
         dict(handle="tribal-series", title="Tribal Series",
-             products=idx([60, 18, 2, 5, 20, 15, 24, 27, 37, 40, 42, 46, 48, 58, 64]),
+             products=idx([60, 18, 2, 5, 20, 15, 24, 27, 37, 40, 42, 46, 48, 58, 64]) + hoodies("chrome-tribal", "red-tribal", "tribal-crest", "crimson-wings", "raven-wings", "phoenix-flame", "trident", "burning-spine"),
              description="<p>Discover mirrored wings, pointed crests and spine artwork in BRAVIK’s Tribal Series. Explore related graphic designs across compression shirts, oversized pants and gym shorts.</p><p>Choose the artwork and colors that suit your style, and use each product’s measurement chart to select your size. Browse all <a href=\"/collections/shirts\">compression shirts</a>, <a href=\"/collections/pants\">oversized pants</a> and <a href=\"/collections/shorts\">gym shorts</a>.</p>"),
         dict(handle="gothic-lettering", title="Gothic Lettering",
              products=idx([54, 8, 9, 7, 6, 28, 31, 30, 29, 44, 47, 53]),
@@ -367,6 +543,9 @@ def main():
         dict(handle="no-gi-mma-kit", title="No-Gi & MMA Kit",
              products=idx([51, 60, 50, 54, 44, 45, 46, 47, 48, 52, 53, 55, 56, 57, 58, 59]),
              description="<p>Explore compression shirts and shorts in BRAVIK’s No-Gi &amp; MMA Kit collection. Gothic chest, back and leg artwork brings the brand’s dark aesthetic to a coordinated training wardrobe.</p><p>Compare sleeve styles, colors and product measurements before choosing your pieces. See the full ranges of <a href=\"/collections/shirts\">compression shirts</a>, <a href=\"/collections/shorts\">gym shorts</a> and <a href=\"/collections/sets\">matching sets</a>.</p>"),
+        dict(handle="hoodies", title="Zip Up Hoodies", products=[f"bravik-hoodie-{h['num']}-{h['slug']}" for h in HOODIES],
+             heading="Oversized Zip Up Hoodies", more=HOODIES_MORE,
+             description="<p>Oversized zip up hoodies in heavyweight 380 GSM cotton, with gothic and Y2K tribal graphics on the chest, back and sleeves. 15 designs, unisex, sizes S to 3XL.</p><p>Choose from black, navy, white, light grey and charcoal grey. Each product page has the full size chart.</p><p>Build the full look with <a href=\"/collections/pants\">oversized gym pants</a> or layer one over a <a href=\"/collections/shirts\">gothic compression shirt</a>.</p>"),
         dict(handle="frontpage", title="Featured Gym Wear", products=idx([65]),
              description="<p>Discover featured pieces from BRAVIK, where gothic graphics meet gym wear and everyday style.</p><p>Explore the full range of <a href=\"/collections/shirts\">compression shirts</a>, <a href=\"/collections/pants\">oversized pants</a>, <a href=\"/collections/shorts\">gym shorts</a> and <a href=\"/collections/sets\">matching sets</a>.</p>"),
     ]
