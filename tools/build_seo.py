@@ -116,7 +116,7 @@ ALL = {
     "description": "<p>Every Bravik design in one place — gothic compression shirts, zip up hoodies, oversized pants, "
                    "gym shorts and matching sets. Find your design, explore the colors, and make it your own.</p>",
 }   # the same words as COLLECTIONS.all in app.js
-CATEGORY = {"Shirts": ("shirts", "Compression Shirts"), "Hoodies": ("hoodies", "Zip Up Hoodies"),
+CATEGORY = {"Shirts": ("shirts", "Compression Shirts"), "Hoodies": ("hoodies", "Oversized Hoodies"),
             "Pants": ("pants", "Oversized Pants"),
             "Shorts": ("shorts", "Shorts")}
 SET_GROUPS = {"shorts-sets": "Shorts Sets", "shirt-sets": "Shirt Sets", "tracksuits": "Tracksuits"}   # as in app.js

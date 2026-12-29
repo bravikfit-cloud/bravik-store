@@ -9,7 +9,7 @@
   const PRODUCTS = CAT.products;
   const BY_HANDLE = Object.fromEntries(PRODUCTS.map((p) => [p.handle, p]));
   const COLLECTIONS = Object.fromEntries(CAT.collections.map((c) => [c.handle, c]));
-  const TYPE_LABEL = { Shirts: "Compression Shirts", Hoodies: "Zip Up Hoodies", Pants: "Oversized Pants", Shorts: "Shorts", Sets: "Sets" };
+  const TYPE_LABEL = { Shirts: "Compression Shirts", Hoodies: "Oversized Hoodies", Pants: "Oversized Pants", Shorts: "Shorts", Sets: "Sets" };
   const TYPE_ORDER = ["Shirts", "Hoodies", "Pants", "Shorts", "Sets"];
 
   // "All" collection: shirts, hoodies, pants, shorts, then sets.
@@ -393,7 +393,7 @@
         <div class="footer-main">
           <a href="/"><img src="/assets/img/brand/bravik-logo.png" alt="Bravik" width="115" height="44" loading="lazy"></a>
           <nav class="footer-links" aria-label="Footer">
-            <a href="/collections/shirts/">Compression Shirts</a><a href="/collections/hoodies/">Zip Up Hoodies</a><a href="/collections/pants/">Oversized Pants</a><a href="/collections/shorts/">Shorts</a><a href="/collections/sets/">Sets</a><a href="/contact.html">Contact</a>
+            <a href="/collections/shirts/">Compression Shirts</a><a href="/collections/hoodies/">Oversized Hoodies</a><a href="/collections/pants/">Oversized Pants</a><a href="/collections/shorts/">Shorts</a><a href="/collections/sets/">Sets</a><a href="/contact.html">Contact</a>
           </nav>
           <a class="icon-btn" href="${CFG.instagram}" target="_blank" rel="noopener" aria-label="Instagram">${ICON.insta}</a>
         </div>
@@ -546,7 +546,7 @@
       <div class="br-lux-marquee" role="img" aria-label="${QUOTES.join(" ")}"><div class="br-lux-marquee__track" aria-hidden="true">${QUOTES.map((q) => `<span>${q} <b>✦</b></span>`).join("").repeat(2)}</div></div>
       <nav class="br-campaign-paths" aria-label="Shop by category">
         <a href="${url.collection("shirts")}"><span class="br-campaign-paths__number">01</span><span><strong>Compression Shirts</strong><small>Short &amp; long sleeve. Your choice.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
-        <a href="${url.collection("hoodies")}"><span class="br-campaign-paths__number">02</span><span><strong>Zip Up Hoodies</strong><small>Oversized. 380 GSM cotton.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
+        <a href="${url.collection("hoodies")}"><span class="br-campaign-paths__number">02</span><span><strong>Oversized Hoodies</strong><small>Zip up. 380 GSM cotton.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
         <a href="${url.collection("pants")}"><span class="br-campaign-paths__number">03</span><span><strong>Oversized Pants</strong><small>Gothic graphics. Your uniform.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
         <a href="${url.collection("shorts")}"><span class="br-campaign-paths__number">04</span><span><strong>Shorts</strong><small>Gothic graphics. Built to move.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
         <a href="${url.collection("sets")}"><span class="br-campaign-paths__number">05</span><span><strong>Sets</strong><small>Shorts sets, shirt sets &amp; tracksuits.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
