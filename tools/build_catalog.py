@@ -414,8 +414,8 @@ def hoodie_prints(h):
     return list(h["prints"].items()) if "prints" in h else [(None, h["files"])]
 
 
-def hoodie_photo(h, color, prt=None, side=None):
-    parts = ["bravik", "hoodie", h["num"], h["slug"], slug(color)] + ([slug(prt), "print"] if prt else []) + ([side, "close-up"] if side else [])
+def hoodie_photo(h, color, prt=None):
+    parts = ["bravik", "hoodie", h["num"], h["slug"], slug(color)] + ([slug(prt), "print"] if prt else [])
     return "-".join(parts) + ".png"
 
 
@@ -435,16 +435,14 @@ def listed(words):
 
 
 def build_hoodie(h):
-    colors, images, close, vi = [], [], [], {}
+    colors, images, vi = [], [], {}
     for prt, files in hoodie_prints(h):
-        for i, color in enumerate(files):
+        for color in files:
             choice = f"{color} / {prt} Print" if prt else color
             colors.append(choice)
             vi[choice] = hoodie_photo(h, color, prt)
             images.append(vi[choice])
-            if i == 0:
-                close += [hoodie_photo(h, color, prt, side) for side in ("front", "back")]
-    images = images[:1] + close + images[1:] + [HOODIE_CHART]
+    images.append(HOODIE_CHART)
     shades = [c.lower() for c in hoodie_prints(h)[0][1]]
     choose = f", each with a choice of {' or '.join(p.lower() for p in h['prints'])} print" if "prints" in h else ""
     body = (

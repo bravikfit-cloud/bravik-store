@@ -1,7 +1,6 @@
 """Turns the hoodie mockups in ../Hoodie into website photos (WebP) in assets/img/products/.
 
-Every color gets its mockup (1200 px); the first color of each print also gets a close-up of the
-chest and of the back artwork. Photos that exist are skipped: delete one to make it again. Needs ffmpeg.
+Every color gets its mockup (1200 px). No close-ups: the owner does not want zoomed-in photos. Photos that exist are skipped: delete one to make it again. Needs ffmpeg.
 
 Run after adding a hoodie to HOODIES in build_catalog.py:   python tools/import_hoodies.py
 """
@@ -13,7 +12,6 @@ from build_catalog import HOODIES, HOODIE_CHART, ROOT, hoodie_photo, hoodie_prin
 
 STORE = os.path.dirname(ROOT)
 OUT = os.path.join(ROOT, "assets", "img", "products")
-CLOSE_UPS = {"front": "crop=1080:1080:485:1440", "back": "crop=1080:1080:1490:500"}   # on the 3000 px mockups
 
 
 def convert(job):
@@ -30,11 +28,9 @@ def main():
     jobs = [(os.path.join(STORE, "Bravik Size Chart", "Bravik Hoodie Size Chart updated.png"), HOODIE_CHART, "null")]
     for h in HOODIES:
         for prt, files in hoodie_prints(h):
-            for i, (color, file) in enumerate(files.items()):
+            for color, file in files.items():
                 src = os.path.join(STORE, "Hoodie", file)
                 jobs.append((src, hoodie_photo(h, color, prt), "scale=1200:1200:flags=lanczos"))
-                if i == 0:
-                    jobs += [(src, hoodie_photo(h, color, prt, side), crop) for side, crop in CLOSE_UPS.items()]
     with ThreadPoolExecutor(4) as pool:
         print(sum(pool.map(convert, jobs)), "new photos of", len(jobs))
 
