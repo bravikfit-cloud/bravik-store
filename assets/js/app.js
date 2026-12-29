@@ -228,21 +228,24 @@
     return colors.map((c) => ({ color: c, image: p.vi[c], def: p.vi[c] === p.images[0] }));
   }
 
-  function cardHTML(p, i) {
+  // `color` shows the card in that color instead of the first one, and opens the product in it
+  function cardHTML(p, i, color) {
     const sw = cardSwatches(p);
-    const def = sw.find((s) => s.def) || sw[0];
+    const picked = sw.find((s) => s.color === color);
+    const def = picked || sw.find((s) => s.def) || sw[0];
+    const link = url.product(p.handle) + (picked ? "?color=" + encodeURIComponent(color) : "");
     const label = p.type === "Sets" ? "Shirt + " + p.kind : def ? def.color : "";
     const number = String(i + 1).padStart(2, "0");
     return `<article class="br-lux-card" data-br-reveal data-card>
-      <a href="${url.product(p.handle)}" aria-label="Explore ${esc(p.title)}">
+      <a href="${link}" aria-label="Explore ${esc(p.title)}">
         <div class="br-lux-card__media">
           <span class="br-lux-card__number" aria-hidden="true">${number}</span>
-          <img class="br-lux-card__image" src="${img(p.images[0])}" alt="${esc(p.title)}${def ? " — " + esc(def.color) : ""}" loading="lazy" width="600" height="600">
+          <img class="br-lux-card__image" src="${img(picked ? picked.image : p.images[0])}" alt="${esc(p.title)}${def ? " — " + esc(def.color) : ""}" loading="lazy" width="600" height="600">
           <span class="br-lux-card__view">Explore this piece<span aria-hidden="true">↗</span></span>
         </div>
       </a>
       <div class="br-lux-card__info">
-        <div><p class="br-lux-card__category">${TYPE_LABEL[p.type]}</p><h3><a href="${url.product(p.handle)}">${esc(p.title)}</a></h3></div>
+        <div><p class="br-lux-card__category">${TYPE_LABEL[p.type]}</p><h3><a href="${link}">${esc(p.title)}</a></h3></div>
         <p class="br-lux-card__price">${priceHTML(p.price)}</p>
       </div>
       <div class="br-lux-card__colors">
@@ -507,12 +510,13 @@
   /* ================================================ PAGES */
   function pageHome() {
     const featured = [
-      "bravik-hoodie-14-fallen-angel", "bravik-hoodie-08-chrome-tribal", "bravik-hoodie-07-demon-skull", "bravik-hoodie-06-vampire-heart",
+      "bravik-hoodie-01-crimson-wings", "bravik-hoodie-02-raven-wings", "bravik-hoodie-14-fallen-angel", "bravik-hoodie-03-tribal-crest",
       "bravik-shirt-01-thorn-crest", "bravik-shirt-02-inferno-sigil", "bravik-shirt-03-twin-fang", "bravik-shirt-04-emerald-wings",
       "bravik-pants-01-diagonal-thorn", "bravik-pants-02-twin-tribal", "bravik-pants-03-split-thorn", "bravik-pants-04-crimson-thorn",
       "bravik-shorts-01-tribal-wings", "bravik-shorts-02-ruthless", "bravik-shorts-04-tribal-spine", "bravik-shorts-07-folk-lord",
       "set-thorn-crest-shirt-diagonal-thorn-pants", "set-inferno-sigil-shirt-split-thorn-pants", "set-twin-fang-shirt-twin-tribal-pants", "set-emerald-wings-shirt-gothic-thorn-pants",
     ].map((h) => BY_HANDLE[h]);
+    const featuredColor = { "bravik-hoodie-02-raven-wings": "White / Blue Print", "bravik-hoodie-03-tribal-crest": "Light Grey" };
     $("#main").innerHTML = `<div class="br-lux">
       <section class="br-campaign" aria-labelledby="hero-title">
         <div class="br-campaign__visual">
@@ -538,7 +542,7 @@
           <div><p class="br-lux-kicker">01 / Selected pieces</p><h2 id="catalog-title">Choose your expression.</h2></div>
           <div class="br-lux-heading__aside"><p>From statement compression shirts and zip up hoodies to graphic oversized pants and shorts. Find your design, explore the colors, and make it your own.</p><a class="br-lux-link" href="${url.collection("all")}">Shop all pieces <span aria-hidden="true">↗</span></a></div>
         </div>
-        <div class="br-lux-products">${featured.map(cardHTML).join("")}</div>
+        <div class="br-lux-products">${featured.map((p, i) => cardHTML(p, i, featuredColor[p.handle])).join("")}</div>
         <div class="br-lux-catalog__end"><span>Every graphic. Every color. Find your expression.</span><a class="br-lux-button br-lux-button--outline" href="${url.collection("all")}">Explore the complete collection <span aria-hidden="true">↗</span></a></div>
       </section>
       <section class="br-campaign-story" aria-labelledby="story-title">
@@ -608,7 +612,7 @@
       if (s === "az") l.sort((a, b) => a.title.localeCompare(b.title));
       if (s === "za") l.sort((a, b) => b.title.localeCompare(a.title));
       $("[data-count]").textContent = `${l.length} product${l.length === 1 ? "" : "s"}`;
-      grid.innerHTML = l.length ? l.map(cardHTML).join("") : `<div class="empty-state" style="grid-column:1/-1">No products found. <a href="${url.collection("all")}">View all pieces</a></div>`;
+      grid.innerHTML = l.length ? l.map((p, i) => cardHTML(p, i)).join("") : `<div class="empty-state" style="grid-column:1/-1">No products found. <a href="${url.collection("all")}">View all pieces</a></div>`;
       applyFx(grid);
     };
     $("[data-sort]").addEventListener("change", draw);
@@ -668,7 +672,7 @@
             </div>
           </div>
         </div>
-        <section class="related br-lux"><h2>You may also like</h2><div class="br-lux-products">${rel.map(cardHTML).join("")}</div></section>
+        <section class="related br-lux"><h2>You may also like</h2><div class="br-lux-products">${rel.map((p, i) => cardHTML(p, i)).join("")}</div></section>
       </div>
       ${reviewsHTML()}`;
     loadReviews(p.handle);
