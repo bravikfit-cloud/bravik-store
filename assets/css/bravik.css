@@ -3,12 +3,12 @@
    Theme ported from the bravik.fit Shopify theme (Horizon + Bravik custom
    sections). Colours, type and spacing follow the live store.
    ===================================================================== */
-@font-face{font-family:"Bravik Modern Gothic";src:url("../fonts/bravik-modern-gothic.woff2") format("woff2");font-style:normal;font-weight:400 600;font-display:swap}
+@font-face{font-family:"Grenze";src:url("../fonts/grenze-600.woff2") format("woff2");font-style:normal;font-weight:400 700;font-display:swap}
 
 :root{
   --br-ink:#0b0b0c;--br-panel:#141416;--br-paper:#eeeae2;--br-muted:#aaa6a1;--br-red:#bc2439;--br-line:#343034;
   --font-body--family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
-  --font-display:"Bravik Modern Gothic",Georgia,serif;
+  --font-display:"Grenze",Georgia,serif;
   --page-pad:clamp(20px,5vw,88px);
   --header-h:76px;
 }

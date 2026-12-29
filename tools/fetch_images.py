@@ -18,7 +18,7 @@ BRAND = [
     (CDN + "bravik-athlete-campaign.jpg?width=2000&format=webp", "assets/img/brand/bravik-athlete-campaign.webp"),
     (CDN + "bravik-red-sanctuary.jpg?width=2000&format=webp", "assets/img/brand/bravik-red-sanctuary.webp"),
     (CDN + "bravik-dark-details.jpg?width=1600&format=webp", "assets/img/brand/bravik-dark-details.webp"),
-    ("https://bravik.fit/cdn/shop/t/23/assets/bravik-modern-gothic.woff2", "assets/fonts/bravik-modern-gothic.woff2"),
+    ("https://fonts.gstatic.com/s/grenze/v18/O4ZOFGb7hR12Bxqt9ErXQpCpkHScylXT6HfiCQ.woff2", "assets/fonts/grenze-600.woff2"),
 ]
 
 
