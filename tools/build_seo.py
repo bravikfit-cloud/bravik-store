@@ -82,6 +82,8 @@ def summary(body, limit=155):
 
 def search_title(p):
     """The product's name the way people search for it."""
+    if p.get("group") == "tracksuits":
+        return f"{p['design']} Gothic Tracksuit, Zip Up Hoodie + Pants"
     if p["type"] == "Sets":
         return p["title"].split("|", 1)[1].strip() + " Set"
     design = p["design"]
@@ -100,7 +102,10 @@ COLLECTION_TITLES = {
     "hoodies": "Oversized Zip Up Hoodies, Gothic & Y2K",
     "pants": "Oversized Gothic Gym Pants",
     "shorts": "Gothic Gym Shorts",
-    "sets": "Matching Gothic Gym Sets",
+    "sets": "Matching Gothic Gym Sets & Tracksuits",
+    "shorts-sets": "Gothic Compression Shirt & Shorts Sets",
+    "shirt-sets": "Gothic Compression Shirt & Pants Sets",
+    "tracksuits": "Gothic Tracksuits, Zip Up Hoodie & Pants Sets",
     "thorn-series": "Thorn Series Gothic Gym Wear",
     "tribal-series": "Tribal Compression Shirts, Pants & Shorts",
     "gothic-lettering": "Gothic Lettering Gym Wear",
@@ -113,7 +118,8 @@ ALL = {
 }   # the same words as COLLECTIONS.all in app.js
 CATEGORY = {"Shirts": ("shirts", "Compression Shirts"), "Hoodies": ("hoodies", "Zip Up Hoodies"),
             "Pants": ("pants", "Oversized Pants"),
-            "Shorts": ("shorts", "Shorts"), "Sets": ("sets", "Sets")}
+            "Shorts": ("shorts", "Shorts")}
+SET_GROUPS = {"shorts-sets": "Shorts Sets", "shirt-sets": "Shirt Sets", "tracksuits": "Tracksuits"}   # as in app.js
 
 
 def json_ld(*items):
@@ -180,7 +186,9 @@ def card(p):
 
 def product_page(p, products):
     path = product_path(p["handle"])
-    cat_handle, cat_name = CATEGORY[p["type"]]
+    group = p.get("group")
+    cat_handle, cat_name = (group, SET_GROUPS[group]) if group else CATEGORY[p["type"]]
+    above = [("Sets", collection_path("sets"))] if group else []
     name, description = search_title(p), summary(p["body"])
     photos = [i for i in p["images"] if "size-chart" not in i]
     data = json_ld(
@@ -190,14 +198,15 @@ def product_page(p, products):
          "offers": {"@type": "Offer", "url": SITE + path, "price": p["price"], "priceCurrency": "USD",
                     "availability": "https://schema.org/InStock",      # made to order: nothing sells out
                     "itemCondition": "https://schema.org/NewCondition"}},
-        breadcrumbs(("Home", "/"), (cat_name, collection_path(cat_handle)), (name, path)))
+        breadcrumbs(("Home", "/"), *above, (cat_name, collection_path(cat_handle)), (name, path)))
     options = "".join(f"<li>{esc(n)}: {esc(', '.join(v))}</li>" for n, v in p["options"])
     # the same four "You may also like" pieces as app.js
-    related = [x for x in products if x["type"] == p["type"] and x["handle"] != p["handle"]]
+    related = [x for x in products if (x["type"], x.get("group")) == (p["type"], group) and x["handle"] != p["handle"]]
     start = products.index(p) % max(1, len(related))
     related = (related[start:] + related[:start])[:4]
     main = (f'<div class="breadcrumbs"><span><a href="{collection_path("all")}">The collection</a> &nbsp;/&nbsp; '
-            f'<a href="{collection_path(cat_handle)}">{esc(p["type"])}</a></span></div>'
+            f'{"".join(f"""<a href="{u}">{n}</a> &nbsp;/&nbsp; """ for n, u in above)}'
+            f'<a href="{collection_path(cat_handle)}">{esc(cat_name if group else p["type"])}</a></span></div>'
             f'<div class="page"><div class="product"><div class="gallery"><div class="gallery__main">'
             f'<img src="{esc(image(photos[0]))}" alt="{esc(name)}"></div></div>'
             f'<div class="product__panel"><h1 class="product__title">{esc(p["title"])}</h1>'
@@ -208,18 +217,26 @@ def product_page(p, products):
     write_page(path, "product", p["handle"], name, description, image(photos[0]), main, data, "product")
 
 
+def set_tiles():
+    """Links to the three kinds of sets, at the top of the Sets page and of each kind's own page."""
+    return ('<nav class="set-tiles" aria-label="Kinds of sets">'
+            + "".join(f'<a href="{collection_path(h)}"><span><strong>{n}</strong></span></a>' for h, n in SET_GROUPS.items()) + "</nav>")
+
+
 def collection_page(c, items):
     path = collection_path(c["handle"])
     data = json_ld(
         {"@type": "CollectionPage", "name": COLLECTION_TITLES.get(c["handle"], c["title"]), "url": SITE + path,
          "mainEntity": {"@type": "ItemList", "numberOfItems": len(items), "itemListElement": [
              {"@type": "ListItem", "position": i, "url": SITE + product_path(p["handle"])} for i, p in enumerate(items, 1)]}},
-        breadcrumbs(("Home", "/"), (c["title"], path)))
+        breadcrumbs(("Home", "/"), *([("Sets", collection_path("sets"))] if c.get("parent") else []), (c["title"], path)))
+    above = f'<a href="{collection_path("sets")}">Sets</a> &nbsp;/&nbsp; ' if c.get("parent") else ""
+    tiles = set_tiles() if "sets" in (c["handle"], c.get("parent")) else ""
     more = f'<section class="collection-more rte">{local_links(c["more"])}</section>' if c.get("more") else ""
-    main = (f'<div class="breadcrumbs"><span><a href="/">Home</a> &nbsp;/&nbsp; {esc(c["title"])}</span></div>'
+    main = (f'<div class="breadcrumbs"><span><a href="/">Home</a> &nbsp;/&nbsp; {above}{esc(c["title"])}</span></div>'
             f'<div class="page br-lux"><div class="collection-head"><div><p class="br-lux-kicker">The collection</p>'
             f'<h1 class="page-title">{esc(c.get("heading", c["title"]))}</h1></div><div class="rte">{local_links(c["description"])}</div></div>'
-            f'<div class="br-lux-products">{"".join(card(p) for p in items)}</div>{more}</div>')
+            f'{tiles}<div class="br-lux-products">{"".join(card(p) for p in items)}</div>{more}</div>')
     write_page(path, "collection", c["handle"], COLLECTION_TITLES.get(c["handle"], c["title"]),
                summary(c["description"]), image(items[0]["images"][0]), main, data)
 

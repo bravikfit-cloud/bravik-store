@@ -9,7 +9,7 @@ currency converter and delivery estimates.
 | Path | What it is |
 | --- | --- |
 | `index.html` | Home page (campaign banner, categories, featured pieces, campaign, mindset, reviews) |
-| `collections/<handle>/` | Collection pages (generated): `all`, `shirts`, `hoodies`, `pants`, `shorts`, `sets`, `thorn-series`, `tribal-series`, `gothic-lettering`, `no-gi-mma-kit` |
+| `collections/<handle>/` | Collection pages (generated): `all`, `shirts`, `hoodies`, `pants`, `shorts`, `sets` (with `shorts-sets`, `shirt-sets` and `tracksuits`), `thorn-series`, `tribal-series`, `gothic-lettering`, `no-gi-mma-kit` |
 | `products/<handle>/` | Product pages with variant picker, gallery, size guide (generated) |
 | `product.html`, `collection.html` | Forward the old `?handle=…` links; `collection.html?q=…` shows search results |
 | `contact.html`, `policy.html?p=…` | Contact page and store policies |
@@ -21,6 +21,7 @@ currency converter and delivery estimates.
 | `tools/build_catalog.py` | Edit products/prices here, then run it to regenerate `catalog.js` |
 | `tools/build_seo.py` | Writes the product and collection pages, `sitemap.xml` + `robots.txt`, and forwards old Shopify addresses |
 | `tools/build_feed.py` | Writes the Google Shopping feeds in `feeds/` (USD; one per VAT rate) and their logo-free photos. Reads delivery prices from the live store |
+| `tools/import_tracksuits.py` | Makes the tracksuit mockups in `../Sets/Tracksuits` and their website photos (run after adding a line to `TRACKSUITS` in `build_catalog.py`; needs Node) |
 | `tools/import_hoodies.py` | Makes the hoodie photos from the mockups in `../Hoodie` (run after adding a hoodie to `build_catalog.py`) |
 | `tools/fetch_images.py` | Downloads any new product images listed by the catalog |
 | `404.html` | Redirects old Shopify links (`/products/x`, `/collections/x`) to the new pages |

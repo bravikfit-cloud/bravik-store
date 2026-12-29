@@ -20,6 +20,15 @@
     products: TYPE_ORDER.flatMap((t) => COLLECTIONS[t.toLowerCase()].products),
   };
 
+  // The three kinds of sets, shown as tiles on the Sets page
+  const SET_GROUPS = [
+    ["shorts-sets", "Shorts Sets", "Compression shirt + shorts"],
+    ["shirt-sets", "Shirt Sets", "Compression shirt + oversized pants"],
+    ["tracksuits", "Tracksuits", "Zip up hoodie + oversized pants"],
+  ];
+  // "You may also like": the same type and, for sets, the same kind of set
+  const sameKind = (a, b) => a.type === b.type && a.group === b.group;
+
   /* ------------------------------------------------ helpers */
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -234,7 +243,7 @@
     const picked = sw.find((s) => s.color === color);
     const def = picked || sw.find((s) => s.def) || sw[0];
     const link = url.product(p.handle) + (picked ? "?color=" + encodeURIComponent(color) : "");
-    const label = p.type === "Sets" ? "Shirt + " + p.kind : def ? def.color : "";
+    const label = p.type === "Sets" ? (p.hoodie ? "Hoodie + " : "Shirt + ") + p.kind : def ? def.color : "";
     const number = String(i + 1).padStart(2, "0");
     return `<article class="br-lux-card" data-br-reveal data-card>
       <a href="${link}" aria-label="Explore ${esc(p.title)}">
@@ -245,7 +254,7 @@
         </div>
       </a>
       <div class="br-lux-card__info">
-        <div><p class="br-lux-card__category">${TYPE_LABEL[p.type]}</p><h3><a href="${link}">${esc(p.title)}</a></h3></div>
+        <div><p class="br-lux-card__category">${p.group ? COLLECTIONS[p.group].title : TYPE_LABEL[p.type]}</p><h3><a href="${link}">${esc(p.title)}</a></h3></div>
         <p class="br-lux-card__price">${priceHTML(p.price)}</p>
       </div>
       <div class="br-lux-card__colors">
@@ -535,7 +544,7 @@
         <a href="${url.collection("hoodies")}"><span class="br-campaign-paths__number">02</span><span><strong>Zip Up Hoodies</strong><small>Oversized. 380 GSM cotton.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
         <a href="${url.collection("pants")}"><span class="br-campaign-paths__number">03</span><span><strong>Oversized Pants</strong><small>Gothic graphics. Your uniform.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
         <a href="${url.collection("shorts")}"><span class="br-campaign-paths__number">04</span><span><strong>Shorts</strong><small>Gothic graphics. Built to move.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
-        <a href="${url.collection("sets")}"><span class="br-campaign-paths__number">05</span><span><strong>Sets</strong><small>Short &amp; long sleeve. Shirt + bottoms.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
+        <a href="${url.collection("sets")}"><span class="br-campaign-paths__number">05</span><span><strong>Sets</strong><small>Shorts sets, shirt sets &amp; tracksuits.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
       </nav>
       <section class="br-lux-wrap" aria-labelledby="catalog-title">
         <div class="br-lux-heading" data-br-reveal>
@@ -578,6 +587,10 @@
     loadReviews();
   }
 
+  const setTiles = (current) => `<nav class="set-tiles" aria-label="Kinds of sets">${SET_GROUPS.map(([h, name, pieces]) => `<a href="${url.collection(h)}"${h === current ? ' aria-current="page"' : ""}>
+      <img src="${img(BY_HANDLE[COLLECTIONS[h].products[0]].images[0])}" alt="" width="600" height="600">
+      <span><strong>${name}</strong><small>${pieces}</small><small>${COLLECTIONS[h].products.length} sets</small></span></a>`).join("")}</nav>`;
+
   function pageCollection() {
     const handle = HANDLE || params.get("handle") || "all";
     const q = HANDLE ? "" : params.get("q") || "";
@@ -587,13 +600,14 @@
     if (!HANDLE) document.title = (q ? "Search" : col.title) + " | Bravik";
     const chips = ["all", "shirts", "hoodies", "pants", "shorts", "sets", "thorn-series", "tribal-series", "gothic-lettering", "no-gi-mma-kit"];
     $("#main").innerHTML = `
-      <div class="breadcrumbs"><span><a href="/">Home</a> &nbsp;/&nbsp; ${q ? "Search" : esc(col.title)}</span><span class="breadcrumbs__tag">Forged in discipline</span></div>
+      <div class="breadcrumbs"><span><a href="/">Home</a> &nbsp;/&nbsp; ${!q && col.parent ? `<a href="${url.collection(col.parent)}">Sets</a> &nbsp;/&nbsp; ` : ""}${q ? "Search" : esc(col.title)}</span><span class="breadcrumbs__tag">Forged in discipline</span></div>
       <div class="page br-lux">
         <div class="collection-head">
           <div><p class="br-lux-kicker">The collection</p><h1 class="page-title">${title}</h1></div>
           <div class="rte">${q ? `<p>${list.length} result${list.length === 1 ? "" : "s"}.</p>` : localizeLinks(col.description)}</div>
         </div>
-        <nav class="chips" aria-label="Collections" style="margin-bottom:22px">${chips.map((c) => `<a class="chip" href="${url.collection(c)}"${c === col.handle && !q ? ' aria-current="page"' : ""}>${esc(COLLECTIONS[c].title)}</a>`).join("")}</nav>
+        <nav class="chips" aria-label="Collections" style="margin-bottom:22px">${chips.map((c) => `<a class="chip" href="${url.collection(c)}"${c === (col.parent || col.handle) && !q ? ' aria-current="page"' : ""}>${esc(COLLECTIONS[c].title)}</a>`).join("")}</nav>
+        ${!q && (col.handle === "sets" || col.parent === "sets") ? setTiles(col.handle) : ""}
         <div class="collection-tools">
           <span data-count></span>
           <label>Sort by <select class="select" data-sort>
@@ -627,7 +641,7 @@
     // ?color=…&sleeve=…&size=… opens the page on that choice (links from the Google Shopping feed)
     p.options.forEach(([name, values]) => { const v = params.get(name.toLowerCase()); if (values.includes(v)) sel[name] = v; });
     const charts = p.images.filter((i) => i.includes("size-chart"));
-    const crumbType = { Shirts: ["shirts", "Shirts"], Hoodies: ["hoodies", "Hoodies"], Pants: ["pants", "Pants"], Shorts: ["shorts", "Shorts"], Sets: ["sets", "Sets"] }[p.type];
+    const crumbType = { Shirts: ["shirts", "Shirts"], Hoodies: ["hoodies", "Hoodies"], Pants: ["pants", "Pants"], Shorts: ["shorts", "Shorts"], Sets: [p.group, p.group && COLLECTIONS[p.group].title] }[p.type];
     const optHTML = p.options.map(([name, values], oi) => {
       const isColor = /Color$/.test(name);
       const cls = isColor ? "option__list--stack" : values.length === 2 ? "option__list--two" : "option__list--grid";
@@ -636,12 +650,12 @@
       </div></fieldset>`;
     }).join("");
 
-    const related = PRODUCTS.filter((x) => x.type === p.type && x.handle !== p.handle);
+    const related = PRODUCTS.filter((x) => sameKind(x, p) && x.handle !== p.handle);
     const start = PRODUCTS.indexOf(p) % Math.max(1, related.length);
     const rel = related.slice(start).concat(related.slice(0, start)).slice(0, 4);
 
     $("#main").innerHTML = `
-      <div class="breadcrumbs"><span><a href="${url.collection("all")}">The collection</a> &nbsp;/&nbsp; <a href="${url.collection(crumbType[0])}">${crumbType[1]}</a></span><span class="breadcrumbs__tag">Forged in discipline</span></div>
+      <div class="breadcrumbs"><span><a href="${url.collection("all")}">The collection</a> &nbsp;/&nbsp; ${p.group ? `<a href="${url.collection("sets")}">Sets</a> &nbsp;/&nbsp; ` : ""}<a href="${url.collection(crumbType[0])}">${crumbType[1]}</a></span><span class="breadcrumbs__tag">Forged in discipline</span></div>
       <div class="page">
         <div class="product">
           <div class="gallery">

@@ -281,7 +281,7 @@ def build_set(shirt, bottom, sleeve):
     for c, img in zip(bottom_colors, bottom_imgs):
         vi[f"{kind} Color:" + c] = img
     return dict(handle=handle, title=f"Set | {shirt['design']} {sleeve_word} Shirt + {bottom['design']} {kind}", type="Sets",
-                design=shirt["design"], kind=kind, shirt=shirt["handle"], bottom=bottom["handle"], sleeve=sleeve,
+                group="shirt-sets" if is_pants else "shorts-sets", design=shirt["design"], kind=kind, shirt=shirt["handle"], bottom=bottom["handle"], sleeve=sleeve,
                 options=[["Shirt Color", shirt_colors], [f"{kind} Color", bottom_colors], ["Size", sizes]],
                 price=SET_PRICE[0], compare=SET_PRICE[1],
                 images=[mock] + shirt_imgs + bottom_imgs + [SHIRT_CHART, chart], vi=vi, body=body)
@@ -497,6 +497,60 @@ HOODIES_MORE = f"""
 """.strip()
 
 
+# ---------------------------------------------------------------- tracksuits
+TRACKSUIT_PRICE = "75.30"
+# (hoodie slug, pants slug, color of both pieces in the mockup)
+TRACKSUITS = [
+    ("crimson-wings", "crimson-thorn", "Black"),
+    ("fallen-angel", "twin-tribal", "Black"),
+    ("raven-wings", "twin-tribal", "Black"),
+    ("tribal-crest", "diagonal-thorn", "Black"),
+    ("chrome-tribal", "split-thorn", "Black"),
+    ("red-tribal", "crimson-thorn", "White"),
+    ("demon-skull", "diagonal-thorn", "Black"),
+    ("vampire-heart", "gothic-thorn", "Black"),
+    ("blood-thorn", "crimson-thorn", "Black"),
+    ("winged-cross", "gothic-thorn", "Black"),
+    ("phoenix-flame", "thorn-script", "Black"),
+    ("hellbeast", "thorn-script", "Black"),
+    ("beast-claw", "split-thorn", "Black"),
+    ("trident", "twin-tribal", "Black"),
+    ("burning-spine", "split-thorn", "Black"),
+]
+
+
+def tracksuit_mock(hoodie_slug, pants_slug, prt=None):
+    return "_".join(["tracksuit", hoodie_slug, pants_slug] + ([prt.lower(), "print"] if prt else [])).replace("-", "_") + ".png"
+
+
+def build_tracksuit(h, hoodie, pants, shown):
+    """One hoodie design with one pants design. The colors of the mockup come first, so the page opens on them."""
+    first = lambda colors: sorted(colors, key=lambda c: c.split(" / ")[0] != shown)
+    hoodie_colors, pants_colors = first(hoodie["options"][0][1]), first(pants["options"][0][1])
+    mocks = [tracksuit_mock(h["slug"], pants["slug"], prt) for prt, _ in hoodie_prints(h)]
+    vi = {"Hoodie Color:" + c: hoodie["vi"][c] for c in hoodie_colors}
+    vi.update({"Pants Color:" + c: pants["vi"][c] for c in pants_colors})
+    body = (
+        f"<p>The {h['name']} tracksuit pairs the {h['name']} oversized zip up hoodie with {pants['design']} oversized pants. "
+        "Choose the color of each piece using the options above.</p>"
+        f"<p>{h['more']}</p>"
+        f"<ul>\n<li>Two pieces: zip up hoodie and drawstring pants</li>\n<li>Hoodie in heavyweight 380 GSM cotton, oversized unisex cut</li>\n"
+        f"<li>{h['bullet']}</li>\n<li>{pants['design']} artwork on the legs of the pants</li>\n"
+        "<li>Sizes S, M, L, XL, 2XL and 3XL; the selected size applies to both pieces</li>\n</ul>"
+        "<h3>Hoodie sizing</h3><p>The hoodie is already oversized, so take the size that matches your height and weight. "
+        "Chest is measured flat, from armpit to armpit. The pants have their own chart in the size guide, so check both before ordering.</p>"
+        f"{HOODIE_TABLE}"
+        f"<p>Explore the individual <a href=\"/products/{hoodie['handle']}\">{h['name']} hoodie</a> and "
+        f"<a href=\"/products/{pants['handle']}\">{pants['design']} pants</a>, or browse all "
+        "<a href=\"/collections/tracksuits\">gothic tracksuits</a>.</p>")
+    return dict(handle=f"tracksuit-{h['slug']}-hoodie-{pants['slug']}-pants", title=f"Tracksuit | {h['name']} Hoodie + {pants['design']} Pants",
+                type="Sets", group="tracksuits", design=h["name"], kind="Pants", hoodie=hoodie["handle"], bottom=pants["handle"],
+                options=[["Hoodie Color", hoodie_colors], ["Pants Color", pants_colors], ["Size", list(HOODIE_SIZES)]],
+                price=TRACKSUIT_PRICE,
+                images=mocks + [hoodie["vi"][c] for c in hoodie_colors] + [pants["vi"][c] for c in pants_colors] + [HOODIE_CHART, SET_PANTS_CHART],
+                vi=vi, body=body)
+
+
 def main():
     shirts = {s[1]: build_shirt(s) for s in SHIRTS}
     pants = {p["slug"]: build_pants(p) for p in PANTS}
@@ -512,7 +566,9 @@ def main():
         [pants[k] for k in ["thorn-script", "crimson-thorn", "split-thorn", "twin-tribal", "diagonal-thorn"]]
     products = sets + singles  # same order as the Shopify store feed
     assert len(products) == 66, len(products)
-    products += [build_hoodie(h) for h in HOODIES]  # last: the numbers below count positions
+    products += [build_hoodie(h) for h in HOODIES]  # after those 66: the numbers below count positions
+    by_slug = {h["slug"]: h for h in HOODIES}
+    products += [build_tracksuit(by_slug[h], build_hoodie(by_slug[h]), pants[pa], shown) for h, pa, shown in TRACKSUITS]
     H = [p["handle"] for p in products]
 
     def idx(lst):
@@ -520,6 +576,10 @@ def main():
 
     def hoodies(*slugs):
         return [p["handle"] for s in slugs for p in products if p["type"] == "Hoodies" and p["slug"] == s]
+
+    def set_group(*groups):
+        """Tracksuits in their own order; the older sets with the newest shirt design first, as in the Shopify store."""
+        return [p["handle"] for g in groups for p in (products if g == "tracksuits" else products[::-1]) if p.get("group") == g]
 
     collections = [
         dict(handle="shirts", title="Compression Shirts", products=idx([56, 54, 55, 57, 59, 53, 52, 60, 50, 51, 58]),
@@ -529,8 +589,14 @@ def main():
              description="<p>Discover BRAVIK oversized pants with diagonal thorn, mirrored tribal and gothic script graphics. Drawstring waists and bold leg artwork bring the collection’s dark visual style into your gym wear and everyday wardrobe.</p><p>Choose your design, compare the available colors and find your size from S to 3XL. Check the product’s measurement chart before ordering.</p><p>Pair your pants with <a href=\"/collections/shirts\">gothic compression shirts</a>, or explore <a href=\"/collections/sets\">coordinated shirt and pants sets</a>.</p>"),
         dict(handle="shorts", title="Gym Shorts", products=idx([45, 44, 47, 46, 48]),
              description="<p>Explore BRAVIK gym shorts with tribal wings, spine graphics and gothic lettering, alongside plain Essential styles. Each design has a relaxed silhouette, a drawstring elastic waist and side pockets.</p><p>Choose your shorts and print colors, then compare the measurements in the size guide. Available sizes run from S to XL.</p><p>Complete your look with <a href=\"/collections/shirts\">compression shirts</a> or explore <a href=\"/collections/sets\">matching shirt and shorts sets</a>.</p>"),
-        dict(handle="sets", title="Matching Gym Wear Sets", products=idx(list(range(43, -1, -1))),
-             description="<p>Build a coordinated look with BRAVIK matching gym wear sets. Choose a short or long sleeve compression shirt paired with oversized pants or gym shorts, then select the color of each piece.</p><p>Each set uses the same selected size for the shirt and bottoms. Compare both product size charts before ordering. Shirt and pants sets run from S to 2XL; shirt and shorts sets run from S to XL.</p><p>Prefer separate pieces? Explore <a href=\"/collections/shirts\">compression shirts</a>, <a href=\"/collections/pants\">oversized gym pants</a> and <a href=\"/collections/shorts\">gym shorts</a>.</p>"),
+        dict(handle="sets", title="Matching Gym Wear Sets", products=set_group("tracksuits", "shirt-sets", "shorts-sets"),
+             description="<p>Build a coordinated look with BRAVIK matching gym wear sets. Pick a tracksuit, a shirt set or a shorts set, then choose the color of each piece.</p><p>Each set uses the same selected size for both pieces, so compare both size charts before ordering. Tracksuits run from S to 3XL, shirt sets from S to 2XL and shorts sets from S to XL.</p><p>Prefer separate pieces? Explore <a href=\"/collections/shirts\">compression shirts</a>, <a href=\"/collections/hoodies\">zip up hoodies</a>, <a href=\"/collections/pants\">oversized gym pants</a> and <a href=\"/collections/shorts\">gym shorts</a>.</p>"),
+        dict(handle="shorts-sets", title="Shorts Sets", parent="sets", products=set_group("shorts-sets"), heading="Compression Shirt and Shorts Sets",
+             description="<p>Gothic compression shirt and gym shorts sets. Choose short or long sleeves, then the color of each piece.</p><p>The selected size applies to both pieces, from S to XL. Compare both size charts before ordering.</p><p>Want more coverage? See the <a href=\"/collections/shirt-sets\">shirt and pants sets</a> or the <a href=\"/collections/tracksuits\">tracksuits</a>.</p>"),
+        dict(handle="shirt-sets", title="Shirt Sets", parent="sets", products=set_group("shirt-sets"), heading="Compression Shirt and Pants Sets",
+             description="<p>Gothic compression shirts matched with oversized gym pants. Choose short or long sleeves, then the color of each piece.</p><p>The selected size applies to both pieces, from S to 2XL. Compare both size charts before ordering.</p><p>Prefer a hoodie? See the <a href=\"/collections/tracksuits\">tracksuits</a>. For something lighter, see the <a href=\"/collections/shorts-sets\">shorts sets</a>.</p>"),
+        dict(handle="tracksuits", title="Tracksuits", parent="sets", products=set_group("tracksuits"), heading="Gothic Tracksuits",
+             description="<p>Gothic and Y2K tribal tracksuits: an oversized zip up hoodie in heavyweight 380 GSM cotton with matching oversized pants. 15 designs, sizes S to 3XL.</p><p>Choose the color of each piece. The selected size applies to both, and each product page has both size charts.</p><p>Prefer separate pieces? Explore <a href=\"/collections/hoodies\">oversized zip up hoodies</a> and <a href=\"/collections/pants\">oversized gym pants</a>.</p>"),
         dict(handle="thorn-series", title="Thorn Series",
              products=idx([51, 60, 21, 39, 50, 49, 1, 3, 9, 7, 13, 11, 17, 19, 23, 25, 31, 35, 33, 29, 41, 43, 61, 62, 63, 65]) + hoodies("blood-thorn", "winged-cross"),
              description="<p>Explore BRAVIK’s thorn graphics, from sharp chest crests to sweeping leg artwork. The Thorn Series brings related gothic designs together across compression shirts, oversized pants and coordinated sets.</p><p>Compare each piece’s images, color options and size guide. Discover more <a href=\"/collections/shirts\">compression shirts</a>, <a href=\"/collections/pants\">oversized pants</a> and <a href=\"/collections/sets\">matching gym wear sets</a>.</p>"),
