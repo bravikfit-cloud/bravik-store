@@ -20,12 +20,12 @@ def convert(job):
     if os.path.exists(out):
         return 0
     subprocess.run(["ffmpeg", "-v", "error", "-threads", "1", "-i", src, "-vf", filters, "-frames:v", "1",
-                    "-c:v", "libwebp", "-quality", "86", out], check=True, stdin=subprocess.DEVNULL)
+                    "-c:v", "libwebp", "-quality", "92", out], check=True, stdin=subprocess.DEVNULL)
     return 1
 
 
 def main():
-    jobs = [(os.path.join(STORE, "Bravik Size Chart", "Bravik Hoodie Size Chart updated.png"), HOODIE_CHART, "null")]
+    jobs = [(os.path.join(STORE, "Bravik Size Chart", "Bravik Hoodie Size Chart HD.png"), HOODIE_CHART, "null")]
     for h in HOODIES:
         for prt, files in hoodie_prints(h):
             for color, file in files.items():

@@ -37,6 +37,10 @@
   // Set on the pages tools/build_seo.py writes (/products/…, /collections/…); those also bring their own title and description
   const HANDLE = document.body.dataset.handle || "";
   const img = (name) => "/assets/img/products/" + name.replace(/\.(png|jpe?g)$/i, "") + ".webp";
+  // the same photo at 2400 px, for big and sharp screens (tools/make_large.py); size charts have none
+  const largeImg = (name) => img(name).replace("/products/", "/products/large/");
+  const hasLarge = (name) => !name.includes("size-chart");
+  const srcset = (name) => hasLarge(name) ? `${img(name)} 1200w, ${largeImg(name)} 2400w` : `${img(name)} 1200w`;
   const url = {
     product: (h) => "/products/" + encodeURIComponent(h) + "/",
     collection: (h) => "/collections/" + encodeURIComponent(h) + "/",
@@ -518,6 +522,9 @@
   }
 
   /* ================================================ PAGES */
+  // the moving line; it is shown twice in a row so the loop has no gap
+  const QUOTES = ["Gothic spirit. Athletic intent.", "Forged in discipline.", "Train in the dark. Shine in the fight.", "Pain is the ritual.", "No crown without scars.", "Built dark. Worn loud.",
+    "Silence the doubt. Lift the weight.", "Strength is a sacred art.", "Bleed effort. Fear nothing.", "Rise from every ruin.", "Your shadow trains too.", "Earn your armor."];
   function pageHome() {
     const featured = [
       "bravik-hoodie-01-crimson-wings", "bravik-hoodie-02-raven-wings", "bravik-hoodie-14-fallen-angel", "bravik-hoodie-03-tribal-crest",
@@ -533,13 +540,10 @@
           <img src="/assets/img/brand/bravik-athlete-campaign.webp" alt="Bravik — built for performance. Athlete wearing a black gothic graphic shirt in a gym." class="br-campaign__image" fetchpriority="high">
           <div class="br-campaign__beam" aria-hidden="true"></div>
           <span class="br-campaign__issue" aria-hidden="true">BR / 001</span>
-        </div>
-        <div class="br-campaign__dock">
-          <div><p class="br-lux-kicker"><span class="br-campaign__pulse" aria-hidden="true"></span>Bravik / Gothic athletic wear</p><h1 id="hero-title">Wear your mindset.</h1></div>
-          <p class="br-campaign__intro">For the work. For the ritual. Gothic compression shirts, zip up hoodies, oversized pants and shorts for a uniform that is unmistakably yours.</p>
+          <div class="br-campaign__title"><p class="br-lux-kicker"><span class="br-campaign__pulse" aria-hidden="true"></span>Bravik / Gothic athletic wear</p><h1 id="hero-title">Wear your mindset.</h1></div>
         </div>
       </section>
-      <div class="br-lux-marquee" aria-label="Gothic spirit. Athletic intent."><div class="br-lux-marquee__track" aria-hidden="true">${"<span>Gothic spirit. Athletic intent. <b>✦</b></span>".repeat(8)}</div></div>
+      <div class="br-lux-marquee" role="img" aria-label="${QUOTES.join(" ")}"><div class="br-lux-marquee__track" aria-hidden="true">${QUOTES.map((q) => `<span>${q} <b>✦</b></span>`).join("").repeat(2)}</div></div>
       <nav class="br-campaign-paths" aria-label="Shop by category">
         <a href="${url.collection("shirts")}"><span class="br-campaign-paths__number">01</span><span><strong>Compression Shirts</strong><small>Short &amp; long sleeve. Your choice.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
         <a href="${url.collection("hoodies")}"><span class="br-campaign-paths__number">02</span><span><strong>Zip Up Hoodies</strong><small>Oversized. 380 GSM cotton.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
@@ -547,10 +551,10 @@
         <a href="${url.collection("shorts")}"><span class="br-campaign-paths__number">04</span><span><strong>Shorts</strong><small>Gothic graphics. Built to move.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
         <a href="${url.collection("sets")}"><span class="br-campaign-paths__number">05</span><span><strong>Sets</strong><small>Shorts sets, shirt sets &amp; tracksuits.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
       </nav>
-      <section class="br-lux-wrap" aria-labelledby="catalog-title">
-        <div class="br-lux-heading" data-br-reveal>
+      <section class="br-lux-wrap br-lux-wrap--first" aria-labelledby="catalog-title">
+        <div class="br-lux-heading br-lux-heading--compact" data-br-reveal>
           <div><p class="br-lux-kicker">01 / Selected pieces</p><h2 id="catalog-title">Choose your expression.</h2></div>
-          <div class="br-lux-heading__aside"><p>From statement compression shirts and zip up hoodies to graphic oversized pants and shorts. Find your design, explore the colors, and make it your own.</p><a class="br-lux-link" href="${url.collection("all")}">Shop all pieces <span aria-hidden="true">↗</span></a></div>
+          <div class="br-lux-heading__aside"><a class="br-lux-link" href="${url.collection("all")}">Shop all pieces <span aria-hidden="true">↗</span></a></div>
         </div>
         <div class="br-lux-products">${featured.map((p, i) => cardHTML(p, i, featuredColor[p.handle])).join("")}</div>
         <div class="br-lux-catalog__end"><span>Every graphic. Every color. Find your expression.</span><a class="br-lux-button br-lux-button--outline" href="${url.collection("all")}">Explore the complete collection <span aria-hidden="true">↗</span></a></div>
@@ -586,6 +590,67 @@
       ${reviewsHTML()}
     </div>`;
     loadReviews();
+  }
+
+  /* ------------------------------------------------ full-screen photos: swipe, drag, arrows or keys */
+  function openViewer(p, start, onClose) {
+    const n = p.images.length, box = document.createElement("dialog");
+    box.className = "viewer";
+    box.setAttribute("aria-label", "Photos of " + p.title);
+    box.innerHTML = `<div class="viewer__track">${p.images.map((im, i) => `<div class="viewer__slide"><img alt="${esc(p.title)}, photo ${i + 1} of ${n}" draggable="false"></div>`).join("")}</div>
+      <span class="viewer__count" aria-live="polite"></span>
+      <button type="button" class="viewer__btn viewer__close" aria-label="Close">${ICON.close}</button>
+      <button type="button" class="viewer__btn viewer__prev" data-go="-1" aria-label="Previous photo">←</button>
+      <button type="button" class="viewer__btn viewer__next" data-go="1" aria-label="Next photo">→</button>`;
+    document.body.append(box);
+    const track = $(".viewer__track", box), pics = $$("img", box);
+    let idx = start, want = start, drag = null, moved = false;
+    const load = (i) => {
+      const el = pics[(i + n) % n], name = p.images[(i + n) % n];
+      if (el.src) return;
+      el.onerror = () => { el.onerror = null; el.src = img(name); };
+      el.src = hasLarge(name) ? largeImg(name) : img(name);
+    };
+    const settle = (i) => { idx = i; load(i); load(i + 1); load(i - 1); $(".viewer__count", box).textContent = `${i + 1} / ${n}`; };
+    const calm = () => document.documentElement.classList.contains("br-motion-off");
+    const go = (i, jump) => { const far = i < 0 || i >= n; want = (i + n) % n; load(want); track.scrollTo({ left: want * track.clientWidth, behavior: jump || far || calm() ? "instant" : "smooth" }); };
+    box.showModal();
+    document.documentElement.classList.add("viewer-open");
+    go(start, true);
+    settle(start);
+    track.addEventListener("scroll", () => { const i = Math.max(0, Math.min(n - 1, Math.round(track.scrollLeft / track.clientWidth))); if (i !== idx) settle(i); });
+    track.addEventListener("scrollend", () => { if (!drag) { want = idx; track.classList.remove("is-dragging"); } });
+    const keep = () => go(idx, true);
+    window.addEventListener("resize", keep);
+    // touch screens swipe by themselves; this is the same with a mouse
+    track.addEventListener("pointerdown", (e) => { moved = false; if (e.pointerType === "mouse" && !e.button) drag = { x: e.clientX, left: track.scrollLeft, from: idx }; });
+    const move = (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (Math.abs(dx) > 6 && !moved) { moved = true; track.classList.add("is-dragging"); }
+      if (moved) track.scrollLeft = drag.left - dx;
+    };
+    const drop = (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x, from = drag.from;
+      drag = null;
+      if (moved) setTimeout(() => { if (!drag) track.classList.remove("is-dragging"); }, 600);
+      if (moved) go(Math.max(0, Math.min(n - 1, from + (dx < -50 ? 1 : dx > 50 ? -1 : 0))));
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", drop);
+    box.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-go]");
+      if (b) return go(want + +b.dataset.go);
+      if (e.target.closest(".viewer__close") || (!moved && e.target.tagName !== "IMG" && !e.target.closest("button"))) box.close();
+    });
+    box.addEventListener("keydown", (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); go(want + d); } });
+    box.addEventListener("close", () => {
+      window.removeEventListener("resize", keep); window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", drop);
+      document.documentElement.classList.remove("viewer-open");
+      box.remove();
+      onClose(idx);
+    });
   }
 
   const setTiles = (current) => `<nav class="set-tiles" aria-label="Kinds of sets">${SET_GROUPS.map(([h, name, pieces]) => `<a href="${url.collection(h)}"${h === current ? ' aria-current="page"' : ""}>
@@ -661,7 +726,7 @@
         <div class="product">
           <div class="gallery">
             <div class="gallery__main">
-              <img src="${img(p.images[0])}" alt="${esc(p.title)}" data-main-img>
+              <button type="button" class="gallery__open" data-open-viewer aria-label="Open the photo full screen"><img srcset="${srcset(p.images[0])}" sizes="(max-width: 1000px) 100vw, 54vw" src="${img(p.images[0])}" alt="${esc(p.title)}" data-main-img></button>
               <button type="button" class="gallery__nav gallery__nav--prev" data-step="-1" aria-label="Previous image">←</button>
               <button type="button" class="gallery__nav gallery__nav--next" data-step="1" aria-label="Next image">→</button>
             </div>
@@ -696,6 +761,7 @@
     const main = $("[data-main-img]");
     const show = (i) => {
       idx = (i + p.images.length) % p.images.length;
+      main.srcset = srcset(p.images[idx]);
       main.src = img(p.images[idx]);
       $$("[data-thumb]").forEach((t, j) => t.setAttribute("aria-current", String(j === idx)));
       const t = $$("[data-thumb]")[idx], box = $(".gallery__thumbs");
@@ -705,6 +771,8 @@
     if (API) liveDeliveryTimes().then((t) => { $("[data-delivery]").innerHTML = deliveryHTML(p, t); applyFx($("[data-delivery]")); }).catch(() => {});
     $$("[data-thumb]").forEach((t) => t.addEventListener("click", () => show(+t.dataset.thumb)));
     $$("[data-step]").forEach((b) => b.addEventListener("click", () => show(idx + +b.dataset.step)));
+    main.addEventListener("error", () => main.removeAttribute("srcset"));
+    $("[data-open-viewer]").addEventListener("click", () => openViewer(p, idx, (i) => { show(i); $("[data-open-viewer]").focus({ preventScroll: true }); }));
     if (p.type !== "Sets") showImage(variantImage(p, sel));
 
     const form = $("[data-product-form]");
