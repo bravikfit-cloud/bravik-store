@@ -247,7 +247,7 @@
     const sw = cardSwatches(p);
     const picked = sw.find((s) => s.color === color);
     const def = picked || sw.find((s) => s.def) || sw[0];
-    const link = url.product(p.handle) + (picked ? "?color=" + encodeURIComponent(color) : "");
+    const link = url.product(p.handle) + (picked ? "?color=" + encodeURIComponent(color) + (p.type === "Shirts" ? "&sleeve=Long%20Sleeve" : "") : "");
     const label = p.type === "Sets" ? (p.hoodie ? "Hoodie + " : "Shirt + ") + p.kind : def ? def.color : "";
     const number = String(i + 1).padStart(2, "0");
     return `<article class="br-lux-card" data-br-reveal data-card>
@@ -528,12 +528,13 @@
   function pageHome() {
     const featured = [
       "bravik-hoodie-01-crimson-wings", "bravik-hoodie-02-raven-wings", "bravik-hoodie-14-fallen-angel", "bravik-hoodie-03-tribal-crest",
-      "bravik-shirt-01-thorn-crest", "bravik-shirt-02-inferno-sigil", "bravik-shirt-03-twin-fang", "bravik-shirt-04-emerald-wings",
+      "bravik-shirt-12-thorn-cross", "bravik-shirt-03-twin-fang", "bravik-shirt-01-thorn-crest", "bravik-shirt-11-thorn-wings",
       "bravik-pants-01-diagonal-thorn", "bravik-pants-02-twin-tribal", "bravik-pants-03-split-thorn", "bravik-pants-04-crimson-thorn",
       "bravik-shorts-01-tribal-wings", "bravik-shorts-02-ruthless", "bravik-shorts-04-tribal-spine", "bravik-shorts-07-folk-lord",
       "set-thorn-crest-shirt-diagonal-thorn-pants", "set-inferno-sigil-shirt-split-thorn-pants", "set-twin-fang-shirt-twin-tribal-pants", "set-emerald-wings-shirt-gothic-thorn-pants",
     ].map((h) => BY_HANDLE[h]);
-    const featuredColor = { "bravik-hoodie-02-raven-wings": "White / Blue Print", "bravik-hoodie-03-tribal-crest": "Light Grey" };
+    const featuredColor = { "bravik-hoodie-02-raven-wings": "White / Blue Print", "bravik-hoodie-03-tribal-crest": "Light Grey",
+      "bravik-shirt-12-thorn-cross": "Black", "bravik-shirt-03-twin-fang": "White / Blue Print", "bravik-shirt-01-thorn-crest": "Black / Red Print", "bravik-shirt-11-thorn-wings": "White" };
     $("#main").innerHTML = `<div class="br-lux">
       <section class="br-campaign" aria-labelledby="hero-title">
         <div class="br-campaign__visual">
