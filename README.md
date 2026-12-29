@@ -22,6 +22,7 @@ currency converter and delivery estimates.
 | `tools/build_seo.py` | Writes the product and collection pages, `sitemap.xml` + `robots.txt`, and forwards old Shopify addresses |
 | `tools/build_feed.py` | Writes the Google Shopping feeds in `feeds/` (USD; one per VAT rate) and their logo-free photos. Reads delivery prices from the live store |
 | `tools/import_tracksuits.py` | Makes the tracksuit mockups in `../Sets/Tracksuits` and their website photos (run after adding a line to `TRACKSUITS` in `build_catalog.py`; needs Node) |
+| `tools/stamp.py` | Gives the script and style links a version so visitors get changes at once (run after changing `assets/js` or `assets/css`; `build_seo.py` runs it too) |
 | `tools/make_large.py` | Makes the 2400 px photos in `assets/img/products/large/` for the product page and its full-screen viewer (run after adding a product) |
 | `tools/import_hoodies.py` | Makes the hoodie photos from the mockups in `../Hoodie` (run after adding a hoodie to `build_catalog.py`) |
 | `tools/fetch_images.py` | Downloads any new product images listed by the catalog |

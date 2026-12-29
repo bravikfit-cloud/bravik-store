@@ -19,6 +19,8 @@ import os
 import re
 import shutil
 
+from stamp import stamp
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://bravik.fit"
 POLICIES = ["refund-policy", "shipping-policy", "privacy-policy", "terms-of-service", "contact-information"]
@@ -282,6 +284,7 @@ def main():
                 f"Sitemap: {SITE}/sitemap.xml\n")
     print(f"{len(products)} product pages, {len(collections) + 1} collection pages, "
           f"{count} old addresses forwarded, {len(urls)} pages in sitemap.xml")
+    stamp()
 
 
 if __name__ == "__main__":
