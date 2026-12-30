@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <script>
   // This page only shows search results (?q=). Collections now live at /collections/<handle>/.
-  (function(){var q=new URLSearchParams(location.search);if(q.get("q"))return;var h=q.get("handle")||"all";q.delete("handle");q.delete("q");var s=q.toString();
+  (function(){var q=new URLSearchParams(location.search);if(q.get("q")){var r=document.createElement("meta");r.name="robots";r.content="noindex";document.head.appendChild(r);return;}var h=q.get("handle")||"all";q.delete("handle");q.delete("q");var s=q.toString();
   location.replace("/collections/"+encodeURIComponent(h)+"/"+(s?"?"+s:"")+location.hash);})();
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,7 +26,7 @@
   <script src="assets/js/config.js?v=b21669e5"></script>
   <script src="assets/js/catalog.js?v=972098b7"></script>
   <script src="assets/js/shipping.js?v=68c120be"></script>
-  <script src="assets/js/policies.js?v=4d110c9b"></script>
-  <script src="assets/js/app.js?v=adb5f3a4"></script>
+  <script src="assets/js/policies.js?v=a613fea7"></script>
+  <script src="assets/js/app.js?v=1ee86637"></script>
 </body>
 </html>

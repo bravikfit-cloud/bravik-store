@@ -12,7 +12,7 @@ currency converter and delivery estimates.
 | `collections/<handle>/` | Collection pages (generated): `all`, `shirts`, `hoodies`, `pants`, `shorts`, `sets` (with `shorts-sets`, `shirt-sets` and `tracksuits`), `thorn-series`, `tribal-series`, `gothic-lettering`, `no-gi-mma-kit` |
 | `products/<handle>/` | Product pages with variant picker, gallery, size guide (generated) |
 | `product.html`, `collection.html` | Forward the old `?handle=…` links; `collection.html?q=…` shows search results |
-| `contact.html`, `policy.html?p=…` | Contact page and store policies |
+| `contact.html`, `policies/<policy>/` | Contact page and store policies (`policy.html?p=…` forwards to them) |
 | `assets/js/config.js` | **Store settings: email, Instagram, announcement bar, Whop checkout** |
 | `assets/js/catalog.js` | Product data (generated, don't edit by hand) |
 | `assets/js/policies.js` | Policy texts |

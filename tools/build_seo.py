@@ -2,13 +2,14 @@
 
   /products/<handle>/      one page per product
   /collections/<handle>/   one page per collection (and /collections/all/)
+  /policies/<policy>/      one page per store policy (text from assets/js/policies.js)
 
 Each page carries its own title, description, canonical address, link preview, product data
 (JSON-LD) and readable content in the HTML itself, so search engines and link previews don't
 have to run JavaScript. app.js then draws the full interactive page over the same content.
 
 Other addresses Google may know from the Shopify days (/collections/<c>/products/<handle>,
-/pages/contact, /policies/<policy>) get a tiny page that forwards at once (meta refresh 0 +
+/pages/contact) get a tiny page that forwards at once (meta refresh 0 +
 canonical, which Google treats as a permanent redirect).
 
 Run after tools/build_catalog.py:   python tools/build_seo.py
@@ -23,7 +24,13 @@ from stamp import stamp
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://bravik.fit"
-POLICIES = ["refund-policy", "shipping-policy", "privacy-policy", "terms-of-service", "contact-information"]
+POLICIES = {   # policy: its description in search results
+    "refund-policy": "How returns, exchanges and refunds work at Bravik: 14-day returns, how to start one, and what to do if an item arrives damaged.",
+    "shipping-policy": "Bravik delivery times by country, order processing, tracking, and how customs duties and taxes work for your order.",
+    "privacy-policy": "What information Bravik collects when you visit or buy, how it is used, who it is shared with, and your rights over it.",
+    "terms-of-service": "The terms that apply when you use bravik.fit or buy gothic gym wear from Bravik.",
+    "contact-information": "Bravik's store name, address and email for questions about an order.",
+}
 GENERATED = ["products", "collections", "pages", "policies"]   # folders this script owns
 
 
@@ -219,6 +226,24 @@ def product_page(p, products):
     write_page(path, "product", p["handle"], name, description, image(photos[0]), main, data, "product")
 
 
+def policy_texts():
+    """{policy: (title, html)} from policies.js, the same text app.js shows."""
+    s = open(os.path.join(ROOT, "assets", "js", "policies.js"), encoding="utf-8").read()
+    found = {k: (t, body.strip()) for k, t, body in re.findall(r'"([a-z-]+)": \{ title: "([^"]+)", html: `(.*?)`', s, re.S)}
+    missing = set(POLICIES) - {k for k, (_, body) in found.items() if len(body) > 50 and "${" not in body}
+    if missing:
+        raise SystemExit(f"policies.js: no text found for {sorted(missing)}")
+    return found
+
+
+def policy_page(handle, title, body):
+    path = f"/policies/{handle}/"
+    main = (f'<div class="page" style="max-width:860px;margin:0 auto"><h1 class="page-title" style="margin-bottom:28px">'
+            f'{esc(title)}</h1><div class="rte">{local_links(body)}</div></div>')
+    write_page(path, "policy", handle, title, POLICIES[handle], "/assets/img/brand/bravik-athlete-campaign.webp", main,
+               json_ld(breadcrumbs(("Home", "/"), (title, path))))
+
+
 def set_tiles():
     """Links to the three kinds of sets, at the top of the Sets page and of each kind's own page."""
     return ('<nav class="set-tiles" aria-label="Kinds of sets">'
@@ -268,13 +293,14 @@ def main():
     for ph, p in by_handle.items():             # Shopify also served /collections/all/products/<handle>
         stub(f"collections/all/products/{ph}", f"products/{ph}/", p["title"]); count += 1
     stub("pages/contact", "contact.html", "Contact"); count += 1
+    texts = policy_texts()
     for p in POLICIES:
-        stub(f"policies/{p}", f"policy.html?p={p}", p.replace("-", " ").title()); count += 1
+        policy_page(p, *texts[p])
 
     urls = [f"{SITE}/", SITE + collection_path("all"), f"{SITE}/contact.html"]
     urls += [SITE + collection_path(h) for h in collections]
     urls += [SITE + product_path(h) for h in by_handle]
-    urls += [f"{SITE}/policy.html?p={p}" for p in POLICIES]
+    urls += [f"{SITE}/policies/{p}/" for p in POLICIES]
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8", newline="\n") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
         f.writelines(f"  <url><loc>{html.escape(u)}</loc></url>\n" for u in urls)
@@ -282,7 +308,7 @@ def main():
     with open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write("User-agent: *\nDisallow: /checkout.html\nDisallow: /order.html\n\n"
                 f"Sitemap: {SITE}/sitemap.xml\n")
-    print(f"{len(products)} product pages, {len(collections) + 1} collection pages, "
+    print(f"{len(products)} product pages, {len(collections) + 1} collection pages, {len(POLICIES)} policy pages, "
           f"{count} old addresses forwarded, {len(urls)} pages in sitemap.xml")
     stamp()
 

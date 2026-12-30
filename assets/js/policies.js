@@ -69,7 +69,7 @@ window.BRAVIK_POLICIES = {
 <h2>Order Changes &amp; Cancellations</h2>
 <p>Need to change or cancel your order? Contact us as soon as possible. We may be able to accommodate changes before your order ships, but once it's in transit we're unable to modify it. Refunds for cancelled or delayed orders will be processed promptly to the original payment method where possible.</p>
 <h2>Questions?</h2>
-<p>Contact our team at bravik.fit@gmail.com or use the contact details in our <a href="policy.html?p=contact-information">contact information policy</a>.</p>` },
+<p>Contact our team at bravik.fit@gmail.com or use the contact details in our <a href="/policies/contact-information/">contact information policy</a>.</p>` },
 
 "privacy-policy": { title: "Privacy policy", html: `
 <p><b>Last Updated:</b> December 22, 2026</p>

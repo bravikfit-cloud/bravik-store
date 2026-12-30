@@ -400,7 +400,7 @@
         <div class="footer-bottom">
           <span>© ${new Date().getFullYear()} Bravik</span>
           <nav class="footer-links" aria-label="Terms and Policies">
-            <a href="/policy.html?p=privacy-policy">Privacy policy</a><a href="/policy.html?p=terms-of-service">Terms of service</a><a href="/policy.html?p=shipping-policy">Shipping policy</a><a href="/policy.html?p=refund-policy">Refund policy</a><a href="/policy.html?p=contact-information">Contact information</a>
+            <a href="/policies/privacy-policy/">Privacy policy</a><a href="/policies/terms-of-service/">Terms of service</a><a href="/policies/shipping-policy/">Shipping policy</a><a href="/policies/refund-policy/">Refund policy</a><a href="/policies/contact-information/">Contact information</a>
           </nav>
         </div>
       </footer>
@@ -805,7 +805,7 @@
             <div class="accordion">
               <details><summary>Size guide</summary><div class="rte size-charts">${charts.map((c) => `<img src="${img(c)}" alt="Size chart" loading="lazy">`).join("")}<p>Measurements are in centimeters.</p></div></details>
               <details open><summary>Product details</summary><div class="rte">${localizeLinks(p.body)}</div></details>
-              <details><summary>Shipping &amp; returns</summary><div class="rte"><p>Orders ship internationally with tracking. The delivery time and cost for your country are shown above and confirmed at checkout. 14-day returns on unworn items — see our <a href="/policy.html?p=shipping-policy">shipping policy</a> and <a href="/policy.html?p=refund-policy">refund policy</a>.</p></div></details>
+              <details><summary>Shipping &amp; returns</summary><div class="rte"><p>Orders ship internationally with tracking. The delivery time and cost for your country are shown above and confirmed at checkout. 14-day returns on unworn items — see our <a href="/policies/shipping-policy/">shipping policy</a> and <a href="/policies/refund-policy/">refund policy</a>.</p></div></details>
             </div>
           </div>
         </div>
@@ -859,7 +859,7 @@
               <p>Email: <a href="mailto:${CFG.email}">${CFG.email}</a><br>Instagram: <a href="${CFG.instagram}" target="_blank" rel="noopener">${CFG.instagramHandle}</a></p>
               <p>For help with orders, tracking, returns, exchanges, or sizing, email us with your order number where relevant. We aim to respond within 24 business hours.</p>
               <p>Operating hours: Monday – Saturday, 04:00 – 13:00 GMT.</p>
-              <p><b>Store policies</b><br><a href="/policy.html?p=refund-policy">Refund Policy</a><br><a href="/policy.html?p=privacy-policy">Privacy Policy</a><br><a href="/policy.html?p=terms-of-service">Terms</a></p>
+              <p><b>Store policies</b><br><a href="/policies/refund-policy/">Refund Policy</a><br><a href="/policies/privacy-policy/">Privacy Policy</a><br><a href="/policies/terms-of-service/">Terms</a></p>
             </div>
           </div>
           <form data-contact-form>
@@ -1145,9 +1145,9 @@
   }
 
   function pagePolicy() {
-    const key = params.get("p");
+    const key = HANDLE;   // the pages are written by tools/build_seo.py
     const pol = window.BRAVIK_POLICIES[key];
-    if (!pol) { location.replace("/policy.html?p=refund-policy"); return; }
+    if (!pol) { location.replace("/policies/refund-policy/"); return; }
     document.title = pol.title + " | Bravik";
     $("#main").innerHTML = `<div class="page" style="max-width:860px;margin:0 auto"><h1 class="page-title" style="margin-bottom:28px">${esc(pol.title)}</h1><div class="rte">${pol.html}</div></div>`;
     if (key === "shipping-policy" && API) liveDeliveryTimes().then(policyTimes).catch(() => {});
@@ -1173,7 +1173,8 @@
     if (!url || navigator.webdriver || navigator.doNotTrack === "1" || navigator.globalPrivacyControl) return;
     let path = location.pathname.replace(/^\/bravik-store(?=\/)/, "") || "/";
     // same names as before the /products/… addresses, so the admin's page totals carry on
-    if (HANDLE) path = `/${page}.html?handle=${encodeURIComponent(HANDLE)}`;
+    if (page === "policy") path = "/policy.html";
+    else if (HANDLE) path = `/${page}.html?handle=${encodeURIComponent(HANDLE)}`;
     let ref = "";
     try { const r = new URL(document.referrer); if (r.host !== location.host) ref = r.hostname; } catch (e) {}
     const body = JSON.stringify({ path, ref });

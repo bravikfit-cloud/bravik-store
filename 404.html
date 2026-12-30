@@ -6,7 +6,7 @@
 (function(){var p=location.pathname,m,to="/";
 if(m=p.match(/\/collections\/[^/]+\/products\/([^/]+)/))to="/products/"+m[1]+"/";
 else if(/\/(products|collections)(\/|$)/.test(p))to="/collections/all/";
-else if(m=p.match(/\/policies\/([^/]+)/))to="/policy.html?p="+m[1];
+else if(/\/policies(\/|$)/.test(p))to="/policies/refund-policy/";
 else if(/\/pages\/contact/.test(p))to="/contact.html";
 location.replace(to);})();
 </script></head><body style="background:#0b0b0c"></body></html>
