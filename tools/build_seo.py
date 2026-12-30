@@ -293,6 +293,8 @@ def main():
     for ph, p in by_handle.items():             # Shopify also served /collections/all/products/<handle>
         stub(f"collections/all/products/{ph}", f"products/{ph}/", p["title"]); count += 1
     stub("pages/contact", "contact.html", "Contact"); count += 1
+    stub("pages/refund-return-policy", "policies/refund-policy/", "Refund policy"); count += 1
+    stub("pages/terms-of-service", "policies/terms-of-service/", "Terms of service"); count += 1
     texts = policy_texts()
     for p in POLICIES:
         policy_page(p, *texts[p])
@@ -301,13 +303,15 @@ def main():
     urls += [SITE + collection_path(h) for h in collections]
     urls += [SITE + product_path(h) for h in by_handle]
     urls += [f"{SITE}/policies/{p}/" for p in POLICIES]
-    with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8", newline="\n") as f:
-        f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
-        f.writelines(f"  <url><loc>{html.escape(u)}</loc></url>\n" for u in urls)
-        f.write("</urlset>\n")
+    # the same list under two names: Search Console kept answering "Couldn't fetch" for sitemap.xml (December 2026)
+    for name in ("sitemap.xml", "sitemap-pages.xml"):
+        with open(os.path.join(ROOT, name), "w", encoding="utf-8", newline="\n") as f:
+            f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+            f.writelines(f"  <url><loc>{html.escape(u)}</loc></url>\n" for u in urls)
+            f.write("</urlset>\n")
     with open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write("User-agent: *\nDisallow: /checkout.html\nDisallow: /order.html\n\n"
-                f"Sitemap: {SITE}/sitemap.xml\n")
+                f"Sitemap: {SITE}/sitemap.xml\nSitemap: {SITE}/sitemap-pages.xml\n")
     print(f"{len(products)} product pages, {len(collections) + 1} collection pages, {len(POLICIES)} policy pages, "
           f"{count} old addresses forwarded, {len(urls)} pages in sitemap.xml")
     stamp()

@@ -3,3 +3,4 @@ Disallow: /checkout.html
 Disallow: /order.html
 
 Sitemap: https://bravik.fit/sitemap.xml
+Sitemap: https://bravik.fit/sitemap-pages.xml

@@ -247,12 +247,38 @@ def build_shorts(s):
                 vi={c: pre + f + ".png" for c, f in s["colors"]}, body=s["body"])
 
 
+def artwork(p):
+    """What a piece looks like: the first paragraph of its own description."""
+    return p["body"].split("<p>", 1)[1].split("</p>", 1)[0]
+
+
+def set_handle(shirt, bottom, sleeve):
+    return f"set-{shirt['slug']}-{'long-sleeve-' if sleeve == LS else ''}shirt-{bottom['slug']}-{bottom['type'].lower()}"
+
+
+def pairings(sets, products):
+    """The matched designs of a set collection, each described by its own artwork (long and short sleeve share a line)."""
+    by_handle = {p["handle"]: p for p in products}
+    rows = []
+    for s in sets:
+        if s["sleeve"] != LS:
+            continue
+        shirt, bottom = by_handle[s["shirt"]], by_handle[s["bottom"]]
+        kind = "oversized pants" if s["kind"] == "Pants" else "gym shorts"
+        rows.append(f"<h3>{shirt['design']} shirt + {bottom['design']} {s['kind'].lower()}</h3>"
+                    f"<p>{artwork(shirt)} {artwork(bottom)}</p>"
+                    f"<p>See the {shirt['design']} and {bottom['design']} {kind} set with "
+                    f"<a href=\"/products/{set_handle(shirt, bottom, LS)}\">long sleeves</a> or "
+                    f"<a href=\"/products/{set_handle(shirt, bottom, SS)}\">short sleeves</a>.</p>")
+    return "\n".join(rows)
+
+
 def build_set(shirt, bottom, sleeve):
     is_pants = bottom["type"] == "Pants"
     kind = "Pants" if is_pants else "Shorts"
     long_ = sleeve == LS
     sleeve_word = "Long Sleeve" if long_ else "Short Sleeve"
-    handle = f"set-{shirt['slug']}-{'long-sleeve-' if long_ else ''}shirt-{bottom['slug']}-{kind.lower()}"
+    handle = set_handle(shirt, bottom, sleeve)
     under = lambda s: s.replace("-", "_")
     mock = f"set_{'ls_' if long_ else ''}{under(shirt['slug'])}_{under(bottom['slug'])}_{kind.lower()}.png"
     shirt_colors = shirt["options"][0][1]
@@ -264,14 +290,16 @@ def build_set(shirt, bottom, sleeve):
     bottom_label = f"{bottom['design']} oversized pants" if is_pants else f"{bottom['design']} gym shorts"
     bottom_li = f"{bottom['design']} oversized drawstring pants" if is_pants else f"{bottom['design']} drawstring shorts"
     body = (
-        f"<p>The {shirt['design']} {sleeve_word.lower()} compression shirt pairs with {bottom_label} in this BRAVIK gothic gym wear set. "
-        "Choose the color of each piece using the options above.</p>"
-        f"<p>Buy the set and save $3 compared with buying the shirt and {kind.lower()} separately.</p>"
+        f"<p>The {shirt['design']} {sleeve_word.lower()} compression shirt with {bottom_label}, matched as one gothic gym wear set.</p>"
+        f"<h3>The shirt</h3><p>{artwork(shirt)} This set has the {'long' if long_ else 'short'} sleeve version, in {listed(shirt_colors)}.</p>"
+        f"<h3>The {kind.lower()}</h3><p>{artwork(bottom)} Available in {listed(bottom_colors)}.</p>"
+        f"<p>Choose the color of each piece using the options above. Buy the set and save $3 compared with buying the shirt and {kind.lower()} separately.</p>"
         f"<ul>\n<li>{shirt['design']} compression shirt with {'long' if long_ else 'short'} sleeves</li>\n<li>{bottom_li}</li>\n"
         f"<li>Sizes {size_text}; the selected size applies to both pieces</li>\n</ul>"
         "<p>Compare both size charts before ordering. Measurements are in centimeters.</p>"
         f"<p>Explore the individual <a href=\"/products/{shirt['handle']}\">{shirt['design']} compression shirt</a> and "
-        f"<a href=\"/products/{bottom['handle']}\">{bottom_label}</a>, or browse all "
+        f"<a href=\"/products/{bottom['handle']}\">{bottom_label}</a>, see this set with "
+        f"<a href=\"/products/{set_handle(shirt, bottom, SS if long_ else LS)}\">{'short' if long_ else 'long'} sleeves</a>, or browse all "
         "<a href=\"/collections/sets\">matching gym wear sets</a>.</p>"
     )
     chart = SET_PANTS_CHART if is_pants else SHORTS_CHART
@@ -285,6 +313,18 @@ def build_set(shirt, bottom, sleeve):
                 options=[["Shirt Color", shirt_colors], [f"{kind} Color", bottom_colors], ["Size", sizes]],
                 price=SET_PRICE[0], compare=SET_PRICE[1],
                 images=[mock] + shirt_imgs + bottom_imgs + [SHIRT_CHART, chart], vi=vi, body=body)
+
+
+# Longer copy shown under the products on /collections/sets/
+SETS_MORE = """<h2>Which set is right for you?</h2>
+<h3>Tracksuits</h3>
+<p>An oversized zip up hoodie in heavyweight 380 GSM cotton with matching oversized pants. 15 designs, sizes S to 3XL. See the <a href="/collections/tracksuits">gothic tracksuits</a>.</p>
+<h3>Shirt sets</h3>
+<p>A close-fitting compression shirt, long or short sleeve, with oversized drawstring pants. 11 shirt designs, sizes S to 2XL. See the <a href="/collections/shirt-sets">shirt and pants sets</a>.</p>
+<h3>Shorts sets</h3>
+<p>The same compression shirts with relaxed drawstring gym shorts that have side pockets. Sizes S to XL. See the <a href="/collections/shorts-sets">shirt and shorts sets</a>.</p>
+<h2>Choosing one size for two pieces</h2>
+<p>A set comes in one size for both pieces. Compression shirts fit close and the pants, shorts and hoodies are relaxed, so check the size chart of each piece on the product page. If you need two different sizes, order the pieces separately.</p>"""
 
 
 # Longer copy shown under the products on /collections/shirts/
@@ -613,6 +653,15 @@ def main():
         dict(handle="frontpage", title="Featured Gym Wear", products=idx([65]),
              description="<p>Discover featured pieces from BRAVIK, where gothic graphics meet gym wear and everyday style.</p><p>Explore the full range of <a href=\"/collections/shirts\">compression shirts</a>, <a href=\"/collections/pants\">oversized pants</a>, <a href=\"/collections/shorts\">gym shorts</a> and <a href=\"/collections/sets\">matching sets</a>.</p>"),
     ]
+
+    by_collection = {c["handle"]: c for c in collections}
+    for name, heading in (("shirt-sets", "The shirt and pants pairings"), ("shorts-sets", "The shirt and shorts pairings")):
+        by_collection[name]["more"] = f"<h2>{heading}</h2>\n" + pairings([p for p in sets if p["group"] == name], products)
+    by_collection["tracksuits"]["more"] = "<h2>The tracksuit designs</h2>\n" + "\n".join(
+        f"<h3>{p['design']}</h3><p>{' '.join(x.split('</p>')[0] for x in p['body'].split('<p>')[2:3])} "
+        f"<a href=\"/products/{p['handle']}\">See the {p['design']} tracksuit</a>.</p>"
+        for p in products if p.get("group") == "tracksuits")
+    by_collection["sets"]["more"] = SETS_MORE
 
     images = sorted({i for p in products for i in p["images"]})
     data = dict(products=products, collections=collections)
