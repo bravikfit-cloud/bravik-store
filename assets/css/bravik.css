@@ -29,8 +29,13 @@ button{font:inherit;color:inherit}
 .announce button{background:none;border:0;cursor:pointer;height:38px;color:#d8cfcc;font-size:14px}
 .announce button[hidden]{display:block;visibility:hidden}
 .announce__slides{position:relative;text-align:center;overflow:hidden;height:38px}
-.announce__slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-decoration:none;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s;pointer-events:none}
-.announce__slide.is-active{opacity:1;transform:none;pointer-events:auto}
+.announce__slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-decoration:none;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .4s,transform .4s,visibility .4s;pointer-events:none;line-height:1.4;text-wrap:balance}
+.announce__slide.is-active{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+a.announce__slide:hover{text-decoration:underline;text-underline-offset:4px}
+a.announce__slide:focus-visible{outline-offset:-4px}
+/* over the hero image on the home page */
+.br-campaign__visual .announce{position:absolute;inset:0 0 auto;z-index:2;background:rgb(11 11 12 / .62);border-bottom-color:#ffffff1f}
+@media(max-width:749px){.announce{letter-spacing:.08em}}
 
 /* ------------------------------------------------ header */
 .site-header{position:sticky;top:0;z-index:30;background:rgb(11 11 12 / .94);backdrop-filter:blur(10px);border-bottom:1px solid var(--br-line)}
@@ -104,7 +109,7 @@ button{font:inherit;color:inherit}
 .br-campaign__visual{position:relative;overflow:hidden;aspect-ratio:2.16;background:#101315}
 .br-campaign__image{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 43%}
 .br-campaign__beam{position:absolute;inset:0;background:linear-gradient(110deg,transparent 36%,#e3eee906 45%,#e3eee90b 50%,transparent 60%);animation:br-campaign-light 14s ease-in-out infinite alternate;pointer-events:none}
-.br-campaign__issue{position:absolute;inset-block-start:25px;inset-inline-end:var(--lux-space);font-size:9px;letter-spacing:.22em;color:#e7e4df9c}
+.br-campaign__issue{position:absolute;inset-block-start:56px;inset-inline-end:var(--lux-space);font-size:9px;letter-spacing:.22em;color:#e7e4df9c}
 .br-campaign__title{position:absolute;left:6.5%;bottom:8%}
 .br-campaign .br-lux-kicker{display:flex;gap:10px;align-items:center;font-size:8px}
 .br-campaign h1{font:500 clamp(24px,4.2vw,92px)/1.08 var(--font-display);letter-spacing:.005em;margin-top:8px;color:var(--br-paper);text-shadow:0 2px 18px #000c}
@@ -444,7 +449,7 @@ body.search-open .drawer-overlay{opacity:1;pointer-events:auto}
 }
 @media(max-width:749px){
   .br-campaign__visual{aspect-ratio:1600/893}
-  .br-campaign__issue{inset-block-start:12px;font-size:6px}
+  .br-campaign__issue{inset-block-start:46px;font-size:6px}
   .br-campaign__title{bottom:7%}
   .br-campaign__title .br-lux-kicker{display:none}
   .br-campaign h1{margin-top:0}

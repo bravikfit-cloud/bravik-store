@@ -15,8 +15,12 @@ window.BRAVIK_CONFIG = {
   taxDisplay: "included",
 
   // Announcement bar slides (rotates like the Shopify header).
+  // {country} and {days} are filled in for the visitor; "otherwise" shows when their country isn't known or isn't delivered to.
   announcements: [
-    { text: "BRAVIK - FORGED IN DISCIPLINE", href: "" }
+    { text: "Tracked delivery to {country} in {days} days", otherwise: "Tracked shipping on every order", href: "/policies/shipping-policy/" },
+    { text: "Buy the set and save", href: "/collections/sets/" },
+    { text: "14-day returns on unworn items", href: "/policies/refund-policy/" },
+    { text: "Secure checkout · 3D Secure supported", href: "" }
   ],
 
   /* ---------------- CHECKOUT ----------------

@@ -167,8 +167,9 @@
      the backend's config.yaml (python -m scripts.export_shipping). Calendar days, counted from today. */
   const delivered = (code) => !((window.BRAVIK_SHIPPING || {}).not_delivered || []).includes(code);
   const TIMES_KEY = "bravik-delivery-times";
+  let liveTimes = null;
   function liveDeliveryTimes() {
-    return api("/api/store/delivery-times").then((t) => {
+    return liveTimes = liveTimes || api("/api/store/delivery-times").then((t) => {
       if (!t || !t.countries) throw new Error("No delivery times");
       try { localStorage.setItem(TIMES_KEY, JSON.stringify(t)); } catch (e) {}
       return t;
@@ -188,10 +189,24 @@
     const vat = !pct ? "" : CFG.taxDisplay === "included" ? "incl. VAT, " : `+ ${pct}% VAT, `;
     return `<p class="bravik-delivery bravik-delivery--cost"><strong>Delivery cost ${where}:</strong> ${cost ? `${money(shown)} <span style="opacity:.7">(${vat}${extra ? "for one item" : "per order"})</span>` : "Free"}</p>`;
   }
-  function deliveryHTML(p, live) {
+  function deliveryTimes(live) {
     let seen = null;
     try { seen = JSON.parse(localStorage.getItem(TIMES_KEY)); } catch (e) {}
-    const ship = live || (seen && seen.countries ? seen : window.BRAVIK_SHIPPING);
+    return live || (seen && seen.countries ? seen : window.BRAVIK_SHIPPING);
+  }
+  /* An announcement's text, with {country} and {days} filled in for this visitor */
+  const THE = "AE BS CF CG CD DO GB GM KM KY MH MV NL PH SB SC TC US VG VI".split(" ");
+  function announcementText(a, live) {
+    if (!/\{(country|days)\}/.test(a.text)) return a.text;
+    const ship = deliveryTimes(live), code = detectCountry();
+    const m = /(\d+)(?:\s*[-–]\s*(\d+))?/.exec((ship && code && (ship.countries[code] || ship.default)) || "");
+    let name = "";
+    try { name = new Intl.DisplayNames(["en"], { type: "region", fallback: "none" }).of(code) || ""; } catch (e) {}
+    if (!m || !name || !delivered(code)) return a.otherwise;
+    return a.text.replace("{country}", (THE.includes(code) ? "the " : "") + name).replace("{days}", m[0].replace(/\s*-\s*/, "–"));
+  }
+  function deliveryHTML(p, live) {
+    const ship = deliveryTimes(live);
     if (!ship) return "";
     const code = detectCountry();
     if (!delivered(code)) return `<p class="bravik-delivery"><strong>Sorry, we don’t deliver to ${esc(new Intl.DisplayNames(["en"], { type: "region" }).of(code))}.</strong></p>`;
@@ -372,7 +387,7 @@
       <a class="skip-link" href="#main">Skip to content</a>
       <aside class="announce" aria-label="Announcements">
         <button type="button" data-ann="-1" aria-label="Previous announcement"${ann.length < 2 ? " hidden" : ""}>‹</button>
-        <div class="announce__slides">${ann.map((a, i) => a.href ? `<a class="announce__slide${i ? "" : " is-active"}" href="${a.href}">${esc(a.text)}</a>` : `<span class="announce__slide${i ? "" : " is-active"}">${esc(a.text)}</span>`).join("")}</div>
+        <div class="announce__slides">${ann.map((a, i) => a.href ? `<a class="announce__slide${i ? "" : " is-active"}" href="${a.href}">${esc(announcementText(a))}</a>` : `<span class="announce__slide${i ? "" : " is-active"}">${esc(announcementText(a))}</span>`).join("")}</div>
         <button type="button" data-ann="1" aria-label="Next announcement"${ann.length < 2 ? " hidden" : ""}>›</button>
       </aside>
       <header class="site-header">
@@ -436,6 +451,7 @@
 
     // announcement rotation
     let a = 0; const slides = $$(".announce__slide");
+    if (API) liveDeliveryTimes().then((t) => slides.forEach((s, i) => { s.textContent = announcementText(ann[i], t); })).catch(() => {});
     const show = (d) => { slides[a].classList.remove("is-active"); a = (a + d + slides.length) % slides.length; slides[a].classList.add("is-active"); };
     $$("[data-ann]").forEach((b) => b.addEventListener("click", () => show(+b.dataset.ann)));
     setInterval(() => !document.documentElement.classList.contains("br-motion-off") && show(1), 5000);
@@ -596,6 +612,7 @@
       </section>
       ${reviewsHTML()}
     </div>`;
+    $(".br-campaign__visual").prepend($(".announce"));  // on the home page the announcements lie over the hero image
     loadReviews();
   }
 
