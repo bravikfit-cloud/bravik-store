@@ -54,13 +54,15 @@ a.announce__slide:focus-visible{outline-offset:-4px}
 .site-sets.is-open .site-sets__menu{display:block}
 .site-sets__menu a{display:block}
 .site-sets__menu a:not(:last-child){border-bottom:1px solid #221d20}
-@media(min-width:1280px) and (max-width:1439px){.site-header__row{gap:20px}.site-nav{gap:16px}.site-shop{gap:18px}}
-@media(min-width:750px) and (max-width:1279px){
+@media(min-width:750px) and (max-width:1699px){
   :root{--header-h:122px}
   .site-header__row{padding-bottom:46px;min-height:122px}
   .site-shop{top:auto;bottom:0;transform:translateX(-50%)}
 }
-.site-logo img{height:46px;width:auto}
+/* the emblem's file is square with empty space above and below, which object-fit crops away */
+.site-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.site-logo img{width:76px;height:62px;object-fit:cover}
+.site-logo span{font:600 34px/1 var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:#fff}
 .site-actions{display:flex;justify-content:flex-end;gap:6px}
 .icon-btn{position:relative;background:none;border:0;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;color:var(--br-paper);text-decoration:none}
 .icon-btn svg{width:20px;height:20px}
@@ -80,8 +82,22 @@ a.announce__slide:focus-visible{outline-offset:-4px}
   .site-sets>button:before{width:8px;height:8px;margin-right:6px}
   .site-sets__menu{position:static;min-width:0;border:0;box-shadow:none;background:none;padding:0 0 0 18px}
   .site-sets__menu a:last-child{border-bottom:1px solid #221d20}
-  .site-logo{justify-self:center}
-  .site-logo img{height:38px}
+  .menu-toggle{margin-left:-12px}
+  .site-logo{gap:6px;justify-self:start}
+  .site-logo img{width:54px;height:44px}
+  .site-logo span{font-size:25px;letter-spacing:.04em}
+  .site-actions{gap:0}
+}
+
+@media(max-width:399px){
+  .site-header__row{gap:2px}
+  .site-header .icon-btn{width:38px}
+  .site-actions{margin-right:-8px}
+}
+@media(max-width:359px){
+  .site-logo{gap:3px}
+  .site-logo img{width:42px;height:36px}
+  .site-logo span{font-size:20px}
 }
 
 /* ------------------------------------------------ shared buttons & type */

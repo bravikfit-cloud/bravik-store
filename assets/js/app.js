@@ -393,7 +393,7 @@
       <header class="site-header">
         <div class="site-header__row">
           <button type="button" class="icon-btn menu-toggle" data-menu aria-label="Menu" aria-expanded="false">${ICON.menu}</button>
-          <a class="site-logo" href="/"><img src="/assets/img/brand/bravik-logo.png" alt="Bravik" width="120" height="46"></a>
+          <a class="site-logo" href="/"><img src="/assets/img/brand/bravik-logo.png" alt="" width="76" height="62"><span>Bravik</span></a>
           <nav class="site-nav" id="site-nav" aria-label="Primary">
             ${navLink("/", "Home", page === "home")}${navLink("/collections/all/", "Catalog", page === "collection" && !inSets && !shop.some(([h]) => h === here))}
             <div class="site-shop">
