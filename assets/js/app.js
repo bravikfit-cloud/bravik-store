@@ -548,6 +548,52 @@
     applyFx(box);
   }
 
+  /* ------------------------------------------------ home hero: slides every 5 seconds
+     Waits while the mouse or keyboard is on it, the tab is hidden, or motion is paused. Arrows, dots and swipes always work. */
+  function initHero() {
+    const box = $("[data-hero]"), slides = $$("[data-slide]", box), dots = $$("[data-hero-dot]", box);
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    let at = 0, timer = 0, busy = false;
+    // the other pictures load once the page is done, so the first one shows as fast as before
+    const load = () => $$("[data-src]", box).forEach((im) => {
+      $$("[data-srcset]", im.parentElement).forEach((s) => { s.srcset = s.dataset.srcset; });
+      im.src = im.dataset.src; im.removeAttribute("data-src");
+    });
+    if (document.readyState === "complete") load(); else window.addEventListener("load", load, { once: true });
+    const go = async (to, dir) => {
+      to = (to + slides.length) % slides.length;
+      if (to === at || busy) return;
+      busy = true;
+      load();
+      const from = slides[at], next = slides[to];
+      try { await $("img", next).decode(); } catch (e) {}
+      next.style.transition = "none"; next.style.transform = `translateX(${dir * 100}%)`; next.classList.add("is-active"); next.inert = false;
+      next.offsetWidth;  // the start position must apply before the slide moves
+      next.style.transition = ""; next.style.transform = "";
+      from.style.transform = `translateX(${dir * -100}%)`; from.inert = true;
+      dots.forEach((d, i) => i === to ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current"));
+      at = to;
+      // the old slide stays until the new one has really arrived, also on slow phones
+      const done = () => { clearTimeout(late); next.removeEventListener("transitionend", ended); from.classList.remove("is-active"); from.style.transform = ""; busy = false; };
+      const ended = (e) => { if (e.target === next) done(); };
+      const late = setTimeout(done, document.documentElement.classList.contains("br-motion-off") || still.matches ? 50 : 2000);
+      next.addEventListener("transitionend", ended);
+    };
+    const wait = () => { clearInterval(timer); timer = setInterval(() => {
+      if (document.hidden || still.matches || document.documentElement.classList.contains("br-motion-off") || box.matches(":hover") || box.querySelector(":focus-visible")) return;
+      go(at + 1, 1);
+    }, 5000); };
+    $$("[data-hero-step]", box).forEach((b) => b.addEventListener("click", () => { go(at + +b.dataset.heroStep, +b.dataset.heroStep); wait(); }));
+    dots.forEach((d, i) => d.addEventListener("click", () => { go(i, i > at ? 1 : -1); wait(); }));
+    let x = 0, y = 0;
+    box.addEventListener("touchstart", (e) => { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
+    box.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { const d = dx < 0 ? 1 : -1; go(at + d, d); wait(); }
+    }, { passive: true });
+    wait();
+  }
+
   /* ------------------------------------------------ reveal on scroll */
   function initReveal() {
     if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -597,13 +643,33 @@
     ].map((h) => BY_HANDLE[h]);
     const featuredColor = { "bravik-hoodie-02-raven-wings": "White / Blue Print", "bravik-hoodie-03-tribal-crest": "Light Grey",
       "bravik-shirt-12-thorn-cross": "Black", "bravik-shirt-03-twin-fang": "White / Blue Print", "bravik-shirt-01-thorn-crest": "Black / Red Print", "bravik-shirt-11-thorn-wings": "White" };
+    // the slides after the athlete photo; each picture has a wide file and a -phone file in assets/img/hero/
+    const HERO = [
+      { pic: "hoodies", kicker: "Heavyweight 380 GSM cotton", head: "Oversized zip up hoodies.", cta: "Shop hoodies", href: url.collection("hoodies"),
+        alt: "Models wearing Bravik oversized zip up hoodies: black with red tribal graphics, white with teal wings, and black with a silver tribal crest." },
+      { pic: "red", kicker: "Thorn Cross compression shirt", head: "", cta: "Shop this shirt", href: url.product("bravik-shirt-12-thorn-cross") + "?color=Black",
+        alt: "Bravik, built for performance. Black gothic compression shirt in a red cathedral gym: reinforced flatlock seams, gothic designs, 4-way compression fit, moisture wicking." },
+      { pic: "shirts", kicker: "Short and long sleeve", head: "Gothic compression shirts.", cta: "Shop shirts", href: url.collection("shirts"),
+        alt: "Athletes in a gym wearing Bravik compression shirts: black with a red graphic, black with a silver cross on the back, and white with navy wings." },
+    ];
     $("#main").innerHTML = `<div class="br-lux">
-      <section class="br-campaign" aria-labelledby="hero-title">
-        <div class="br-campaign__visual">
+      <section class="br-campaign" aria-label="Featured" aria-roledescription="carousel">
+        <div class="br-campaign__visual" data-hero>
+          <div class="br-campaign__slide is-active" data-slide role="group" aria-roledescription="slide" aria-label="1 of ${HERO.length + 1}">
           <img src="/assets/img/brand/bravik-athlete-campaign.webp" alt="Bravik — built for performance. Athlete wearing a black gothic graphic shirt in a gym." class="br-campaign__image" fetchpriority="high">
           <div class="br-campaign__beam" aria-hidden="true"></div>
           <span class="br-campaign__issue" aria-hidden="true">BR / 001</span>
-          <div class="br-campaign__title"><p class="br-lux-kicker"><span class="br-campaign__pulse" aria-hidden="true"></span>Bravik / Gothic athletic wear</p><h1 id="hero-title">Wear your mindset.</h1></div>
+          <div class="br-campaign__title"><p class="br-lux-kicker"><span class="br-campaign__pulse" aria-hidden="true"></span>Bravik / Gothic athletic wear</p><h1 class="br-campaign__head">Wear your mindset.</h1></div>
+          <a class="br-lux-button br-campaign__cta" href="${url.collection("all")}">Shop all <span aria-hidden="true">↗</span></a>
+          </div>
+          ${HERO.map((s, i) => `<div class="br-campaign__slide br-campaign__slide--shade" data-slide role="group" aria-roledescription="slide" aria-label="${i + 2} of ${HERO.length + 1}" inert>
+            <picture><source media="(max-width:749px)" data-srcset="/assets/img/hero/${s.pic}-phone.webp"><img data-src="/assets/img/hero/${s.pic}.webp" alt="${esc(s.alt)}" class="br-campaign__image" draggable="false"></picture>
+            <div class="br-campaign__title"><p class="br-lux-kicker"><span class="br-campaign__pulse" aria-hidden="true"></span>${s.kicker}</p>${s.head ? `<h2 class="br-campaign__head">${s.head}</h2>` : ""}</div>
+            <a class="br-lux-button br-campaign__cta" href="${s.href}">${s.cta} <span aria-hidden="true">↗</span></a>
+          </div>`).join("")}
+          <button type="button" class="br-campaign__arrow br-campaign__arrow--prev" data-hero-step="-1" aria-label="Previous slide">‹</button>
+          <button type="button" class="br-campaign__arrow br-campaign__arrow--next" data-hero-step="1" aria-label="Next slide">›</button>
+          <div class="br-campaign__dots">${[null, ...HERO].map((s, i) => `<button type="button" data-hero-dot="${i}" aria-label="Show slide ${i + 1}"${i ? "" : ' aria-current="true"'}></button>`).join("")}</div>
         </div>
       </section>
       <div class="br-lux-marquee" role="img" aria-label="${QUOTES.join(" ")}"><div class="br-lux-marquee__track" aria-hidden="true">${QUOTES.map((q) => `<span>${q} <b>✦</b></span>`).join("").repeat(2)}</div></div>
@@ -638,6 +704,7 @@
       ${reviewsHTML()}
     </div>`;
     $(".br-campaign__visual").prepend($(".announce"));  // on the home page the announcements lie over the hero image
+    initHero();
     loadReviews();
   }
 
