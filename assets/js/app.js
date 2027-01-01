@@ -848,6 +848,21 @@
       <img src="${img(BY_HANDLE[COLLECTIONS[h].products[0]].images[0])}" alt="" width="600" height="600">
       <span><strong>${name}</strong><small>${pieces}</small><small>${COLLECTIONS[h].products.length} sets</small></span></a>`).join("")}</nav>`;
 
+  const PER_PAGE = 12;
+  // Previous 1 … 4 5 6 … 8 Next
+  function pagerHTML(at, pages) {
+    const to = (n) => { const u = new URL(location.href); if (n > 1) u.searchParams.set("page", n); else u.searchParams.delete("page"); return esc(u.pathname + u.search); };
+    const near = at === 1 ? [2, 3] : at === pages ? [at - 2, at - 1] : [at - 1, at, at + 1];
+    const show = [...new Set([1, ...near, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+    const step = (n, name, arrow, cls) => n < 1 || n > pages ? `<span class="pager__step ${cls}" aria-hidden="true">${arrow}</span>` : `<a class="pager__step ${cls}" href="${to(n)}" rel="${name === "Next" ? "next" : "prev"}" aria-label="${name} page">${arrow}</a>`;
+    const nums = show.map((n, i) => {
+      const gap = n - (show[i - 1] || n);
+      const before = gap === 2 ? `<a href="${to(n - 1)}" aria-label="Page ${n - 1}">${n - 1}</a>` : gap > 2 ? '<span class="pager__gap" aria-hidden="true">…</span>' : "";
+      return before + `<a href="${to(n)}" aria-label="Page ${n}"${n === at ? ' aria-current="page"' : ""}>${n}</a>`;
+    }).join("");
+    return step(at - 1, "Previous", "‹ <b>Previous</b>", "pager__prev") + nums + step(at + 1, "Next", "<b>Next</b> ›", "pager__next");
+  }
+
   function pageCollection() {
     const handle = HANDLE || params.get("handle") || "all";
     const q = HANDLE ? "" : params.get("q") || "";
@@ -878,6 +893,7 @@
           <label>Sort by <select class="select" data-sort autocomplete="off">${Object.entries(SORTS).map(([v, name]) => `<option value="${v}"${v === sorted ? " selected" : ""}>${name}</option>`).join("")}</select></label>
         </div>
         <div class="br-lux-products" data-grid></div>
+        <nav class="pager" aria-label="Pages" data-pager hidden></nav>
         ${q ? "" : `<section class="collection-more rte">${localizeLinks(col.description + (col.more || ""))}<p>Shop by style: ${STYLES.map((h) => `<a href="${url.collection(h)}">${esc(COLLECTIONS[h].title)}</a>`).join(", ")}.</p></section>`}
       </div>`;
     const grid = $("[data-grid]");
@@ -888,13 +904,20 @@
       if (s === "price-desc") l.sort((a, b) => b.price - a.price);
       if (s === "az") l.sort((a, b) => a.title.localeCompare(b.title));
       if (s === "za") l.sort((a, b) => b.title.localeCompare(a.title));
-      $("[data-count]").textContent = `${l.length} product${l.length === 1 ? "" : "s"}`;
-      grid.innerHTML = l.length ? l.map((p, i) => cardHTML(p, i)).join("") : `<div class="empty-state" style="grid-column:1/-1">No products found. <a href="${url.collection("all")}">View all pieces</a></div>`;
+      // ?page=… in the address, so that Back, refresh and shared links keep the page
+      const pages = Math.max(1, Math.ceil(l.length / PER_PAGE));
+      const at = Math.min(pages, Math.max(1, parseInt(new URLSearchParams(location.search).get("page"), 10) || 1)), from = (at - 1) * PER_PAGE;
+      $("[data-count]").textContent = pages > 1 ? `${from + 1}–${Math.min(l.length, from + PER_PAGE)} of ${l.length} products` : `${l.length} product${l.length === 1 ? "" : "s"}`;
+      const pager = $("[data-pager]");
+      pager.hidden = pages < 2;
+      pager.innerHTML = pages < 2 ? "" : pagerHTML(at, pages);
+      grid.innerHTML = l.length ? l.slice(from, from + PER_PAGE).map((p, i) => cardHTML(p, from + i)).join("") : `<div class="empty-state" style="grid-column:1/-1">No products found. <a href="${url.collection("all")}">View all pieces</a></div>`;
       applyFx(grid);
     };
     const sort = $("[data-sort]"), cat = $("[data-category]");
     sort.addEventListener("change", () => {
       const u = new URL(location.href);  // the address keeps the order, so Back returns to the same list
+      u.searchParams.delete("page");     // a new order starts at the first page
       if (sort.value === "featured") u.searchParams.delete("sort"); else u.searchParams.set("sort", sort.value);
       history.replaceState(history.state, "", u);
       draw();
