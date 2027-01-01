@@ -854,7 +854,11 @@
     let list = q ? searchProducts(q) : col.products.map((h) => BY_HANDLE[h]);
     const title = q ? `Search: “${esc(q)}”` : esc(col.heading || col.title);
     if (!HANDLE) document.title = (q ? "Search" : col.title) + " | Bravik";
-    const chips = ["all", "shirts", "hoodies", "pants", "shorts", "sets", "thorn-series", "tribal-series", "gothic-lettering", "no-gi-mma-kit"];
+    const STYLES = ["thorn-series", "tribal-series", "gothic-lettering", "no-gi-mma-kit"];
+    const SORTS = { featured: "Featured", "price-asc": "Price, low to high", "price-desc": "Price, high to low", az: "Name, A–Z", za: "Name, Z–A" };
+    const sorted = SORTS[params.get("sort")] ? params.get("sort") : "featured";
+    const here = q ? "" : col.handle;
+    const pick = (h) => `<option value="${h}"${h === here ? " selected" : ""}>${h === "sets" ? "All sets" : esc(COLLECTIONS[h].title)}</option>`;
     $("#main").innerHTML = `
       <div class="breadcrumbs"><span><a href="/">Home</a> &nbsp;/&nbsp; ${!q && col.parent ? `<a href="${url.collection(col.parent)}">Sets</a> &nbsp;/&nbsp; ` : ""}${q ? "Search" : esc(col.title)}</span><span class="breadcrumbs__tag">Forged in discipline</span></div>
       <div class="page br-lux">
@@ -862,16 +866,18 @@
           <div><p class="br-lux-kicker">The collection</p><h1 class="page-title">${title}</h1></div>
           ${q ? `<div class="rte"><p>${list.length} result${list.length === 1 ? "" : "s"}.</p></div>` : ""}
         </div>
-        <nav class="chips" aria-label="Collections" style="margin-bottom:22px">${chips.map((c) => `<a class="chip" href="${url.collection(c)}"${c === (col.parent || col.handle) && !q ? ' aria-current="page"' : ""}>${esc(COLLECTIONS[c].title)}</a>`).join("")}</nav>
         ${!q && (col.handle === "sets" || col.parent === "sets") ? setTiles(col.handle) : ""}
         <div class="collection-tools">
           <span data-count></span>
-          <label>Sort by <select class="select" data-sort>
-            <option value="featured">Featured</option><option value="price-asc">Price, low to high</option><option value="price-desc">Price, high to low</option><option value="az">Alphabetically, A–Z</option><option value="za">Alphabetically, Z–A</option>
+          <label>Category <select class="select" data-category autocomplete="off">
+            ${q ? '<option value="" selected disabled>Search results</option>' : ""}${["all", "shirts", "hoodies", "pants", "shorts"].map(pick).join("")}
+            <optgroup label="Sets">${["sets", ...SET_GROUPS.map(([h]) => h)].map(pick).join("")}</optgroup>
+            <optgroup label="Styles">${STYLES.map(pick).join("")}</optgroup>
           </select></label>
+          <label>Sort by <select class="select" data-sort autocomplete="off">${Object.entries(SORTS).map(([v, name]) => `<option value="${v}"${v === sorted ? " selected" : ""}>${name}</option>`).join("")}</select></label>
         </div>
         <div class="br-lux-products" data-grid></div>
-        ${q ? "" : `<section class="collection-more rte">${localizeLinks(col.description + (col.more || ""))}</section>`}
+        ${q ? "" : `<section class="collection-more rte">${localizeLinks(col.description + (col.more || ""))}<p>Shop by style: ${STYLES.map((h) => `<a href="${url.collection(h)}">${esc(COLLECTIONS[h].title)}</a>`).join(", ")}.</p></section>`}
       </div>`;
     const grid = $("[data-grid]");
     const draw = () => {
@@ -885,7 +891,15 @@
       grid.innerHTML = l.length ? l.map((p, i) => cardHTML(p, i)).join("") : `<div class="empty-state" style="grid-column:1/-1">No products found. <a href="${url.collection("all")}">View all pieces</a></div>`;
       applyFx(grid);
     };
-    $("[data-sort]").addEventListener("change", draw);
+    const sort = $("[data-sort]"), cat = $("[data-category]");
+    sort.addEventListener("change", () => {
+      const u = new URL(location.href);  // the address keeps the order, so Back returns to the same list
+      if (sort.value === "featured") u.searchParams.delete("sort"); else u.searchParams.set("sort", sort.value);
+      history.replaceState(history.state, "", u);
+      draw();
+    });
+    cat.addEventListener("change", () => { location.href = url.collection(cat.value) + (sort.value === "featured" ? "" : "?sort=" + sort.value); });
+    window.addEventListener("pageshow", () => { cat.value = here; });  // after Back the browser would restore the other category
     draw();
   }
 
