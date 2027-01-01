@@ -495,6 +495,19 @@ body.search-open .drawer-overlay{opacity:1;pointer-events:auto}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}[data-br-reveal]{transform:none!important;opacity:1!important}}
 
+/* ------------------------------------------------ rounded corners
+   Pictures and cards, buttons, then choices and form boxes. The hero stays edge to edge. */
+:root{--round-card:12px;--round-btn:10px;--round-box:8px}
+.br-lux-card__media,.gallery__main,.set-tiles a,.br-campaign-detail,.br-reviews__card,.review-item,.checkout__summary,.empty-state,.size-charts img{border-radius:var(--round-card)}
+.set-tiles a,.br-campaign-detail,.gallery__thumbs button{overflow:hidden}
+.btn,.br-lux-button,.newsletter form,.toast,.checkout__error,.gallery__thumbs button{border-radius:var(--round-btn)}
+.opt span,.chip,.select,.qty,.field input,.field textarea,.checkout .field select,.ship-method,.currency-picker select,.site-sets__menu,.search-results a,.br-motion,.br-lux-card__view{border-radius:var(--round-box)}
+.line img,.review-item img,.sum-line__img img{border-radius:var(--round-box)}
+.search-results img,.br-lux-card__badge{border-radius:6px}
+.newsletter input{border-radius:9px 0 0 9px}
+.newsletter button{border-radius:0 9px 9px 0}
+@media(max-width:749px){.site-sets__menu{border-radius:0}}
+
 /* ------------------------------------------------ light theme
    Dark is the base look above. The script in each page's head sets data-theme on <html> from the visitor's own choice,
    or else their device. :where() adds no weight, so the hover and selected rules above still win.
