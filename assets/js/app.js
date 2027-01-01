@@ -137,15 +137,15 @@
       chosen = asked;
     }
     const currency = chosen || COUNTRY_CURRENCY[detectCountry()] || CFG.baseCurrency;
-    const picker = $("[data-currency-picker]");
-    if (picker) {
+    // one in the phone menu, one in the footer on larger screens
+    $$("[data-currency-picker]").forEach((picker) => {
       const list = [...new Set(["USD", ...Object.values(COUNTRY_CURRENCY)])].sort();
       picker.innerHTML = list.map((c) => `<option value="${c}"${c === currency ? " selected" : ""}>${c}</option>`).join("");
       picker.onchange = () => { try { localStorage.setItem("bravik-currency", picker.value); } catch (e) {}
         const url = new URL(location.href);
         if (url.searchParams.has("currency")) { url.searchParams.delete("currency"); location.replace(url); } else location.reload();
       };
-    }
+    });
     if (currency === CFG.baseCurrency) return;
     loadRates().then((rates) => {
       if (!rates || !rates[currency]) return;
@@ -406,10 +406,10 @@
               </div>
             </div>
             ${navLink("/contact.html", "Contact", page === "contact")}
+            <label class="currency-picker site-nav__currency"><span>Currency</span><select data-currency-picker></select></label>
             <button type="button" class="site-nav__theme" data-theme-toggle>${ICON.sun}${ICON.moon}<span data-theme-name></span></button>
           </nav>
           <div class="site-actions">
-            <label class="currency-picker"><span class="visually-hidden">Currency</span><select data-currency-picker aria-label="Currency"></select></label>
             <button type="button" class="icon-btn theme-btn" data-theme-toggle>${ICON.sun}${ICON.moon}</button>
             <button type="button" class="icon-btn" data-open-search aria-label="Search">${ICON.search}</button>
             <button type="button" class="icon-btn" data-open-cart aria-label="Cart">${ICON.cart}<span class="cart-count" data-cart-count hidden>0</span></button>
@@ -432,6 +432,7 @@
         </div>
         <div class="footer-bottom">
           <span>© ${new Date().getFullYear()} Bravik</span>
+          <label class="currency-picker footer-currency"><span>Currency</span><select data-currency-picker></select></label>
           <nav class="footer-links" aria-label="Terms and Policies">
             <a href="/policies/privacy-policy/">Privacy policy</a><a href="/policies/terms-of-service/">Terms of service</a><a href="/policies/shipping-policy/">Shipping policy</a><a href="/policies/refund-policy/">Refund policy</a><a href="/policies/contact-information/">Contact information</a>
           </nav>
