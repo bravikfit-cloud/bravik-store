@@ -265,10 +265,10 @@ def collection_page(c, items):
         breadcrumbs(("Home", "/"), *([("Sets", collection_path("sets"))] if c.get("parent") else []), (c["title"], path)))
     above = f'<a href="{collection_path("sets")}">Sets</a> &nbsp;/&nbsp; ' if c.get("parent") else ""
     tiles = set_tiles() if "sets" in (c["handle"], c.get("parent")) else ""
-    more = f'<section class="collection-more rte">{local_links(c["more"])}</section>' if c.get("more") else ""
+    more = f'<section class="collection-more rte">{local_links(c["description"] + c.get("more", ""))}</section>'
     main = (f'<div class="breadcrumbs"><span><a href="/">Home</a> &nbsp;/&nbsp; {above}{esc(c["title"])}</span></div>'
             f'<div class="page br-lux"><div class="collection-head"><div><p class="br-lux-kicker">The collection</p>'
-            f'<h1 class="page-title">{esc(c.get("heading", c["title"]))}</h1></div><div class="rte">{local_links(c["description"])}</div></div>'
+            f'<h1 class="page-title">{esc(c.get("heading", c["title"]))}</h1></div></div>'
             f'{tiles}<div class="br-lux-products">{"".join(card(p) for p in items)}</div>{more}</div>')
     write_page(path, "collection", c["handle"], COLLECTION_TITLES.get(c["handle"], c["title"]),
                summary(c["description"]), image(items[0]["images"][0]), main, data)

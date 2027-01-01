@@ -860,7 +860,7 @@
       <div class="page br-lux">
         <div class="collection-head">
           <div><p class="br-lux-kicker">The collection</p><h1 class="page-title">${title}</h1></div>
-          <div class="rte">${q ? `<p>${list.length} result${list.length === 1 ? "" : "s"}.</p>` : localizeLinks(col.description)}</div>
+          ${q ? `<div class="rte"><p>${list.length} result${list.length === 1 ? "" : "s"}.</p></div>` : ""}
         </div>
         <nav class="chips" aria-label="Collections" style="margin-bottom:22px">${chips.map((c) => `<a class="chip" href="${url.collection(c)}"${c === (col.parent || col.handle) && !q ? ' aria-current="page"' : ""}>${esc(COLLECTIONS[c].title)}</a>`).join("")}</nav>
         ${!q && (col.handle === "sets" || col.parent === "sets") ? setTiles(col.handle) : ""}
@@ -871,7 +871,7 @@
           </select></label>
         </div>
         <div class="br-lux-products" data-grid></div>
-        ${col.more && !q ? `<section class="collection-more rte">${localizeLinks(col.more)}</section>` : ""}
+        ${q ? "" : `<section class="collection-more rte">${localizeLinks(col.description + (col.more || ""))}</section>`}
       </div>`;
     const grid = $("[data-grid]");
     const draw = () => {
