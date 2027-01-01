@@ -338,6 +338,8 @@ a.announce__slide:focus-visible{outline-offset:-4px}
 .option legend,.option__label{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px;padding:0}
 .option legend span{font-weight:400;letter-spacing:.04em;text-transform:none;color:#a99f9c;margin-left:8px}
 .option__list{display:grid;gap:8px}
+.option{position:relative}
+.option__guide{position:absolute;top:-17px;right:0;padding:10px 0;border:0;background:none;color:inherit;font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .option__list--stack{grid-template-columns:1fr}
 .option__list--grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
 .option__list--two{grid-template-columns:1fr 1fr}

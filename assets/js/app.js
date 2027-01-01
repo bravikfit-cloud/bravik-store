@@ -901,9 +901,10 @@
     const optHTML = p.options.map(([name, values], oi) => {
       const isColor = /Color$/.test(name);
       const cls = isColor ? "option__list--stack" : values.length === 2 ? "option__list--two" : "option__list--grid";
+      const guide = charts.length && oi === p.options.findIndex(([n]) => /Size$/.test(n));
       return `<fieldset class="option"><legend>${esc(name)}<span data-sel="${esc(name)}">${esc(sel[name])}</span></legend><div class="option__list ${cls}">
         ${values.map((v) => `<label class="opt"><input type="radio" name="opt${oi}" value="${esc(v)}" data-option="${esc(name)}"${v === sel[name] ? " checked" : ""}><span>${isColor ? `<i class="swatch-dot" style="${swatchStyle(v)}"></i>` : ""}${esc(v)}</span></label>`).join("")}
-      </div></fieldset>`;
+      </div>${guide ? '<button type="button" class="option__guide" data-open-guide>Size guide</button>' : ""}</fieldset>`;
     }).join("");
 
     const related = PRODUCTS.filter((x) => sameKind(x, p) && x.handle !== p.handle);
@@ -936,8 +937,8 @@
               <button type="button" class="btn btn--block btn--buy" data-buy-now>Buy it now</button>
             </form>
             <div class="accordion">
-              <details><summary>Size guide</summary><div class="rte size-charts">${charts.map((c) => `<img src="${img(c)}" alt="Size chart" loading="lazy">`).join("")}<p>Measurements are in centimeters.</p></div></details>
               <details open><summary>Product details</summary><div class="rte">${localizeLinks(p.body)}</div></details>
+              <details data-size-guide><summary>Size guide</summary><div class="rte size-charts">${charts.map((c) => `<img src="${img(c)}" alt="Size chart" loading="lazy">`).join("")}<p>Measurements are in centimeters.</p></div></details>
               <details><summary>Shipping &amp; returns</summary><div class="rte"><p>Orders ship internationally with tracking. The delivery time and cost for your country are shown above and confirmed at checkout. 14-day returns on unworn items — see our <a href="/policies/shipping-policy/">shipping policy</a> and <a href="/policies/refund-policy/">refund policy</a>.</p></div></details>
             </div>
           </div>
@@ -966,6 +967,12 @@
     if (p.type !== "Sets") showImage(variantImage(p, sel));
 
     const form = $("[data-product-form]");
+    $("[data-open-guide]")?.addEventListener("click", () => {
+      const box = $("[data-size-guide]");
+      box.open = true;
+      box.scrollIntoView({ behavior: document.documentElement.classList.contains("br-motion-off") ? "instant" : "smooth" });
+      $("summary", box).focus({ preventScroll: true });
+    });
     form.addEventListener("change", (e) => {
       const name = e.target.dataset.option;
       if (!name) return;
