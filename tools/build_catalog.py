@@ -536,7 +536,7 @@ HOODIES_MORE = f"""
 
 
 # ---------------------------------------------------------------- tracksuits
-TRACKSUIT_PRICE = "75.30"
+TRACKSUIT_PRICE = "73.30"
 # (hoodie slug, pants slug, color of both pieces in the mockup)
 TRACKSUITS = [
     ("crimson-wings", "crimson-thorn", "Black"),
