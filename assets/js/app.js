@@ -863,7 +863,7 @@
       <div class="breadcrumbs"><span><a href="/">Home</a> &nbsp;/&nbsp; ${!q && col.parent ? `<a href="${url.collection(col.parent)}">Sets</a> &nbsp;/&nbsp; ` : ""}${q ? "Search" : esc(col.title)}</span><span class="breadcrumbs__tag">Forged in discipline</span></div>
       <div class="page br-lux">
         <div class="collection-head">
-          <div><p class="br-lux-kicker">The collection</p><h1 class="page-title">${title}</h1></div>
+          <div><h1 class="page-title">${title}</h1></div>
           ${q ? `<div class="rte"><p>${list.length} result${list.length === 1 ? "" : "s"}.</p></div>` : ""}
         </div>
         ${!q && (col.handle === "sets" || col.parent === "sets") ? setTiles(col.handle) : ""}
@@ -926,7 +926,7 @@
     const rel = related.slice(start).concat(related.slice(0, start)).slice(0, 4);
 
     $("#main").innerHTML = `
-      <div class="breadcrumbs"><span><a href="${url.collection("all")}">The collection</a> &nbsp;/&nbsp; ${p.group ? `<a href="${url.collection("sets")}">Sets</a> &nbsp;/&nbsp; ` : ""}<a href="${url.collection(crumbType[0])}">${crumbType[1]}</a></span><span class="breadcrumbs__tag">Forged in discipline</span></div>
+      <div class="breadcrumbs"><span><a href="/">Home</a> &nbsp;/&nbsp; ${p.group ? `<a href="${url.collection("sets")}">Sets</a> &nbsp;/&nbsp; ` : ""}<a href="${url.collection(crumbType[0])}">${crumbType[1]}</a></span><span class="breadcrumbs__tag">Forged in discipline</span></div>
       <div class="page">
         <div class="product">
           <div class="gallery">

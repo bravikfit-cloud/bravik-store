@@ -219,7 +219,7 @@ def product_page(p, products):
     related = [x for x in products if (x["type"], x.get("group")) == (p["type"], group) and x["handle"] != p["handle"]]
     start = products.index(p) % max(1, len(related))
     related = (related[start:] + related[:start])[:4]
-    main = (f'<div class="breadcrumbs"><span><a href="{collection_path("all")}">The collection</a> &nbsp;/&nbsp; '
+    main = (f'<div class="breadcrumbs"><span><a href="/">Home</a> &nbsp;/&nbsp; '
             f'{"".join(f"""<a href="{u}">{n}</a> &nbsp;/&nbsp; """ for n, u in above)}'
             f'<a href="{collection_path(cat_handle)}">{esc(cat_name if group else p["type"])}</a></span></div>'
             f'<div class="page"><div class="product"><div class="gallery"><div class="gallery__main">'
@@ -267,7 +267,7 @@ def collection_page(c, items):
     tiles = set_tiles() if "sets" in (c["handle"], c.get("parent")) else ""
     more = f'<section class="collection-more rte">{local_links(c["description"] + c.get("more", ""))}</section>'
     main = (f'<div class="breadcrumbs"><span><a href="/">Home</a> &nbsp;/&nbsp; {above}{esc(c["title"])}</span></div>'
-            f'<div class="page br-lux"><div class="collection-head"><div><p class="br-lux-kicker">The collection</p>'
+            f'<div class="page br-lux"><div class="collection-head"><div>'
             f'<h1 class="page-title">{esc(c.get("heading", c["title"]))}</h1></div></div>'
             f'{tiles}<div class="br-lux-products">{"".join(card(p) for p in items)}</div>{more}</div>')
     write_page(path, "collection", c["handle"], COLLECTION_TITLES.get(c["handle"], c["title"]),
