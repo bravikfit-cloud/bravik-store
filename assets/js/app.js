@@ -379,10 +379,12 @@
   };
 
   function renderLayout(page) {
-    const shop = [["shirts", "Compression Shirts"], ["hoodies", "Oversized Hoodies"], ["pants", "Oversized Pants"], ["shorts", "Shorts"]];
-    const kinds = [["shirt-sets", "Shirt sets"], ["shorts-sets", "Shorts sets"], ["tracksuits", "Tracksuits"]];
-    const here = page === "collection" ? HANDLE || params.get("handle") || "all" : "";
-    const inSets = here === "sets" || kinds.some(([h]) => h === here);
+    const MENU = [
+      ["Clothing", [["all", "All products"], ["shirts", "Compression Shirts"], ["hoodies", "Oversized Hoodies"], ["pants", "Oversized Pants"], ["shorts", "Shorts"]]],
+      ["Sets", [["sets", "All sets"], ["shirt-sets", "Shirt Sets"], ["shorts-sets", "Shorts Sets"], ["tracksuits", "Tracksuits"]]],
+      ["Styles", [["thorn-series", "Thorn Series"], ["tribal-series", "Tribal Series"], ["gothic-lettering", "Gothic Lettering"], ["no-gi-mma-kit", "No-Gi &amp; MMA Kit"]]],
+    ];
+    const here = page === "collection" && !params.get("q") ? HANDLE || params.get("handle") || "all" : "";
     const navLink = (h, t, on) => `<a href="${h}"${on ? ' aria-current="page"' : ""}>${t}</a>`;
     const ann = CFG.announcements;
     document.body.insertAdjacentHTML("afterbegin", `
@@ -397,13 +399,10 @@
           <button type="button" class="icon-btn menu-toggle" data-menu aria-label="Menu" aria-expanded="false">${ICON.menu}</button>
           <a class="site-logo" href="/">Bravik</a>
           <nav class="site-nav" id="site-nav" aria-label="Primary">
-            ${navLink("/", "Home", page === "home")}${navLink("/collections/all/", "Catalog", page === "collection" && !inSets && !shop.some(([h]) => h === here))}
-            <div class="site-shop">
-              ${shop.map(([h, t]) => navLink(url.collection(h), t, h === here)).join("")}
-              <div class="site-sets">
-                <button type="button" data-sets-toggle aria-expanded="false" aria-controls="sets-menu"${inSets ? ' class="is-current"' : ""}>Sets</button>
-                <div class="site-sets__menu" id="sets-menu">${kinds.map(([h, t]) => navLink(url.collection(h), t, h === here)).join("")}</div>
-              </div>
+            ${navLink("/", "Home", page === "home")}
+            <div class="site-products">
+              <button type="button" data-products-toggle aria-expanded="false" aria-controls="products-menu"${page === "collection" || page === "product" ? ' class="is-current"' : ""}>Products</button>
+              <div class="site-products__menu" id="products-menu">${MENU.map(([name, links]) => `<div><p>${name}</p>${links.map(([h, t]) => navLink(url.collection(h), t, h === here)).join("")}</div>`).join("")}</div>
             </div>
             ${navLink("/contact.html", "Contact", page === "contact")}
             <label class="currency-picker site-nav__currency"><span>Currency</span><select data-currency-picker></select></label>
@@ -464,12 +463,14 @@
     // mobile menu
     $("[data-menu]").addEventListener("click", (e) => { const open = $("#site-nav").classList.toggle("is-open"); e.currentTarget.setAttribute("aria-expanded", open); });
 
-    // Sets opens its three choices; a click elsewhere or Escape closes them
-    const setsToggle = $("[data-sets-toggle]");
-    const openSets = (on) => { setsToggle.setAttribute("aria-expanded", on); setsToggle.parentElement.classList.toggle("is-open", on); };
-    setsToggle.addEventListener("click", () => openSets(setsToggle.getAttribute("aria-expanded") !== "true"));
-    document.addEventListener("click", (e) => { if (!e.target.closest(".site-sets")) openSets(false); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && setsToggle.getAttribute("aria-expanded") === "true") { openSets(false); setsToggle.focus(); } });
+    // Products opens the categories. In the phone menu they start open; on larger screens a click elsewhere or Escape closes them
+    const prodToggle = $("[data-products-toggle]"), phone = matchMedia("(max-width: 749px)");
+    const openProducts = (on) => { prodToggle.setAttribute("aria-expanded", on); prodToggle.parentElement.classList.toggle("is-open", on); };
+    openProducts(phone.matches);
+    phone.addEventListener("change", () => openProducts(phone.matches));
+    prodToggle.addEventListener("click", () => openProducts(prodToggle.getAttribute("aria-expanded") !== "true"));
+    document.addEventListener("click", (e) => { if (!phone.matches && !e.target.closest(".site-products")) openProducts(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !phone.matches && prodToggle.getAttribute("aria-expanded") === "true") { openProducts(false); prodToggle.focus(); } });
 
     // light and dark: the page's head picks the theme before anything shows; the visitor's own choice is remembered
     const root = document.documentElement, deviceDark = matchMedia("(prefers-color-scheme: dark)");
