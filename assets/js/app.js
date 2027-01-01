@@ -371,6 +371,8 @@
   const ICON = {
     search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
     cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+    sun: '<svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
+    moon: '<svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',
     menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     insta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
@@ -404,9 +406,11 @@
               </div>
             </div>
             ${navLink("/contact.html", "Contact", page === "contact")}
+            <button type="button" class="site-nav__theme" data-theme-toggle>${ICON.sun}${ICON.moon}<span data-theme-name></span></button>
           </nav>
           <div class="site-actions">
             <label class="currency-picker"><span class="visually-hidden">Currency</span><select data-currency-picker aria-label="Currency"></select></label>
+            <button type="button" class="icon-btn theme-btn" data-theme-toggle>${ICON.sun}${ICON.moon}</button>
             <button type="button" class="icon-btn" data-open-search aria-label="Search">${ICON.search}</button>
             <button type="button" class="icon-btn" data-open-cart aria-label="Cart">${ICON.cart}<span class="cart-count" data-cart-count hidden>0</span></button>
           </div>
@@ -465,6 +469,26 @@
     setsToggle.addEventListener("click", () => openSets(setsToggle.getAttribute("aria-expanded") !== "true"));
     document.addEventListener("click", (e) => { if (!e.target.closest(".site-sets")) openSets(false); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && setsToggle.getAttribute("aria-expanded") === "true") { openSets(false); setsToggle.focus(); } });
+
+    // light and dark: the page's head picks the theme before anything shows; the visitor's own choice is remembered
+    const root = document.documentElement, deviceDark = matchMedia("(prefers-color-scheme: dark)");
+    const setTheme = (t) => {
+      root.dataset.theme = t;
+      const other = t === "light" ? "Dark" : "Light";
+      $$("[data-theme-toggle]").forEach((b) => { b.setAttribute("aria-label", `Switch to ${other.toLowerCase()} theme`); b.title = `${other} theme`; });
+      $("[data-theme-name]").textContent = `${other} theme`;
+      const bar = $("meta[name=theme-color]"); if (bar) bar.content = t === "light" ? "#ffffff" : "#0b0b0c";
+    };
+    setTheme(root.dataset.theme || "dark");
+    $$("[data-theme-toggle]").forEach((b) => b.addEventListener("click", () => {
+      const t = root.dataset.theme === "light" ? "dark" : "light";
+      try { localStorage.setItem("bravik-theme", t); } catch (e) {}
+      setTheme(t);
+    }));
+    deviceDark.addEventListener("change", (e) => {
+      let chosen = null; try { chosen = localStorage.getItem("bravik-theme"); } catch (err) {}
+      if (!chosen) setTheme(e.matches ? "dark" : "light");
+    });
 
     // drawers
     const closeAll = () => { document.body.classList.remove("drawer-open", "search-open"); $("#cart-drawer").setAttribute("aria-hidden", "true"); $("#search-panel").setAttribute("aria-hidden", "true"); };

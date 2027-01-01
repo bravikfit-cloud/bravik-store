@@ -145,6 +145,11 @@ def breadcrumbs(*steps):
         for i, (name, path) in enumerate(steps, 1)]}
 
 
+# Sets the light or dark theme before the page shows: the visitor's own choice, or else their device's.
+# The pages written by hand (index.html, contact.html, ...) carry the same line.
+THEME = '''<script>(function(d,t){try{t=localStorage.getItem("bravik-theme")}catch(e){}t=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");d.documentElement.dataset.theme=t;if(t=="light")d.querySelector("meta[name=theme-color]").content="#ffffff"})(document)</script>'''
+
+
 def write_page(path, kind, handle, title, description, picture, main, data, og_type="website"):
     t, d, u = esc(f"{title} | Bravik"), esc(description), esc(SITE + path)
     page = f"""<!DOCTYPE html>
@@ -156,6 +161,7 @@ def write_page(path, kind, handle, title, description, picture, main, data, og_t
   <meta name="description" content="{d}">
   <link rel="canonical" href="{u}">
   <meta name="theme-color" content="#0b0b0c">
+  {THEME}
   <meta property="og:site_name" content="Bravik">
   <meta property="og:type" content="{og_type}">
   <meta property="og:url" content="{u}">

@@ -494,3 +494,73 @@ body.search-open .drawer-overlay{opacity:1;pointer-events:auto}
   .br-motion{bottom:12px;left:12px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}[data-br-reveal]{transform:none!important;opacity:1!important}}
+
+/* ------------------------------------------------ light theme
+   Dark is the base look above. The script in each page's head sets data-theme on <html> from the visitor's own choice,
+   or else their device. :where() adds no weight, so the hover and selected rules above still win.
+   Kept dark in both: the hero image, the announcement bar, the quotes strip and the full-screen photos. */
+.theme-btn svg,.site-nav__theme svg{width:20px;height:20px}
+[data-theme=light] .icon-sun,html:not([data-theme=light]) .icon-moon{display:none}
+.site-nav .site-nav__theme{display:none}
+@media(max-width:749px){
+  .site-header .theme-btn{display:none}
+  .site-nav .site-nav__theme{display:flex;align-items:center;gap:12px;border-bottom:0}
+}
+html[data-theme=light]{--br-ink:#fff;--br-panel:#f7f5f5;--br-paper:#141214;--br-muted:#655c5f;--br-line:#dfdadb;color-scheme:light}
+:where([data-theme=light]) :is(.announce,.br-campaign__visual,.viewer){--br-ink:#0b0b0c;--br-paper:#eeeae2;--br-line:#343034;color:#eeeae2;color-scheme:dark}
+:where([data-theme=light]) :is(.br-lux,.site-footer){background:#fff}
+:where([data-theme=light]) :is(.br-lux-creed,.br-reviews){background:#faf8f8}
+:where([data-theme=light]) :is(.br-reviews__card,.review-item,.checkout__summary){background:#fff;border-color:#dfdadb}
+:where([data-theme=light]) .checkout__summary{background:#faf8f8}
+/* header and menus */
+:where([data-theme=light]) .site-header{background:rgb(255 255 255 / .95)}
+:where([data-theme=light]) .site-logo{color:#141214}
+:where([data-theme=light]) .site-nav :is(a,button){color:#3a3437}
+:where([data-theme=light]) .site-nav :is(a:hover,a[aria-current=page],button:hover,button.is-current,button[aria-expanded=true]){color:#000}
+:where([data-theme=light]) .currency-picker select{color:#3a3437;border-color:#b9b0b3}
+:where([data-theme=light]) .currency-picker select option{background:#fff}
+:where([data-theme=light]) .site-sets__menu{background:#fff;box-shadow:0 18px 40px #0000001f}
+:where([data-theme=light]) .site-sets__menu a:not(:last-child){border-color:#e9e5e6}
+@media(max-width:749px){
+  :where([data-theme=light]) .site-nav{background:#fff}
+  :where([data-theme=light]) :is(.site-nav :is(a,button),.site-sets__menu a:last-child){border-color:#e9e5e6}
+  :where([data-theme=light]) .site-sets__menu{background:none;box-shadow:none}
+}
+:where([data-theme=light]) :is(.drawer,.search-panel){background:#fff}
+/* text */
+:where([data-theme=light]) :is(.br-lux-eyebrow,.br-lux-kicker,.br-lux-card__price,.br-reviews__score,.br-reviews__card blockquote,.rte,.sum-row,.footer-links a,.footer-bottom a,.chip){color:#3a3437}
+:where([data-theme=light]) .br-campaign__visual .br-lux-kicker{color:#c8b9b5}
+:where([data-theme=light]) :is(.br-lux-card__category,.br-lux-card__color,.br-lux-catalog__end>span,.br-campaign-detail figcaption,.br-lux-creed__text,.br-reviews__card figcaption,.review-stars legend,.newsletter p,.breadcrumbs,.set-tiles small,.collection-tools,.empty-state,.option legend span,.line__meta,.line__remove,.drawer__empty,.field,.checkout__lead,.checkout__note,.sum-note,.footer-bottom,.drawer__note,.muted,.ship-method small,.sum-line__meta,.req+.opt){color:#655c5f}
+:where([data-theme=light]) .br-lux-invitation>p:not(.br-lux-kicker){color:#655c5f}
+:where([data-theme=light]) .br-lux-invitation__join{color:#3a3437!important}
+:where([data-theme=light]) .newsletter input::placeholder{color:#766d70}
+:where([data-theme=light]) :is(.footer-links a:hover,.breadcrumbs a:hover){color:#000}
+/* red details, darker so that they read on white */
+:where([data-theme=light]) :is(.rte a,.br-lux-link:hover,.br-lux-principles span,.br-lux-invitation__star,.breadcrumbs__tag,.req,.form-note){color:#a81e32}
+:where([data-theme=light]) .set-tiles a[aria-current=page] strong::after{color:#a81e32}
+:where([data-theme=light]) :is(.br-reviews__score b,.br-reviews__stars,.review-stars input:checked~label,.review-stars label:hover,.review-stars label:hover~label){color:#a86c00}
+:where([data-theme=light]) .review-stars label{color:#cfc8ca}
+:where([data-theme=light]) .br-reviews__verified{color:#3d6b38}
+/* lines */
+:where([data-theme=light]) :is(.br-lux-card__media,.br-lux-card__colors,.br-lux-catalog__end,.br-lux-creed,.br-campaign-detail,.br-lux-principles,.br-lux-principles p,.gallery__main,.gallery__thumbs button,.footer-bottom,.line,.search-results a,.sum-line,.sum-row--total,.checkout fieldset){border-color:#e4dfe0}
+:where([data-theme=light]) :is(.newsletter form,.set-tiles a,.select,.chip,.qty,.search-panel input,.field input,.field textarea,.checkout .field select,.opt span,.ship-method,.br-lux-link){border-color:#b9b0b3}
+:where([data-theme=light]) :is(.set-tiles a:hover,.set-tiles a[aria-current=page],.chip[aria-current=page],.gallery__thumbs button[aria-current=true]){border-color:#141214}
+:where([data-theme=light]) :is(.search-results a:hover,.opt input:hover+span){border-color:#857379}
+:where([data-theme=light]) :is(.checkout .field input:focus,.checkout .field select:focus,.ship-method:has(input:checked)){border-color:#bc2439}
+:where([data-theme=light]) .br-lux-swatch[aria-pressed=true]>span{outline-color:#141214}
+/* fields, choices and buttons */
+:where([data-theme=light]) :is(.select,.field input,.field textarea,.checkout .field select,.opt span,.ship-method){background:#fff}
+:where([data-theme=light]) .opt span{color:#2a2528}
+:where([data-theme=light]) :is(.opt input:checked+span,.chip[aria-current=page]){background:#141214;color:#fff;border-color:#141214}
+:where([data-theme=light]) .br-campaign-detail{background:#fff}
+:where([data-theme=light]) .br-lux-button{background:#141214;border-color:#141214;color:#fff!important}
+:where([data-theme=light]) .br-lux-button:hover{background:#2c272a;box-shadow:0 9px 30px #0000001f}
+:where([data-theme=light]) .br-lux-button--outline{background:transparent;color:#141214!important}
+:where([data-theme=light]) :is(.br-lux-button--outline:hover,.btn--ghost:hover){background:#f3eff0}
+:where([data-theme=light]) .btn--ghost{border-color:#857b7e}
+:where([data-theme=light]) .br-motion{background:#fffffff0;color:#3a3437;border-color:#b9b0b3}
+:where([data-theme=light]) .br-lux-invitation{background:radial-gradient(ellipse at 50% 65%,#bc243914,transparent 65%)}
+:where([data-theme=light]) .checkout__error{background:#fdf0f2;border-color:#d98a96;color:#8a1628}
+:where([data-theme=light]) .toast{box-shadow:0 10px 40px #0000003d}
+/* the logo's file is white */
+:where([data-theme=light]) .footer-main img{filter:invert(1)}
