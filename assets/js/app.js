@@ -337,7 +337,7 @@
           <p class="line__meta">${Object.entries(it.options).map(([k, v]) => esc(k) + ": " + esc(v)).join(" · ")}</p>
           <div class="line__row">
             <div class="qty"><button type="button" data-line-qty="-1" data-key="${esc(it.key)}" aria-label="Decrease quantity">−</button><input type="number" value="${it.qty}" min="0" max="99" data-line-input data-key="${esc(it.key)}" aria-label="Quantity"><button type="button" data-line-qty="1" data-key="${esc(it.key)}" aria-label="Increase quantity">+</button></div>
-            <span>${money(p.price * it.qty)}</span>
+            <span class="line__price">${money(withTax(p.price * it.qty))}</span>
           </div>
           <button type="button" class="line__remove" data-line-remove data-key="${esc(it.key)}">Remove</button>
         </div>

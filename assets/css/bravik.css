@@ -140,10 +140,10 @@ a.announce__slide:focus-visible{outline-offset:-4px}
 .br-lux-card__view{position:absolute;inset-inline:14px;bottom:14px;min-height:42px;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#151013ed;color:#eee8df;font-size:9px;letter-spacing:.12em;text-transform:uppercase;transform:translateY(65px);transition:transform .3s}
 .br-lux-card__view>span{font-size:20px}
 .br-lux-card:hover .br-lux-card__view,.br-lux-card:focus-within .br-lux-card__view{transform:translateY(0)}
-.br-lux-card__info{display:flex;justify-content:space-between;gap:12px;align-items:start;padding-top:18px}
+.br-lux-card__info{padding-top:18px}
 .br-lux-card__category{color:#9d8d90;font-size:9px;text-transform:uppercase;letter-spacing:.15em;margin-bottom:8px!important}
 .br-lux-card h3{font:500 16px/1.4 var(--font-body--family);letter-spacing:-.02em}
-.br-lux-card__price{font-size:13px;color:#d3c7c3;white-space:nowrap;padding-bottom:2px;text-align:right}
+.br-lux-card .br-lux-card__price{margin-top:6px;font-size:20px;line-height:1.3;font-weight:700;letter-spacing:-.01em;color:var(--br-paper)}
 .br-lux-card__colors{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0 8px;margin-top:10px;border-top:1px solid #30292d}
 .br-lux-swatches{display:flex;align-items:center;flex-wrap:wrap;gap:0}
 .br-lux-swatch{display:grid;place-items:center;width:34px;height:44px;padding:0;background:transparent;border:0;cursor:pointer}
@@ -312,14 +312,12 @@ a.announce__slide:focus-visible{outline-offset:-4px}
 .product__panel{padding-top:20px;border-top:2px solid var(--br-red)}
 .product__title{font:500 clamp(30px,3vw,44px)/1.08 var(--font-display);margin:0 0 18px;text-wrap:balance}
 .price-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.price-row .price{font-size:22px;font-weight:500}
+.price-row .price{font-size:32px;line-height:1.2;font-weight:700;letter-spacing:-.015em}
 .bravik-delivery{margin:12px 0 0;font-size:13px;line-height:1.5}
 .bravik-delivery--cost{margin-top:4px}
 .price-tax{display:inline-flex;flex-direction:column;gap:3px}
-.price-tax>span{white-space:nowrap}
-.br-lux-card__info:has(.price-tax){display:block}
-.br-lux-card__info:has(.price-tax) .br-lux-card__price{margin-top:8px;text-align:left}
-.price-tax small{font-size:.72em;font-weight:400;opacity:.8}
+[data-usd],.price-tax small{white-space:nowrap}
+.price-tax small{font-size:12px;font-weight:400;letter-spacing:0;opacity:.8}
 .bravik-fx-note{margin:6px 0 0;font-size:11px;line-height:1.5;opacity:.7}
 .option{margin-top:26px;padding-top:22px;border-top:1px solid var(--br-line);border-left:0;border-right:0;border-bottom:0;padding-left:0;padding-right:0}
 .option legend,.option__label{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px;padding:0}
@@ -365,7 +363,9 @@ body.drawer-open .drawer-overlay{opacity:1;pointer-events:auto}
 .drawer__head h2{font:500 28px var(--font-display);margin:0}
 .drawer__body{flex:1;overflow-y:auto;padding:8px 24px}
 .drawer__foot{padding:20px 24px 24px;border-top:1px solid var(--br-line)}
-.drawer__total{display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px}
+.drawer__total{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;margin-bottom:6px}
+.drawer__total strong{font-size:20px;font-weight:700}
+.line__price{font-size:15px;font-weight:600}
 .drawer__note{font-size:11px;color:#8b8184;margin:0 0 16px;line-height:1.6}
 .line{display:grid;grid-template-columns:84px 1fr;gap:14px;padding:18px 0;border-bottom:1px solid #221d20}
 .line img{width:84px;height:84px;object-fit:cover;background:#d8d8d8}
@@ -430,7 +430,8 @@ body.search-open .drawer-overlay{opacity:1;pointer-events:auto}
 .sum-row{display:flex;justify-content:space-between;padding:10px 0 0;font-size:14px;color:#c4bbb7}
 .sum-row[hidden]{display:none}
 .sum-note{margin:10px 0 0;color:#a99f9c;font-size:13px;line-height:1.6}
-.sum-row--total{border-top:1px solid #2a2427;margin-top:10px;padding-top:14px;font-size:17px;color:var(--br-paper)}
+.sum-row--total{border-top:1px solid #2a2427;margin-top:10px;padding-top:14px;align-items:baseline;font-size:17px;color:var(--br-paper)}
+.sum-row--total [data-sum-total]{font-size:20px;font-weight:700}
 .order-page{max-width:760px;margin:0 auto}
 @media(max-width:900px){.checkout{grid-template-columns:1fr}.checkout__summary{position:static;order:-1}}
 @media(max-width:560px){.checkout__grid{grid-template-columns:1fr}.checkout__summary{padding:18px}}
@@ -473,10 +474,12 @@ body.search-open .drawer-overlay{opacity:1;pointer-events:auto}
   .br-lux-wrap--first{padding-top:28px}
   .br-lux-heading--compact{gap:8px;margin-bottom:20px}
   .br-lux-products{gap:28px 14px}
-  .br-lux-card__info{display:block;padding-top:13px}
+  .br-lux-card__info{padding-top:13px}
   .br-lux-card h3{font-size:14px}
   .br-lux-card__category{font-size:8px}
-  .br-lux-card__price{font-size:12px;margin-top:6px;text-align:left}
+  .br-lux-card .br-lux-card__price{font-size:17px}
+  .br-lux-card__price small{font-size:11px}
+  .price-row .price{font-size:28px}
   .br-lux-card__number{top:10px;right:10px;font-size:8px}
   .br-lux-card__view{display:none}
   .br-lux-swatch{width:30px;min-height:40px}
@@ -541,7 +544,7 @@ html[data-theme=light]{--br-ink:#fff;--br-panel:#f7f5f5;--br-paper:#141214;--br-
 }
 :where([data-theme=light]) :is(.drawer,.search-panel){background:#fff}
 /* text */
-:where([data-theme=light]) :is(.br-lux-eyebrow,.br-lux-kicker,.br-lux-card__price,.br-reviews__score,.br-reviews__card blockquote,.rte,.sum-row,.footer-links a,.footer-bottom a,.chip){color:#3a3437}
+:where([data-theme=light]) :is(.br-lux-eyebrow,.br-lux-kicker,.br-reviews__score,.br-reviews__card blockquote,.rte,.sum-row,.footer-links a,.footer-bottom a,.chip){color:#3a3437}
 :where([data-theme=light]) .br-campaign__visual .br-lux-kicker{color:#c8b9b5}
 :where([data-theme=light]) :is(.br-lux-card__category,.br-lux-card__color,.br-lux-catalog__end>span,.br-campaign-detail figcaption,.br-lux-creed__text,.br-reviews__card figcaption,.review-stars legend,.newsletter p,.breadcrumbs,.set-tiles small,.collection-tools,.empty-state,.option legend span,.line__meta,.line__remove,.drawer__empty,.field,.checkout__lead,.checkout__note,.sum-note,.footer-bottom,.drawer__note,.muted,.ship-method small,.sum-line__meta,.req+.opt){color:#655c5f}
 :where([data-theme=light]) .br-lux-invitation>p:not(.br-lux-kicker){color:#655c5f}
