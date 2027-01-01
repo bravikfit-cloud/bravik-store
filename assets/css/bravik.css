@@ -166,6 +166,10 @@ a.announce__slide:focus-visible{outline-offset:-4px}
 .br-lux-catalog__end>span{color:#a9989d;font-size:12px}
 
 /* ------------------------------------------------ campaign story / creed / invitation */
+.br-lux-about{scroll-margin-top:0;display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;border-top:1px solid #35292d}
+.br-lux-about h2{font-size:clamp(34px,3.5vw,52px)}
+.br-lux-about img{display:block;width:100%;max-width:640px;height:auto;justify-self:end;border-radius:var(--round-card)}
+.br-lux-about .br-lux-button{margin-top:32px}
 .br-lux-creed{display:grid;grid-template-columns:1.5fr 1fr;gap:48px;align-items:center;border-block:1px solid #35292d;background:#0c0e10}
 .br-campaign-detail{margin:0;min-width:0;border:1px solid #383337;background:#101113}
 .br-campaign-detail img{display:block;width:100%;height:auto}
@@ -506,6 +510,9 @@ body.search-open .drawer-overlay{opacity:1;pointer-events:auto}
   .br-lux-catalog__end .br-lux-button{justify-content:center}
   .br-campaign-detail figcaption{padding:9px 12px;font-size:7px}
   .br-lux-creed h2{font-size:40px}
+  .br-lux-about{grid-template-columns:1fr;gap:32px}
+  .br-lux-about h2{font-size:40px}
+  .br-lux-about img{order:-1;justify-self:stretch;max-width:none}
   .br-lux-invitation h2{max-width:400px;margin-inline:auto}
   .br-reviews__grid,.newsletter,.contact{grid-template-columns:1fr}
   .br-reviews__head{flex-direction:column;align-items:start}
@@ -578,7 +585,7 @@ html[data-theme=light]{--br-ink:#fff;--br-panel:#f7f5f5;--br-paper:#141214;--br-
 :where([data-theme=light]) .review-stars label{color:#cfc8ca}
 :where([data-theme=light]) .br-reviews__verified{color:#3d6b38}
 /* lines */
-:where([data-theme=light]) :is(.br-lux-card__media,.br-lux-card__colors,.br-lux-catalog__end,.br-lux-creed,.br-campaign-detail,.br-lux-principles,.br-lux-principles p,.gallery__main,.gallery__thumbs button,.footer-bottom,.line,.search-results a,.sum-line,.sum-row--total,.checkout fieldset){border-color:#e4dfe0}
+:where([data-theme=light]) :is(.br-lux-card__media,.br-lux-card__colors,.br-lux-catalog__end,.br-lux-about,.br-lux-creed,.br-campaign-detail,.br-lux-principles,.br-lux-principles p,.gallery__main,.gallery__thumbs button,.footer-bottom,.line,.search-results a,.sum-line,.sum-row--total,.checkout fieldset){border-color:#e4dfe0}
 :where([data-theme=light]) :is(.newsletter form,.set-tiles a,.select,.chip,.qty,.search-panel input,.field input,.field textarea,.checkout .field select,.opt span,.ship-method,.br-lux-link){border-color:#b9b0b3}
 :where([data-theme=light]) :is(.set-tiles a:hover,.set-tiles a[aria-current=page],.chip[aria-current=page],.gallery__thumbs button[aria-current=true]){border-color:#141214}
 :where([data-theme=light]) :is(.search-results a:hover,.opt input:hover+span){border-color:#857379}

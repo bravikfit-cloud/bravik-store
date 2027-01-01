@@ -426,7 +426,7 @@
         <div class="footer-main">
           <a href="/"><img src="/assets/img/brand/bravik-logo.png" alt="Bravik" width="115" height="44" loading="lazy"></a>
           <nav class="footer-links" aria-label="Footer">
-            <a href="/collections/shirts/">Compression Shirts</a><a href="/collections/hoodies/">Oversized Hoodies</a><a href="/collections/pants/">Oversized Pants</a><a href="/collections/shorts/">Shorts</a><a href="/collections/sets/">Sets</a><a href="/contact.html">Contact</a>
+            <a href="/collections/shirts/">Compression Shirts</a><a href="/collections/hoodies/">Oversized Hoodies</a><a href="/collections/pants/">Oversized Pants</a><a href="/collections/shorts/">Shorts</a><a href="/collections/sets/">Sets</a><a href="/#about">About</a><a href="/contact.html">Contact</a>
           </nav>
           <a class="icon-btn" href="${CFG.instagram}" target="_blank" rel="noopener" aria-label="Instagram">${ICON.insta}</a>
         </div>
@@ -681,13 +681,22 @@
         <div class="br-lux-products">${featured.map((p, i) => cardHTML(p, i, featuredColor[p.handle])).join("")}</div>
         <div class="br-lux-catalog__end"><span>Every graphic. Every color. Find your expression.</span><a class="br-lux-button br-lux-button--outline" href="${url.collection("all")}">Explore the complete collection <span aria-hidden="true">↗</span></a></div>
       </section>
+      <section class="br-lux-about br-lux-wrap" id="about" aria-labelledby="about-title">
+        <div data-br-reveal>
+          <p class="br-lux-kicker">02 / About Bravik</p>
+          <h2 id="about-title">Gothic spirit. Athletic intent.</h2>
+          <p class="br-lux-creed__text">Bravik makes gym wear for people who train hard and dress dark. Every piece carries gothic and tribal artwork, from compression shirts and shorts to heavyweight 380 GSM hoodies and matching sets. Wear it to train, or wear it out.</p>
+          <a class="br-lux-button" href="${url.collection("all")}">Shop all <span aria-hidden="true">↗</span></a>
+        </div>
+        <img src="/assets/img/brand/bravik-about-1200.webp" srcset="/assets/img/brand/bravik-about-720.webp 720w, /assets/img/brand/bravik-about-1200.webp 1200w" sizes="(max-width:749px) 92vw, 46vw" width="1200" height="1200" alt="Two models wearing the black Bravik oversized zip up hoodie with red tribal graphics, front and back." loading="lazy">
+      </section>
       <section class="br-lux-creed br-lux-wrap" aria-labelledby="creed-title">
         <figure class="br-campaign-detail">
           <img src="/assets/img/brand/bravik-dark-details.webp" alt="Bravik black gothic shirt detail campaign, with the supplied design and construction callouts." loading="lazy">
           <figcaption><span>A closer look</span><a class="br-lux-link" href="/assets/img/brand/bravik-dark-details.webp" target="_blank" rel="noopener">View full image<span aria-hidden="true">↗</span></a></figcaption>
         </figure>
         <div data-br-reveal>
-          <p class="br-lux-kicker">02 / The Bravik mindset</p>
+          <p class="br-lux-kicker">03 / The Bravik mindset</p>
           <h2 id="creed-title">Discipline has a signature.</h2>
           <p class="br-lux-creed__text">Bravik lives where the weight room meets the darker side of streetwear. An expression of focus, individuality, and the resolve to show up again. Wear your mindset.</p>
           <div class="br-lux-principles"><p><span>01</span>Show up.</p><p><span>02</span>Put in the work.</p><p><span>03</span>Own your identity.</p></div>
@@ -706,6 +715,7 @@
     $(".br-campaign__visual").prepend($(".announce"));  // on the home page the announcements lie over the hero image
     initHero();
     loadReviews();
+    if (location.hash === "#about") $("#about").scrollIntoView({ behavior: "instant" });  // the footer link on other pages
   }
 
   /* ------------------------------------------------ full-screen photos: swipe, drag, arrows or keys; zoom by click, double tap, pinch, wheel or buttons */
