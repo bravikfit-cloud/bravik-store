@@ -362,7 +362,11 @@
   };
 
   function renderLayout(page) {
-    const nav = [["/", "Home", "home"], ["/collections/all/", "Catalog", "collection"], ["/contact.html", "Contact", "contact"]];
+    const shop = [["shirts", "Compression Shirts"], ["hoodies", "Oversized Hoodies"], ["pants", "Oversized Pants"], ["shorts", "Shorts"]];
+    const kinds = [["shirt-sets", "Shirt sets"], ["shorts-sets", "Shorts sets"], ["tracksuits", "Tracksuits"]];
+    const here = page === "collection" ? HANDLE || params.get("handle") || "all" : "";
+    const inSets = here === "sets" || kinds.some(([h]) => h === here);
+    const navLink = (h, t, on) => `<a href="${h}"${on ? ' aria-current="page"' : ""}>${t}</a>`;
     const ann = CFG.announcements;
     document.body.insertAdjacentHTML("afterbegin", `
       <a class="skip-link" href="#main">Skip to content</a>
@@ -374,8 +378,18 @@
       <header class="site-header">
         <div class="site-header__row">
           <button type="button" class="icon-btn menu-toggle" data-menu aria-label="Menu" aria-expanded="false">${ICON.menu}</button>
-          <nav class="site-nav" id="site-nav" aria-label="Primary">${nav.map(([h, t, k]) => `<a href="${h}"${k === page ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
           <a class="site-logo" href="/"><img src="/assets/img/brand/bravik-logo.png" alt="Bravik" width="120" height="46"></a>
+          <nav class="site-nav" id="site-nav" aria-label="Primary">
+            ${navLink("/", "Home", page === "home")}${navLink("/collections/all/", "Catalog", page === "collection" && !inSets && !shop.some(([h]) => h === here))}
+            <div class="site-shop">
+              ${shop.map(([h, t]) => navLink(url.collection(h), t, h === here)).join("")}
+              <div class="site-sets">
+                <button type="button" data-sets-toggle aria-expanded="false" aria-controls="sets-menu"${inSets ? ' class="is-current"' : ""}>Sets</button>
+                <div class="site-sets__menu" id="sets-menu">${kinds.map(([h, t]) => navLink(url.collection(h), t, h === here)).join("")}</div>
+              </div>
+            </div>
+            ${navLink("/contact.html", "Contact", page === "contact")}
+          </nav>
           <div class="site-actions">
             <label class="currency-picker"><span class="visually-hidden">Currency</span><select data-currency-picker aria-label="Currency"></select></label>
             <button type="button" class="icon-btn" data-open-search aria-label="Search">${ICON.search}</button>
@@ -428,6 +442,13 @@
 
     // mobile menu
     $("[data-menu]").addEventListener("click", (e) => { const open = $("#site-nav").classList.toggle("is-open"); e.currentTarget.setAttribute("aria-expanded", open); });
+
+    // Sets opens its three choices; a click elsewhere or Escape closes them
+    const setsToggle = $("[data-sets-toggle]");
+    const openSets = (on) => { setsToggle.setAttribute("aria-expanded", on); setsToggle.parentElement.classList.toggle("is-open", on); };
+    setsToggle.addEventListener("click", () => openSets(setsToggle.getAttribute("aria-expanded") !== "true"));
+    document.addEventListener("click", (e) => { if (!e.target.closest(".site-sets")) openSets(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && setsToggle.getAttribute("aria-expanded") === "true") { openSets(false); setsToggle.focus(); } });
 
     // drawers
     const closeAll = () => { document.body.classList.remove("drawer-open", "search-open"); $("#cart-drawer").setAttribute("aria-hidden", "true"); $("#search-panel").setAttribute("aria-hidden", "true"); };
@@ -545,13 +566,6 @@
         </div>
       </section>
       <div class="br-lux-marquee" role="img" aria-label="${QUOTES.join(" ")}"><div class="br-lux-marquee__track" aria-hidden="true">${QUOTES.map((q) => `<span>${q} <b>✦</b></span>`).join("").repeat(2)}</div></div>
-      <nav class="br-campaign-paths" aria-label="Shop by category">
-        <a href="${url.collection("shirts")}"><span class="br-campaign-paths__number">01</span><span><strong>Compression Shirts</strong><small>Short &amp; long sleeve. Your choice.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
-        <a href="${url.collection("hoodies")}"><span class="br-campaign-paths__number">02</span><span><strong>Oversized Hoodies</strong><small>Zip up. 380 GSM cotton.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
-        <a href="${url.collection("pants")}"><span class="br-campaign-paths__number">03</span><span><strong>Oversized Pants</strong><small>Gothic graphics. Your uniform.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
-        <a href="${url.collection("shorts")}"><span class="br-campaign-paths__number">04</span><span><strong>Shorts</strong><small>Gothic graphics. Built to move.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
-        <a href="${url.collection("sets")}"><span class="br-campaign-paths__number">05</span><span><strong>Sets</strong><small>Shorts sets, shirt sets &amp; tracksuits.</small></span><span class="br-campaign-paths__arrow" aria-hidden="true">↗</span></a>
-      </nav>
       <section class="br-lux-wrap br-lux-wrap--first" aria-labelledby="catalog-title">
         <div class="br-lux-heading br-lux-heading--compact" data-br-reveal>
           <div><p class="br-lux-kicker">01 / Selected pieces</p><h2 id="catalog-title">Choose your expression.</h2></div>
