@@ -450,8 +450,7 @@
       <div class="search-panel" id="search-panel" aria-hidden="true">
         <form role="search" data-search-form><label class="visually-hidden" for="q">Search</label><input id="q" name="q" type="search" placeholder="Search Bravik…" autocomplete="off"><button type="button" class="icon-btn" data-close-all aria-label="Close search">${ICON.close}</button></form>
         <div class="search-results" id="search-results"></div>
-      </div>
-      <button type="button" class="br-motion" data-br-motion data-pause="Pause motion" data-play="Play motion">Pause motion</button>`);
+      </div>`);
 
     // announcement rotation
     let a = 0; const slides = $$(".announce__slide");
@@ -521,12 +520,9 @@
       location.href = `mailto:${CFG.email}?subject=${encodeURIComponent("Join the inner circle")}&body=${encodeURIComponent("Please add me to the Bravik inner circle: " + em)}`;
     });
 
-    // motion toggle (bravik.js)
+    // No movement for visitors whose device is set to reduced motion
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    let paused = reduced.matches; try { paused = paused || localStorage.getItem("bravik-motion") === "off"; } catch (e) {}
-    const mb = $("[data-br-motion]");
-    const apply = () => { const off = paused || reduced.matches; document.documentElement.classList.toggle("br-motion-off", off); mb.setAttribute("aria-pressed", String(off)); mb.textContent = off ? mb.dataset.play : mb.dataset.pause; };
-    mb.addEventListener("click", () => { paused = !paused; try { localStorage.setItem("bravik-motion", paused ? "off" : "on"); } catch (e) {} apply(); });
+    const apply = () => document.documentElement.classList.toggle("br-motion-off", reduced.matches);
     apply();
 
     renderCart();
@@ -550,7 +546,7 @@
   }
 
   /* ------------------------------------------------ home hero: slides every 5 seconds
-     Waits while the mouse or keyboard is on it, the tab is hidden, or motion is paused. Arrows, dots and swipes always work. */
+     Waits while the mouse or keyboard is on it, the tab is hidden, or the device asks for less motion. Arrows, dots and swipes always work. */
   function initHero() {
     const box = $("[data-hero]"), slides = $$("[data-slide]", box), dots = $$("[data-hero-dot]", box);
     const still = matchMedia("(prefers-reduced-motion: reduce)");
